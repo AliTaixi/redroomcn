@@ -23,7 +23,7 @@ CREATE TABLE `facility_candidates` (
 	`importance` int DEFAULT 5,
 	`tags` json,
 	`externalIds` json,
-	`sourceUrl` varchar(1000),
+	`sourceUrl` varchar(700),
 	`sourceName` varchar(255),
 	`sourceType` enum('government_filing','iaea_report','un_document','satellite_imagery','official_website','regulatory_body','academic_paper','news_report','ngo_report','court_document','manual_entry','other') DEFAULT 'manual_entry',
 	`discoveryMethod` enum('llm_search','manual_entry','rss_crawl','import') DEFAULT 'manual_entry',
@@ -61,7 +61,7 @@ CREATE TABLE `facility_enrichment_jobs` (
 CREATE TABLE `facility_sources` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`facilityId` int NOT NULL,
-	`sourceUrl` varchar(1000) NOT NULL,
+	`sourceUrl` varchar(700) NOT NULL,
 	`sourceName` varchar(255) NOT NULL,
 	`sourceType` enum('government_filing','iaea_report','un_document','satellite_imagery','official_website','regulatory_body','academic_paper','news_report','ngo_report','court_document','manual_entry','other') DEFAULT 'other',
 	`confirmsFields` varchar(500),
@@ -84,7 +84,7 @@ ALTER TABLE `facilities` ADD `personnel` varchar(100);--> statement-breakpoint
 ALTER TABLE `facilities` ADD `operationalSince` varchar(50);--> statement-breakpoint
 ALTER TABLE `facilities` ADD `estimatedValue` varchar(100);--> statement-breakpoint
 ALTER TABLE `facilities` ADD `externalIds` json;--> statement-breakpoint
-ALTER TABLE `facilities` ADD `primarySourceUrl` varchar(1000);--> statement-breakpoint
+ALTER TABLE `facilities` ADD `primarySourceUrl` varchar(700);--> statement-breakpoint
 ALTER TABLE `facilities` ADD `primarySourceName` varchar(255);--> statement-breakpoint
 ALTER TABLE `facilities` ADD `primarySourceType` enum('government_filing','iaea_report','un_document','satellite_imagery','official_website','regulatory_body','academic_paper','news_report','ngo_report','court_document','manual_entry','other') DEFAULT 'manual_entry';--> statement-breakpoint
 ALTER TABLE `facilities` ADD `verificationStatus` enum('unverified','pending_review','verified','disputed','classified') DEFAULT 'unverified';--> statement-breakpoint

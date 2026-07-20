@@ -2,7 +2,7 @@ CREATE TABLE `pipeline_webhooks` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`name` varchar(255) NOT NULL,
 	`stage` varchar(64) NOT NULL,
-	`url` varchar(1000) NOT NULL,
+	`url` varchar(700) NOT NULL,
 	`secret` varchar(500),
 	`threshold` int NOT NULL DEFAULT 1,
 	`windowSeconds` int NOT NULL DEFAULT 60,
