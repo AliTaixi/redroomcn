@@ -55,11 +55,9 @@ async function main() {
   // Optional background crawler — off unless ENABLE_SCHEDULER=true
   if (process.env.ENABLE_SCHEDULER === "true") {
     try {
-      const { startMissionScheduler } = await import("../missionScheduler");
-      if (typeof startMissionScheduler === "function") {
-        await startMissionScheduler();
-        console.log("[redroom] mission scheduler started");
-      }
+     const { initMissionScheduler } = await import("../missionScheduler");
+      await initMissionScheduler();
+      console.log("[redroom] mission scheduler started");
     } catch (err) {
       console.error("[redroom] scheduler failed to start:", err);
     }

@@ -10,6 +10,7 @@ export const ENV = {
   get aisApiKey() { return process.env.AIS_API_KEY ?? ""; },
   get forgeApiUrl() { return process.env.BUILT_IN_FORGE_API_URL ?? ""; },
   get forgeApiKey() { return process.env.BUILT_IN_FORGE_API_KEY ?? ""; },
+  get llmModel() { return process.env.LLM_MODEL ?? "deepseek-chat"; },
   get ownerOpenId() { return process.env.OWNER_OPEN_ID ?? ""; },
   get ownerName() { return process.env.OWNER_NAME ?? ""; },
   get appId() { return process.env.VITE_APP_ID ?? ""; },

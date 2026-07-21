@@ -924,3 +924,15 @@ a:not(.no-hover):hover { opacity: 0.85; }
 .animate-signal-pulse {
   animation: signal-pulse 3s ease-in-out infinite;
 }
+/* 中文回退：等宽字体不含中文字形，浏览器会用难看的默认字体补 */
+:root {
+  --font-cjk: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-mono, ui-monospace, monospace), var(--font-cjk);
+}

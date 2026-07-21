@@ -568,7 +568,7 @@ export default function CountryIntelPanel({ country, onClose }: CountryIntelPane
                     const date = a.publishedAt ? new Date(a.publishedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
                     return (
                       <div key={a.id} className="flex flex-col gap-0.5 py-1.5 px-2 rounded bg-card border border-border">
-                        {a.isBreaking && <span className="text-[8px] font-bold px-1 py-0.5 rounded bg-[#ff3333] text-foreground w-fit">BREAKING</span>}
+                        {a.isBreaking && <span className="text-[8px] font-bold px-1 py-0.5 rounded bg-[#ff3333] text-foreground w-fit">突发</span>}
                         <a href={a.url} target="_blank" rel="noopener noreferrer"
                           className="text-[10px] text-[#c0c0e0] hover:text-foreground leading-snug line-clamp-2">
                           {a.title}
@@ -815,7 +815,7 @@ export default function CountryIntelPanel({ country, onClose }: CountryIntelPane
                     return (
                       <div key={a.id} className="flex flex-col gap-0.5 py-1.5 border-b border-border">
                         <div className="flex items-start gap-2">
-                          {a.isBreaking && <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-[#ff3333] text-foreground shrink-0 mt-0.5">BREAKING</span>}
+                          {a.isBreaking && <span className="text-[9px] font-bold px-1 py-0.5 rounded bg-[#ff3333] text-foreground shrink-0 mt-0.5">突发</span>}
                           <a href={a.url} target="_blank" rel="noopener noreferrer"
                             className="text-xs text-[#c0c0e0] hover:text-[#ffffff] leading-snug flex-1 line-clamp-2 group">
                             {a.title}

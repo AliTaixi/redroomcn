@@ -2,6 +2,7 @@ import React, { useState, useCallback, useEffect, useRef } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import {
+
   Building2, Search, Plus, CheckCircle2, Clock, XCircle, AlertTriangle,
   ChevronDown, ChevronUp, ExternalLink, Edit3, Trash2, Shield, Globe,
   MapPin, Zap, RefreshCw, Eye, FileText, Database, Filter, Download,
@@ -10,42 +11,63 @@ import {
   Wifi, WifiOff, Signal, Radio, Terminal, Crosshair, Server, Network
 } from "lucide-react";
 
+const THREAT_ZH: Record<string, string> = {
+  critical: "危急", high: "高", medium: "中", low: "低", minimal: "极低",
+};
+const VERIFY_ZH: Record<string, string> = {
+  verified: "已核实", pending: "待核实", pending_review: "待核实",
+  unverified: "未核实", rejected: "已驳回",
+};
+const STATUS_ZH: Record<string, string> = {
+  active: "运行中", operational: "运行中", inactive: "停用",
+  under_construction: "建设中", damaged: "受损", unknown: "未知",
+};
+function threatZh(v?: string | null): string {
+  return THREAT_ZH[String(v ?? "low").toLowerCase()] ?? String(v ?? "").toUpperCase();
+}
+function verifyZh(v?: string | null): string {
+  return VERIFY_ZH[String(v ?? "unverified").toLowerCase()] ?? String(v ?? "").toUpperCase();
+}
+function statusZh(v?: string | null): string {
+  return STATUS_ZH[String(v ?? "active").toLowerCase()] ?? String(v ?? "").toUpperCase();
+}
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 const FACILITY_TYPES = [
-  { value: "nuclear", label: "Nuclear", color: "#f59e0b" },
-  { value: "military", label: "Military", color: "#ef4444" },
-  { value: "oil_gas", label: "Oil & Gas", color: "#f97316" },
-  { value: "power_plant", label: "Power Plant", color: "#eab308" },
-  { value: "data_center", label: "Data Center", color: "#3b82f6" },
-  { value: "airport", label: "Airport", color: "#06b6d4" },
-  { value: "port", label: "Port", color: "#0ea5e9" },
-  { value: "government", label: "Government", color: "#8b5cf6" },
-  { value: "embassy", label: "Embassy", color: "#a855f7" },
-  { value: "satellite", label: "Satellite", color: "#6366f1" },
-  { value: "telecom", label: "Telecom", color: "#22c55e" },
-  { value: "financial", label: "Financial", color: "#10b981" },
-  { value: "research", label: "Research", color: "#14b8a6" },
-  { value: "refinery", label: "Refinery", color: "#d97706" },
-  { value: "pipeline", label: "Pipeline", color: "#b45309" },
-  { value: "dam", label: "Dam", color: "#0284c7" },
-  { value: "hospital", label: "Hospital", color: "#ec4899" },
-  { value: "company", label: "Company", color: "#64748b" },
-  { value: "other", label: "Other", color: "#6b7280" },
+  { value: "nuclear", label: "核设施", color: "#f59e0b" },
+  { value: "military", label: "军事", color: "#ef4444" },
+  { value: "oil_gas", label: "油气设施", color: "#f97316" },
+  { value: "power_plant", label: "发电厂", color: "#eab308" },
+  { value: "data_center", label: "数据中心", color: "#3b82f6" },
+  { value: "airport", label: "机场", color: "#06b6d4" },
+  { value: "port", label: "港口", color: "#0ea5e9" },
+  { value: "government", label: "政府机构", color: "#8b5cf6" },
+  { value: "embassy", label: "使领馆", color: "#a855f7" },
+  { value: "satellite", label: "卫星设施", color: "#6366f1" },
+  { value: "telecom", label: "通信", color: "#22c55e" },
+  { value: "financial", label: "金融", color: "#10b981" },
+  { value: "research", label: "研究机构", color: "#14b8a6" },
+  { value: "refinery", label: "炼油厂", color: "#d97706" },
+  { value: "pipeline", label: "管道", color: "#b45309" },
+  { value: "dam", label: "水坝", color: "#0284c7" },
+  { value: "hospital", label: "医院", color: "#ec4899" },
+  { value: "company", label: "企业", color: "#64748b" },
+  { value: "other", label: "其他", color: "#6b7280" },
 ];
 
 const SOURCE_TYPES = [
-  { value: "government_filing", label: "Government Filing" },
-  { value: "iaea_report", label: "IAEA Report" },
-  { value: "un_document", label: "UN Document" },
-  { value: "satellite_imagery", label: "Satellite Imagery" },
-  { value: "official_website", label: "Official Website" },
-  { value: "regulatory_body", label: "Regulatory Body" },
-  { value: "academic_paper", label: "Academic Paper" },
-  { value: "news_report", label: "News Report" },
-  { value: "ngo_report", label: "NGO Report" },
-  { value: "court_document", label: "Court Document" },
-  { value: "manual_entry", label: "Manual Entry" },
-  { value: "other", label: "Other" },
+  { value: "government_filing", label: "政府文件" },
+  { value: "iaea_report", label: "原子能机构报告" },
+  { value: "un_document", label: "联合国文件" },
+  { value: "satellite_imagery", label: "卫星影像" },
+  { value: "official_website", label: "官方网站" },
+  { value: "regulatory_body", label: "监管机构" },
+  { value: "academic_paper", label: "学术论文" },
+  { value: "news_report", label: "新闻报道" },
+  { value: "ngo_report", label: "非政府组织报告" },
+  { value: "court_document", label: "法庭文件" },
+  { value: "manual_entry", label: "人工录入" },
+  { value: "other", label: "其他" },
 ];
 
 const THREAT_COLORS: Record<string, string> = {
@@ -212,12 +234,12 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
       <div className="flex items-stretch gap-0 border-b border-border bg-card/40 flex-shrink-0">
         {/* Total */}
         <div className="flex flex-col justify-center px-4 py-2 border-r border-border min-w-[90px]">
-          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">TOTAL</div>
+          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">总计</div>
           <div className="text-xl font-mono font-bold text-primary">{detailedStats?.total ?? total}</div>
         </div>
         {/* Threat heatmap */}
         <div className="flex flex-col justify-center px-4 py-2 border-r border-border flex-1 min-w-0">
-          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1.5">THREAT DISTRIBUTION</div>
+          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1.5">威胁分布</div>
           <div className="flex items-center gap-2 flex-wrap">
             {["critical","high","medium","low","minimal"].map(level => {
               const count = detailedStats?.byThreat?.[level] ?? 0;
@@ -226,7 +248,7 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                 <button key={level} onClick={() => setFilterThreat(filterThreat === level ? "" : level)}
                   className={`flex items-center gap-1.5 px-2 py-0.5 border transition-all text-[9px] font-mono ${filterThreat === level ? "border-primary bg-primary/10 text-primary" : "border-border/50 hover:border-border"}`}>
                   <span className={`w-2 h-2 rounded-full ${THREAT_COLORS[level]}`} />
-                  <span className={THREAT_TEXT[level]}>{level.toUpperCase()}</span>
+                  <span className={THREAT_TEXT[level]}>{threatZh(level)}</span>
                   <span className="text-muted-foreground">{count}</span>
                   {pct > 0 && <span className="text-muted-foreground/60">({pct}%)</span>}
                 </button>
@@ -236,14 +258,14 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
         </div>
         {/* Verification */}
         <div className="flex flex-col justify-center px-4 py-2 border-r border-border">
-          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1.5">VERIFICATION</div>
+          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-1.5">核实状态</div>
           <div className="flex items-center gap-2">
             {["verified","pending_review","unverified"].map(v => {
               const count = detailedStats?.byVerification?.[v] ?? 0;
               return (
                 <button key={v} onClick={() => setFilterVerification(filterVerification === v ? "" : v)}
                   className={`flex items-center gap-1.5 px-2 py-0.5 border transition-all text-[9px] font-mono ${filterVerification === v ? "border-primary bg-primary/10 text-primary" : "border-border/50 hover:border-border"}`}>
-                  <span className={VERIFY_COLORS[v]}>{v === "pending_review" ? "PENDING" : v.toUpperCase()}</span>
+                  <span className={VERIFY_COLORS[v]}>{verifyZh(v)}</span>
                   <span className="text-muted-foreground">{count}</span>
                 </button>
               );
@@ -252,11 +274,11 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
         </div>
         {/* Links + pending */}
         <div className="flex flex-col justify-center px-4 py-2 border-r border-border">
-          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">ARTICLE LINKS</div>
+          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">关联报道</div>
           <div className="text-lg font-mono font-bold text-cyan-400">{detailedStats?.totalLinks ?? 0}</div>
         </div>
         <div className="flex flex-col justify-center px-4 py-2">
-          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">PENDING APPROVAL</div>
+          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">待审批</div>
           <div className="text-lg font-mono font-bold text-amber-400">{detailedStats?.pendingCandidates ?? 0}</div>
         </div>
         {/* Actions */}
@@ -267,11 +289,11 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
             className="flex items-center gap-1.5 px-3 py-1.5 border border-cyan-500/40 text-[10px] font-mono text-cyan-400 hover:bg-cyan-500/10 disabled:opacity-50 transition-all"
           >
             <Zap size={10} className={bulkRematchMutation.isPending ? "animate-pulse" : ""} />
-            {bulkRematchMutation.isPending ? "MATCHING..." : "REMATCH ALL"}
+            {bulkRematchMutation.isPending ? "匹配中..." : "重新匹配"}
           </button>
           <button onClick={() => onEdit(0)}
             className="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground text-[10px] font-mono hover:opacity-90 transition-all">
-            <Plus size={10} />ADD FACILITY
+            <Plus size={10} />新增设施
           </button>
         </div>
       </div>
@@ -287,14 +309,14 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
               <input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Search by name, country, operator, tags..."
+                placeholder="按名称、国家、运营方、标签搜索..."
                 className="w-full pl-7 pr-3 py-1.5 bg-input border border-border text-[11px] font-mono focus:outline-none focus:border-primary"
               />
             </div>
             {/* Type filter */}
             <select value={filterType} onChange={e => { setFilterType(e.target.value); setPage(0); }}
               className="bg-input border border-border text-[10px] font-mono px-2 py-1.5 focus:outline-none focus:border-primary text-muted-foreground">
-              <option value="">ALL TYPES</option>
+              <option value="">全部类型</option>
               {["military","nuclear","energy","port","airport","government","research","industrial","satellite","cyber","financial","other"].map(t => (
                 <option key={t} value={t}>{t.toUpperCase()}</option>
               ))}
@@ -302,31 +324,31 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
             <button onClick={() => refetch()} className="p-1.5 border border-border text-muted-foreground hover:text-primary hover:border-primary transition-all">
               <RefreshCw size={10} />
             </button>
-            <span className="text-[10px] font-mono text-muted-foreground whitespace-nowrap">{total} records</span>
+            <span className="text-[10px] font-mono text-muted-foreground whitespace-nowrap">{total} 条记录</span>
           </div>
 
           {/* Table */}
           <div className="flex-1 overflow-y-auto">
             {isLoading ? (
               <div className="flex items-center justify-center h-24 text-muted-foreground text-[11px] font-mono gap-2">
-                <RefreshCw size={12} className="animate-spin" />LOADING REGISTRY...
+                <RefreshCw size={12} className="animate-spin" />正在加载登记库...
               </div>
             ) : rows.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-32 gap-2 text-muted-foreground">
                 <Database size={24} className="opacity-20" />
-                <span className="text-[11px] font-mono">NO FACILITIES FOUND</span>
+                <span className="text-[11px] font-mono">未找到设施</span>
               </div>
             ) : (
               <table className="w-full text-[11px] font-mono">
                 <thead className="sticky top-0 bg-card/95 backdrop-blur-sm z-10 border-b border-border">
                   <tr>
-                    <th className="text-left px-3 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">FACILITY</th>
-                    <th className="text-left px-2 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">TYPE</th>
-                    <th className="text-left px-2 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">COUNTRY</th>
-                    <th className="text-left px-2 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">THREAT</th>
-                    <th className="text-left px-2 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">VERIFY</th>
-                    <th className="text-left px-2 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">IMP</th>
-                    <th className="text-left px-2 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">NEWS</th>
+                    <th className="text-left px-3 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">设施</th>
+                    <th className="text-left px-2 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">类型</th>
+                    <th className="text-left px-2 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">国家</th>
+                    <th className="text-left px-2 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">威胁</th>
+                    <th className="text-left px-2 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">核实</th>
+                    <th className="text-left px-2 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">重要度</th>
+                    <th className="text-left px-2 py-2 text-[9px] text-muted-foreground font-normal tracking-widest">报道</th>
                     <th className="px-2 py-2"></th>
                   </tr>
                 </thead>
@@ -352,12 +374,12 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                         <td className="px-2 py-2 text-muted-foreground text-[10px]">{fac.country}</td>
                         <td className="px-2 py-2">
                           <span className={`text-[9px] font-mono font-bold ${THREAT_TEXT[fac.threatLevel ?? "low"]}`}>
-                            {(fac.threatLevel ?? "low").toUpperCase()}
+                            {threatZh(fac.threatLevel)}
                           </span>
                         </td>
                         <td className="px-2 py-2">
                           <span className={`text-[9px] font-mono ${VERIFY_COLORS[fac.verificationStatus ?? "unverified"]}`}>
-                            {fac.verificationStatus === "pending_review" ? "PENDING" : (fac.verificationStatus ?? "UNVERIFIED").toUpperCase()}
+                            {verifyZh(fac.verificationStatus)}
                           </span>
                         </td>
                         <td className="px-2 py-2">
@@ -400,12 +422,12 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
             <div className="flex items-center justify-between px-3 py-2 border-t border-border flex-shrink-0 bg-card/20">
               <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0}
                 className="px-2 py-1 border border-border text-[10px] font-mono text-muted-foreground hover:border-primary hover:text-primary disabled:opacity-30 transition-all">
-                ← PREV
+                ← 上一页
               </button>
-              <span className="text-[10px] font-mono text-muted-foreground">{page + 1} / {totalPages} · {total} total</span>
+              <span className="text-[10px] font-mono text-muted-foreground">{page + 1} / {totalPages} · {total} 条</span>
               <button onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1}
                 className="px-2 py-1 border border-border text-[10px] font-mono text-muted-foreground hover:border-primary hover:text-primary disabled:opacity-30 transition-all">
-                NEXT →
+                下一页 →
               </button>
             </div>
           )}
@@ -456,10 +478,10 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                   {/* Core metrics */}
                   <div className="grid grid-cols-2 gap-3">
                     {[
-                      { label: "THREAT LEVEL", value: selectedFac.threatLevel?.toUpperCase() ?? "LOW", cls: THREAT_TEXT[selectedFac.threatLevel ?? "low"] },
-                      { label: "IMPORTANCE", value: `${selectedFac.importance ?? 5}/10`, cls: "text-primary" },
-                      { label: "STATUS", value: selectedFac.status?.toUpperCase() ?? "ACTIVE", cls: "text-green-400" },
-                      { label: "VERIFICATION", value: selectedFac.verificationStatus === "pending_review" ? "PENDING" : (selectedFac.verificationStatus ?? "UNVERIFIED").toUpperCase(), cls: VERIFY_COLORS[selectedFac.verificationStatus ?? "unverified"] },
+                      { label: "威胁等级", value: threatZh(selectedFac.threatLevel), cls: THREAT_TEXT[selectedFac.threatLevel ?? "low"] },
+                      { label: "重要度", value: `${selectedFac.importance ?? 5}/10`, cls: "text-primary" },
+                      { label: "状态", value: statusZh(selectedFac.status), cls: "text-green-400" },
+                      { label: "核实状态", value: verifyZh(selectedFac.verificationStatus), cls: VERIFY_COLORS[selectedFac.verificationStatus ?? "unverified"] },
                     ].map(m => (
                       <div key={m.label} className="bg-card/30 border border-border/50 p-2">
                         <div className="text-[9px] text-muted-foreground tracking-widest mb-0.5">{m.label}</div>
@@ -471,7 +493,7 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                   {/* Importance bar */}
                   <div>
                     <div className="flex justify-between text-[9px] text-muted-foreground mb-1">
-                      <span>STRATEGIC IMPORTANCE</span><span>{selectedFac.importance ?? 5}/10</span>
+                      <span>战略重要性</span><span>{selectedFac.importance ?? 5}/10</span>
                     </div>
                     <div className="h-1.5 bg-muted/30 rounded-full overflow-hidden">
                       <div className="h-full bg-gradient-to-r from-primary/60 to-primary rounded-full transition-all"
@@ -497,7 +519,7 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                   {/* Description */}
                   {selectedFac.description && (
                     <div className="space-y-1 border-t border-border/30 pt-3">
-                      <div className="text-[9px] text-muted-foreground uppercase tracking-widest mb-1">DESCRIPTION</div>
+                      <div className="text-[9px] text-muted-foreground uppercase tracking-widest mb-1">描述</div>
                       <p className="text-muted-foreground text-[10px] leading-relaxed">{selectedFac.description}</p>
                     </div>
                   )}
@@ -568,7 +590,7 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                   ) : newsData.articles.length === 0 ? (
                     <div className="flex flex-col items-center gap-2 py-8 text-muted-foreground">
                       <FileText size={20} className="opacity-20" />
-                      <span className="text-[10px]">No articles linked yet</span>
+                      <span className="text-[10px]">暂无关联报道</span>
                       <button onClick={() => reenrichMutation.mutate({ facilityId: selectedId, triggeredBy: "analyst" })}
                         className="mt-1 flex items-center gap-1 px-3 py-1.5 border border-cyan-500/40 text-[10px] text-cyan-400 hover:bg-cyan-500/10 transition-all">
                         <Zap size={9} />RUN ARTICLE MATCH
@@ -582,7 +604,7 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                           {art.title}
                         </a>
                         {art.isBreaking && (
-                          <span className="flex-shrink-0 px-1 py-0.5 bg-red-500/20 text-red-400 text-[8px] font-bold">BREAKING</span>
+                          <span className="flex-shrink-0 px-1 py-0.5 bg-red-500/20 text-red-400 text-[8px] font-bold">突发</span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 text-[9px] text-muted-foreground">
@@ -609,7 +631,7 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                   {/* Primary source */}
                   {selectedFac.primarySourceUrl ? (
                     <div className="p-3 bg-primary/5 border border-primary/20">
-                      <div className="text-[9px] text-primary uppercase tracking-widest mb-1">PRIMARY SOURCE</div>
+                      <div className="text-[9px] text-primary uppercase tracking-widest mb-1">主要来源</div>
                       <a href={selectedFac.primarySourceUrl} target="_blank" rel="noopener noreferrer"
                         className="text-primary hover:underline text-[10px] flex items-center gap-1 truncate">
                         <ExternalLink size={9} />{selectedFac.primarySourceName ?? selectedFac.primarySourceUrl}
@@ -619,7 +641,7 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                       )}
                     </div>
                   ) : (
-                    <div className="text-muted-foreground text-[10px] italic">No primary source cited</div>
+                    <div className="text-muted-foreground text-[10px] italic">未标注主要来源</div>
                   )}
                   {/* Additional sources */}
                   {facSources && facSources.length > 0 && facSources.map(src => (
@@ -637,7 +659,7 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                   {(!facSources || facSources.length === 0) && !selectedFac.primarySourceUrl && (
                     <div className="flex flex-col items-center gap-2 py-6 text-muted-foreground">
                       <Link2 size={18} className="opacity-20" />
-                      <span className="text-[10px]">No sources attached</span>
+                      <span className="text-[10px]">暂无来源</span>
                     </div>
                   )}
                 </div>
@@ -667,7 +689,7 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                       return (
                         <div className="flex flex-col items-center gap-2 py-6 text-muted-foreground">
                           <Activity size={18} className="opacity-20" />
-                          <span className="text-[10px]">No audit log entries</span>
+                          <span className="text-[10px]">暂无审计记录</span>
                         </div>
                       );
                     }
@@ -733,7 +755,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
   const autoMatchMutation = trpc.facilities.triggerReenrichment.useMutation({
     onSuccess: (d) => toast.success("Article match started", {
       description: `Scanning all articles for "${d.facilityName}"`,
-      action: { label: "View Registry", onClick: () => onDone?.() },
+      action: { label: "查看登记库", onClick: () => onDone?.() },
     }),
   });
 
@@ -835,10 +857,10 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
   const f = (key: keyof typeof form, value: any) => setForm(p => ({ ...p, [key]: value }));
 
   const SECTIONS = [
-    { id: "basic", label: "Basic Info", icon: <Building2 size={10} /> },
-    { id: "location", label: "Location", icon: <MapPin size={10} /> },
-    { id: "operational", label: "Operational", icon: <Activity size={10} /> },
-    { id: "sourcing", label: "Sourcing & Verification", icon: <Shield size={10} /> },
+    { id: "basic", label: "基本信息", icon: <Building2 size={10} /> },
+    { id: "location", label: "位置", icon: <MapPin size={10} /> },
+    { id: "operational", label: "运营信息", icon: <Activity size={10} /> },
+    { id: "sourcing", label: "来源与核实", icon: <Shield size={10} /> },
     { id: "notes", label: "Notes & Tags", icon: <FileText size={10} /> },
   ];
 
@@ -895,7 +917,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
               <div className="p-3 border border-amber-500/30 bg-amber-500/5 text-[10px] font-mono text-amber-400 flex items-start gap-2">
                 <AlertTriangle size={12} className="flex-shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-semibold mb-0.5">DATA ACCURACY REQUIREMENT</div>
+                  <div className="font-semibold mb-0.5">数据准确性要求</div>
                   All facility data must be sourced from authoritative references: government filings, IAEA/UN reports,
                   official websites, or verified satellite imagery. Wikipedia is not an acceptable source.
                   Inaccurate coordinates or fabricated details will compromise intelligence analysis.
@@ -908,7 +930,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary font-medium" placeholder="e.g. Bushehr Nuclear Power Plant" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">ARABIC NAME</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">阿拉伯语名称</label>
                   <input value={form.nameAr} onChange={e => f("nameAr", e.target.value)} dir="rtl"
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary" placeholder="الاسم بالعربية" />
                 </div>
@@ -925,7 +947,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">OPERATIONAL STATUS</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">运营状态</label>
                   <select value={form.status} onChange={e => f("status", e.target.value)}
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary">
                     {["active", "inactive", "under_construction", "decommissioned", "unknown"].map(v => (
@@ -934,7 +956,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">THREAT LEVEL</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">威胁等级</label>
                   <select value={form.threatLevel} onChange={e => f("threatLevel", e.target.value)}
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary">
                     {["low", "medium", "high", "critical"].map(v => (
@@ -951,7 +973,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
                   </div>
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">DESCRIPTION</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">描述</label>
                   <textarea value={form.description} onChange={e => f("description", e.target.value)} rows={3}
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary resize-none"
                     placeholder="Factual description from authoritative sources..." />
@@ -975,7 +997,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary" placeholder="e.g. Iran" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">REGION</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">区域</label>
                   <select value={form.region} onChange={e => f("region", e.target.value)}
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary">
                     {["MENA","Global","Europe","East Asia","Asia-Pacific","South Asia","Central Asia","Sub-Saharan Africa","North Africa","Americas","Latin America"].map(r => <option key={r} value={r}>{r}</option>)}
@@ -1017,7 +1039,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
                   {/* Live mini-map preview */}
                   <div className="relative border border-border/50 overflow-hidden" style={{ height: '220px' }}>
                     <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-2 py-1 bg-card/80 backdrop-blur-sm border-b border-border/30">
-                      <span className="text-[9px] font-mono text-cyan-400/70 tracking-widest">COORDINATE PREVIEW</span>
+                      <span className="text-[9px] font-mono text-cyan-400/70 tracking-widest">坐标预览</span>
                       <span className="text-[9px] font-mono text-muted-foreground/50">{parseFloat(form.latitude).toFixed(4)}°, {parseFloat(form.longitude).toFixed(4)}°</span>
                     </div>
                     <iframe
@@ -1038,7 +1060,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
             <div className="space-y-4 max-w-2xl">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">OPERATOR</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">运营方</label>
                   <input value={form.operator} onChange={e => f("operator", e.target.value)}
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary" placeholder="Operating organization" />
                 </div>
@@ -1048,7 +1070,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary" placeholder="Government, corporation, etc." />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">CAPACITY</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">容量</label>
                   <input value={form.capacity} onChange={e => f("capacity", e.target.value)}
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary" placeholder="e.g. 1,000 MW, 50,000 bbl/day" />
                 </div>
@@ -1063,12 +1085,12 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary" placeholder="e.g. ~5,000 staff, classified" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">OPERATIONAL SINCE</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">投运时间</label>
                   <input value={form.operationalSince} onChange={e => f("operationalSince", e.target.value)}
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary" placeholder="e.g. 1975, March 2003" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">ESTIMATED VALUE</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">估值</label>
                   <input value={form.estimatedValue} onChange={e => f("estimatedValue", e.target.value)}
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary" placeholder="e.g. $4.2B, classified" />
                 </div>
@@ -1087,7 +1109,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
               <div className="p-3 border border-red-500/30 bg-red-500/5 text-[10px] font-mono text-red-400 flex items-start gap-2">
                 <AlertTriangle size={12} className="flex-shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-semibold mb-0.5">CRITICAL: SOURCE ACCURACY</div>
+                  <div className="font-semibold mb-0.5">重要：来源准确性</div>
                   Every facility must cite at least one authoritative source. Acceptable sources: IAEA reports, UN documents,
                   government filings, official regulatory body publications, verified satellite imagery analysis, or official
                   facility websites. News reports are acceptable only for recent events. Wikipedia is NOT acceptable.
@@ -1095,7 +1117,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2">
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">PRIMARY SOURCE URL</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">主要来源链接</label>
                   <input value={form.primarySourceUrl} onChange={e => f("primarySourceUrl", e.target.value)}
                     className="w-full px-3 py-2 bg-input border border-border text-sm font-mono focus:outline-none focus:border-primary" placeholder="https://www.iaea.org/..." />
                   {form.primarySourceUrl && (
@@ -1106,19 +1128,19 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
                   )}
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">SOURCE ORGANIZATION</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">来源机构</label>
                   <input value={form.primarySourceName} onChange={e => f("primarySourceName", e.target.value)}
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary" placeholder="e.g. IAEA, UN OCHA, US DoE" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">SOURCE TYPE</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">来源类型</label>
                   <select value={form.primarySourceType} onChange={e => f("primarySourceType", e.target.value)}
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary">
                     {SOURCE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">VERIFICATION STATUS</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">核实状态</label>
                   <select value={form.verificationStatus} onChange={e => f("verificationStatus", e.target.value)}
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary">
                     {["unverified", "pending_review", "verified", "disputed", "classified"].map(v => (
@@ -1127,7 +1149,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
                   </select>
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">VERIFICATION NOTES</label>
+                  <label className="block text-[10px] font-mono text-muted-foreground mb-1">核实备注</label>
                   <textarea value={form.verificationNotes} onChange={e => f("verificationNotes", e.target.value)} rows={2}
                     className="w-full px-3 py-2 bg-input border border-border text-sm focus:outline-none focus:border-primary resize-none"
                     placeholder="Cross-reference notes, discrepancies found, verification method used..." />
@@ -1167,7 +1189,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
           {activeSection === "sources" && editId && (
             <div className="space-y-4 max-w-2xl">
               <div className="flex items-center justify-between">
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Source References</div>
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">来源引用</div>
                 <button onClick={() => setShowSourceForm(!showSourceForm)}
                   className="flex items-center gap-1 px-2 py-1 border border-border text-[10px] font-mono text-muted-foreground hover:border-primary hover:text-primary transition-all">
                   <Plus size={9} />ADD SOURCE
@@ -1176,7 +1198,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
 
               {showSourceForm && (
                 <div className="p-3 border border-border bg-card/50 space-y-3">
-                  <div className="text-[10px] font-mono text-primary">NEW SOURCE REFERENCE</div>
+                  <div className="text-[10px] font-mono text-primary">新增来源引用</div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="col-span-2">
                       <label className="block text-[9px] font-mono text-muted-foreground mb-1">SOURCE URL *</label>
@@ -1189,14 +1211,14 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
                         className="w-full px-2 py-1.5 bg-input border border-border text-xs focus:outline-none focus:border-primary" placeholder="e.g. IAEA" />
                     </div>
                     <div>
-                      <label className="block text-[9px] font-mono text-muted-foreground mb-1">TYPE</label>
+                      <label className="block text-[9px] font-mono text-muted-foreground mb-1">类型</label>
                       <select value={newSource.type} onChange={e => setNewSource(p => ({ ...p, type: e.target.value }))}
                         className="w-full px-2 py-1.5 bg-input border border-border text-xs focus:outline-none focus:border-primary">
                         {SOURCE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[9px] font-mono text-muted-foreground mb-1">CONFIRMS FIELDS</label>
+                      <label className="block text-[9px] font-mono text-muted-foreground mb-1">佐证字段</label>
                       <input value={newSource.confirms} onChange={e => setNewSource(p => ({ ...p, confirms: e.target.value }))}
                         className="w-full px-2 py-1.5 bg-input border border-border text-xs focus:outline-none focus:border-primary" placeholder="name, location, capacity" />
                     </div>
@@ -1206,7 +1228,7 @@ function AddEditTab({ editId, onDone, region }: { editId?: number | null; onDone
                         className="w-full px-2 py-1.5 bg-input border border-border text-xs font-mono focus:outline-none focus:border-primary" />
                     </div>
                     <div className="col-span-2">
-                      <label className="block text-[9px] font-mono text-muted-foreground mb-1">NOTES</label>
+                      <label className="block text-[9px] font-mono text-muted-foreground mb-1">备注</label>
                       <input value={newSource.notes} onChange={e => setNewSource(p => ({ ...p, notes: e.target.value }))}
                         className="w-full px-2 py-1.5 bg-input border border-border text-xs focus:outline-none focus:border-primary" placeholder="Additional context..." />
                     </div>
@@ -1386,7 +1408,7 @@ function SearchFlowPanel({ events, isSearching, panelWidth, onResize }: {
               <Network size={11} className="text-cyan-400" />
               {isSearching && <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />}
             </div>
-            <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">INTEL SEARCH FLOW</span>
+            <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">情报检索流程</span>
           </div>
           <div className="flex items-center gap-2">
             {totalCount > 0 && (
@@ -1404,7 +1426,7 @@ function SearchFlowPanel({ events, isSearching, panelWidth, onResize }: {
         {/* Live DB connection grid */}
         <div className="px-3 pt-3 pb-2 border-b border-border/40 flex-shrink-0">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">LIVE DATABASE CONNECTIONS</span>
+            <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">实时数据库连接</span>
             {pinging && <RefreshCw size={8} className="animate-spin text-muted-foreground" />}
           </div>
           <div className="space-y-1">
@@ -1453,7 +1475,7 @@ function SearchFlowPanel({ events, isSearching, panelWidth, onResize }: {
 
         {/* Search pipeline nodes */}
         <div className="px-3 pt-2 pb-2 border-b border-border/40 flex-shrink-0">
-          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-2">SEARCH PIPELINE</div>
+          <div className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest mb-2">检索流水线</div>
           <div className="space-y-1">
             {DB_STEPS.map((db, i) => {
               const stepEvent = events.find(e => e.step.toLowerCase().includes(db.key));
@@ -1534,7 +1556,7 @@ function SearchFlowPanel({ events, isSearching, panelWidth, onResize }: {
               <span className="text-[8px] font-mono text-muted-foreground">
                 {events.length} STEPS · {events.filter(e => e.status === 'ok').length} OK · {events.filter(e => e.status === 'warn').length} WARN
               </span>
-              <span className="text-[8px] font-mono text-green-400/70">COMPLETE</span>
+              <span className="text-[8px] font-mono text-green-400/70">完成</span>
             </div>
           </div>
         )}
@@ -1671,7 +1693,7 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
           <div className="flex items-center justify-between px-4 py-2 border-b border-border/40 bg-card">
             <div className="flex items-center gap-2">
               <Crosshair size={11} className="text-cyan-400" />
-              <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">FACILITY DISCOVERY ENGINE</span>
+              <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">设施发现引擎</span>
               {region !== 'Global' && (
                 <span className="px-1.5 py-0.5 border border-cyan-500/30 bg-cyan-500/10 text-[8px] font-mono text-cyan-400">
                   REGION: {region}
@@ -1698,11 +1720,11 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
           {showHistory && (
             <div className="border-b border-border/40 bg-card">
               <div className="flex items-center justify-between px-4 py-1.5 border-b border-border/30">
-                <span className="text-[9px] font-mono text-muted-foreground">RECENT QUERIES</span>
-                <button onClick={clearHistory} className="text-[8px] font-mono text-red-400/70 hover:text-red-400">CLEAR</button>
+                <span className="text-[9px] font-mono text-muted-foreground">最近检索</span>
+                <button onClick={clearHistory} className="text-[8px] font-mono text-red-400/70 hover:text-red-400">清除</button>
               </div>
               {searchHistory.length === 0 ? (
-                <div className="px-4 py-3 text-[9px] font-mono text-muted-foreground/50">No query history</div>
+                <div className="px-4 py-3 text-[9px] font-mono text-muted-foreground/50">暂无检索记录</div>
               ) : (
                 <div className="max-h-36 overflow-y-auto">
                   {searchHistory.map((entry, i) => (
@@ -1755,7 +1777,7 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
           {/* Filters row */}
           <div className="flex items-center gap-3 px-4 pb-3">
             <div className="flex items-center gap-1.5">
-              <span className="text-[8px] font-mono text-muted-foreground/50 uppercase">Country:</span>
+              <span className="text-[8px] font-mono text-muted-foreground/50 uppercase">国家：</span>
               <input
                 value={country}
                 onChange={e => setCountry(e.target.value)}
@@ -1764,7 +1786,7 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
               />
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[8px] font-mono text-muted-foreground/50 uppercase">Type:</span>
+              <span className="text-[8px] font-mono text-muted-foreground/50 uppercase">类型：</span>
               <select
                 value={facilityType}
                 onChange={e => setFacilityType(e.target.value)}
@@ -1775,7 +1797,7 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
               </select>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="text-[8px] font-mono text-muted-foreground/50 uppercase">Limit:</span>
+              <span className="text-[8px] font-mono text-muted-foreground/50 uppercase">数量：</span>
               <div className="flex">
                 {[3, 5, 8, 10].map(n => (
                   <button key={n} onClick={() => setMaxResults(n)}
@@ -1833,7 +1855,7 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
                   <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
                 </div>
               </div>
-              <div className="text-[11px] text-cyan-400 tracking-widest animate-pulse">SCANNING INTELLIGENCE SOURCES</div>
+              <div className="text-[11px] text-cyan-400 tracking-widest animate-pulse">正在扫描情报源</div>
               <div className="flex gap-2">
                 {[
                   { id: 'IAEA', color: 'var(--intel-yellow)' },
@@ -1862,7 +1884,7 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
                 </div>
               </div>
               <div className="text-center">
-                <div className="text-[11px] text-muted-foreground/50 tracking-widest uppercase mb-1">Facility Discovery Engine</div>
+                <div className="text-[11px] text-muted-foreground/50 tracking-widest uppercase mb-1">设施发现引擎</div>
                 <div className="text-[9px] text-muted-foreground/30 max-w-xs text-center">
                   Enter a natural language query to scan IAEA, UN, government, and official databases.
                   Wikipedia excluded. All results validated via Google Grounding.
@@ -1882,8 +1904,8 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
           {!searching && results.length === 0 && searchMutation.isSuccess && (
             <div className="flex flex-col items-center justify-center h-48 gap-3 text-muted-foreground">
               <AlertCircle size={32} className="opacity-30" />
-              <div className="text-xs font-mono">NO FACILITIES FOUND</div>
-              <div className="text-[10px] font-mono opacity-60">Try a different query, country, or facility type</div>
+              <div className="text-xs font-mono">未找到设施</div>
+              <div className="text-[10px] font-mono opacity-60">试试其他关键词、国家或设施类型</div>
             </div>
           )}
 
@@ -1900,7 +1922,7 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
                     {results.filter(r => r.groundingStatus === 'validated' || r.groundingStatus === 'likely_accurate').length} ✓ VALIDATED
                   </span>
                   <span className="text-[9px] text-amber-400">
-                    {results.filter(r => r.groundingStatus === 'unverified').length} ⚠ UNVERIFIED
+                    {results.filter(r => r.groundingStatus === 'unverified').length} ⚠ 未核实
                   </span>
                   {results.filter(r => r.groundingStatus === 'disputed').length > 0 && (
                     <span className="text-[9px] text-red-400">
@@ -1921,7 +1943,7 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
                       className="flex items-center gap-1.5 px-3 py-1 bg-green-600/20 border border-green-500/40 text-green-400 text-[9px] font-mono hover:bg-green-600/30 disabled:opacity-50 transition-all"
                     >
                       {bulkApproving ? (
-                        <><RefreshCw size={9} className="animate-spin" />APPROVING ALL...</>
+                        <><RefreshCw size={9} className="animate-spin" />正在全部批准...</>
                       ) : (
                         <><Check size={9} />APPROVE ALL ({results.filter(c => !approvedIds.has(String(c.id)) && !rejectedIds.has(String(c.id))).length})</>
                       )}
@@ -1945,7 +1967,7 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
                       <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
                         <div className="flex items-center gap-2 px-3 py-1.5 bg-green-500/20 border border-green-500/50 backdrop-blur-sm">
                           <CheckCircle2 size={14} className="text-green-400" />
-                          <span className="text-[10px] font-mono text-green-400 font-bold">APPROVED — ADDED TO REGISTRY</span>
+                          <span className="text-[10px] font-mono text-green-400 font-bold">已批准 — 已加入登记库</span>
                         </div>
                       </div>
                     )}
@@ -1954,7 +1976,7 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
                       <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
                         <div className="flex items-center gap-2 px-3 py-1.5 bg-red-500/15 border border-red-500/40 backdrop-blur-sm">
                           <XCircle size={14} className="text-red-400" />
-                          <span className="text-[10px] font-mono text-red-400">REJECTED</span>
+                          <span className="text-[10px] font-mono text-red-400">已驳回</span>
                         </div>
                       </div>
                     )}
@@ -2021,10 +2043,10 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
                         </div>
                       )}
                       <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-[9px] font-mono mb-2">
-                        {cand.operator && <span className="text-muted-foreground/40">OPERATOR <span className="text-foreground/70">{cand.operator}</span></span>}
-                        {cand.owner && <span className="text-muted-foreground/40">OWNER <span className="text-foreground/70">{cand.owner}</span></span>}
-                        {cand.capacity && <span className="text-muted-foreground/40">CAPACITY <span className="text-foreground/70">{cand.capacity}</span></span>}
-                        {cand.estimatedValue && <span className="text-muted-foreground/40">VALUE <span className="text-foreground/70">{cand.estimatedValue}</span></span>}
+                        {cand.operator && <span className="text-muted-foreground/40">运营方 <span className="text-foreground/70">{cand.operator}</span></span>}
+                        {cand.owner && <span className="text-muted-foreground/40">所有方 <span className="text-foreground/70">{cand.owner}</span></span>}
+                        {cand.capacity && <span className="text-muted-foreground/40">容量 <span className="text-foreground/70">{cand.capacity}</span></span>}
+                        {cand.estimatedValue && <span className="text-muted-foreground/40">估值 <span className="text-foreground/70">{cand.estimatedValue}</span></span>}
                       </div>
                       <div className="flex items-center gap-3 flex-wrap">
                         {cand.sourceUrl && (
@@ -2047,7 +2069,7 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
                         disabled={approveMutation.isPending}
                         className="flex items-center gap-1.5 px-3 py-1 bg-green-600/15 border border-green-500/30 text-green-400 text-[9px] font-mono hover:bg-green-600/25 disabled:opacity-40 transition-all"
                       >
-                        <Check size={9} />APPROVE &amp; ADD TO REGISTRY
+                        <Check size={9} />批准并加入登记库
                       </button>
                       <button
                         onClick={() => rejectMutation.mutate({ candidateId: cand.id, reviewedBy: 'analyst' })}
@@ -2285,7 +2307,7 @@ function PendingTab({ region }: { region: string }) {
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-              <span className="text-[11px] font-mono text-amber-400 uppercase tracking-widest">TRIAGE QUEUE</span>
+              <span className="text-[11px] font-mono text-amber-400 uppercase tracking-widest">待处理队列</span>
             </div>
             <div className="flex items-center gap-1">
               {region !== 'Global' && (
@@ -2372,7 +2394,7 @@ function PendingTab({ region }: { region: string }) {
           ) : rows.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 gap-3 text-muted-foreground">
               <Shield size={24} className="opacity-20" />
-              <div className="text-[10px] font-mono text-center">NO CANDIDATES<br /><span className="opacity-50">in {filterStatus || 'queue'}</span></div>
+              <div className="text-[10px] font-mono text-center">暂无候选<br /><span className="opacity-50">in {filterStatus || 'queue'}</span></div>
             </div>
           ) : (
             rows.map(cand => {
@@ -2411,22 +2433,22 @@ function PendingTab({ region }: { region: string }) {
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-[8px] font-mono text-muted-foreground/70">{cand.country}</span>
                       <span className="text-[8px] font-mono text-muted-foreground/40">·</span>
-                      <span className="text-[8px] font-mono" style={{ color: THREAT_COLORS[tl] ?? '#6b7280' }}>{tl.toUpperCase()}</span>
+                      <span className="text-[8px] font-mono" style={{ color: THREAT_COLORS[tl] ?? '#6b7280' }}>{threatZh(tl)}</span>
                       <span className="text-[8px] font-mono text-muted-foreground/40">·</span>
                       <span className="text-[8px] font-mono text-muted-foreground/60">{cand.type}</span>
                     </div>
                     <div className="flex items-center gap-1.5 mt-1">
                       {cand.reviewStatus === 'pending' && (
-                        <span className="px-1 py-0.5 text-[7px] font-mono border border-amber-500/40 text-amber-400 bg-amber-500/8">PENDING</span>
+                        <span className="px-1 py-0.5 text-[7px] font-mono border border-amber-500/40 text-amber-400 bg-amber-500/8">待审</span>
                       )}
                       {cand.reviewStatus === 'under_review' && (
-                        <span className="px-1 py-0.5 text-[7px] font-mono border border-blue-500/40 text-blue-400 bg-blue-500/8">IN REVIEW</span>
+                        <span className="px-1 py-0.5 text-[7px] font-mono border border-blue-500/40 text-blue-400 bg-blue-500/8">审核中</span>
                       )}
                       {cand.reviewStatus === 'approved' && (
-                        <span className="px-1 py-0.5 text-[7px] font-mono border border-green-500/40 text-green-400 bg-green-500/8">APPROVED</span>
+                        <span className="px-1 py-0.5 text-[7px] font-mono border border-green-500/40 text-green-400 bg-green-500/8">已通过</span>
                       )}
                       {cand.reviewStatus === 'rejected' && (
-                        <span className="px-1 py-0.5 text-[7px] font-mono border border-red-500/40 text-red-400 bg-red-500/8">REJECTED</span>
+                        <span className="px-1 py-0.5 text-[7px] font-mono border border-red-500/40 text-red-400 bg-red-500/8">已驳回</span>
                       )}
                       {cand.sourceType && (
                         <span className="px-1 py-0.5 text-[7px] font-mono border border-border/40 text-muted-foreground/60">{cand.sourceType}</span>
@@ -2451,7 +2473,7 @@ function PendingTab({ region }: { region: string }) {
                 <div className="flex items-center gap-3">
                   <div className="flex items-center gap-1.5">
                     <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                    <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">CANDIDATE REVIEW</span>
+                    <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">候选审核</span>
                   </div>
                   <span className="px-2 py-0.5 text-[8px] font-mono border border-cyan-500/30 text-cyan-400/60">
                     ID-{selectedRow.id}
@@ -2488,7 +2510,7 @@ function PendingTab({ region }: { region: string }) {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <MapPin size={10} className="text-cyan-400" />
-                  <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest">Location</span>
+                  <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest">位置</span>
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2 pl-4">
                   <EditableField field="country" label="Country" value={selectedRow.country ?? ''} />
@@ -2513,7 +2535,7 @@ function PendingTab({ region }: { region: string }) {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <Activity size={10} className="text-cyan-400" />
-                  <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest">Operational</span>
+                  <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest">运行中</span>
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2 pl-4">
                   <EditableField field="operator" label="Operator" value={selectedRow.operator ?? ''} />
@@ -2529,17 +2551,17 @@ function PendingTab({ region }: { region: string }) {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <Shield size={10} className="text-cyan-400" />
-                  <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest">Intelligence</span>
+                  <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest">情报</span>
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2 pl-4">
                   <div>
-                    <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-0.5">Threat Level</div>
+                    <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-0.5">威胁等级</div>
                     <select
                       value={threatOverride || selectedRow.threatLevel || 'low'}
                       onChange={e => setThreatOverride(e.target.value)}
                       className="w-full px-2 py-1 bg-input border border-border text-[11px] font-mono focus:outline-none focus:border-primary"
                     >
-                      {['low','medium','high','critical'].map(l => <option key={l} value={l}>{l.toUpperCase()}</option>)}
+                      {['low','medium','high','critical'].map(l => <option key={l} value={l}>{threatZh(l)}</option>)}
                     </select>
                   </div>
                   <div>
@@ -2552,7 +2574,7 @@ function PendingTab({ region }: { region: string }) {
                     />
                   </div>
                   <div>
-                    <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-0.5">Region Override</div>
+                    <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-0.5">区域覆写</div>
                     <input
                       value={regionOverride}
                       onChange={e => setRegionOverride(e.target.value)}
@@ -2571,14 +2593,14 @@ function PendingTab({ region }: { region: string }) {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <Database size={10} className="text-cyan-400" />
-                  <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest">Source</span>
+                  <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest">来源</span>
                 </div>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2 pl-4">
                   <EditableField field="sourceName" label="Source Name" value={selectedRow.sourceName ?? ''} />
                   <EditableField field="sourceType" label="Source Type" value={selectedRow.sourceType ?? ''} />
                   {selectedRow.sourceUrl && (
                     <div className="col-span-2">
-                      <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-0.5">Source URL</div>
+                      <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-0.5">来源链接</div>
                       <a href={selectedRow.sourceUrl} target="_blank" rel="noopener noreferrer"
                         className="flex items-center gap-1 text-[10px] font-mono text-primary hover:underline truncate">
                         <ExternalLink size={8} />{selectedRow.sourceUrl}
@@ -2592,7 +2614,7 @@ function PendingTab({ region }: { region: string }) {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <FileText size={10} className="text-cyan-400" />
-                  <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest">Analyst Notes</span>
+                  <span className="text-[9px] font-mono text-cyan-400 uppercase tracking-widest">分析员备注</span>
                 </div>
                 <div className="pl-4">
                   <textarea
@@ -2607,9 +2629,9 @@ function PendingTab({ region }: { region: string }) {
 
               {/* Submission info */}
               <div className="pl-4 space-y-1 text-[9px] font-mono text-muted-foreground/50">
-                {selectedRow.submittedBy && <div>Submitted by: <span className="text-muted-foreground/80">{selectedRow.submittedBy}</span></div>}
-                {selectedRow.createdAt && <div>Submitted: <span className="text-muted-foreground/80">{new Date(selectedRow.createdAt).toLocaleString()}</span></div>}
-                {selectedRow.reviewedBy && <div>Reviewed by: <span className="text-muted-foreground/80">{selectedRow.reviewedBy}</span></div>}
+                {selectedRow.submittedBy && <div>提交人：<span className="text-muted-foreground/80">{selectedRow.submittedBy}</span></div>}
+                {selectedRow.createdAt && <div>提交时间：<span className="text-muted-foreground/80">{new Date(selectedRow.createdAt).toLocaleString()}</span></div>}
+                {selectedRow.reviewedBy && <div>审核人：<span className="text-muted-foreground/80">{selectedRow.reviewedBy}</span></div>}
                 {selectedRow.reviewNotes && <div className="mt-1 text-muted-foreground/70 italic">"{selectedRow.reviewNotes}"</div>}
               </div>
             </div>
@@ -2631,7 +2653,7 @@ function PendingTab({ region }: { region: string }) {
                     className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 bg-green-600/15 border border-green-500/40 text-green-400 text-[10px] font-mono hover:bg-green-600/25 disabled:opacity-50 transition-all"
                   >
                     <CheckCircle2 size={11} />
-                    {approveMutation.isPending ? "APPROVING..." : "APPROVE & ADD TO REGISTRY"}
+                    {approveMutation.isPending ? "批准中..." : "批准并加入登记库"}
                   </button>
                   <button
                     onClick={() => rejectMutation.mutate({ candidateId: selectedRow.id, reviewedBy: 'analyst', reviewNotes: reviewNotes || undefined })}
@@ -2680,8 +2702,8 @@ function PendingTab({ region }: { region: string }) {
               </div>
             </div>
             <div className="text-center space-y-1">
-              <div className="text-xs font-mono text-muted-foreground/60">SELECT A CANDIDATE</div>
-              <div className="text-[10px] font-mono text-muted-foreground/30">Click any item in the queue to open review</div>
+              <div className="text-xs font-mono text-muted-foreground/60">请选择候选项</div>
+              <div className="text-[10px] font-mono text-muted-foreground/30">点击队列中任意条目进行审核</div>
             </div>
             {(statusCounts?.pending ?? 0) > 0 && (
               <div className="px-3 py-1.5 border border-amber-500/30 bg-amber-500/5 text-amber-400 text-[10px] font-mono">
@@ -2699,7 +2721,7 @@ function PendingTab({ region }: { region: string }) {
         <div className="flex-shrink-0 px-3 pt-3 pb-2 border-b border-border/60 bg-background">
           <div className="flex items-center gap-2 mb-2">
             <FileText size={10} className="text-cyan-400" />
-            <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">Article Evidence</span>
+            <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">报道佐证</span>
             {candidateArticlesData?.articles && candidateArticlesData.articles.length > 0 && (
               <span className="ml-auto px-1.5 py-0.5 text-[8px] font-mono bg-cyan-500/15 border border-cyan-500/30 text-cyan-400">
                 {candidateArticlesData.articles.length} matches
@@ -2724,7 +2746,7 @@ function PendingTab({ region }: { region: string }) {
           {!selectedId ? (
             <div className="flex flex-col items-center justify-center h-full gap-2 text-muted-foreground/30 px-4">
               <FileText size={24} className="opacity-20" />
-              <div className="text-[9px] font-mono text-center">Select a candidate to see matching articles</div>
+              <div className="text-[9px] font-mono text-center">选择候选项查看匹配报道</div>
             </div>
           ) : articlesLoading ? (
             <div className="flex items-center justify-center h-32 text-muted-foreground text-xs font-mono">
@@ -2781,23 +2803,23 @@ function PendingTab({ region }: { region: string }) {
         {/* Evidence summary footer */}
         {selectedRow && candidateArticlesData?.articles && candidateArticlesData.articles.length > 0 && (
           <div className="flex-shrink-0 border-t border-border/40 px-3 py-2 bg-background">
-            <div className="text-[8px] font-mono text-muted-foreground/50 mb-1">EVIDENCE SUMMARY</div>
+            <div className="text-[8px] font-mono text-muted-foreground/50 mb-1">佐证摘要</div>
             <div className="grid grid-cols-3 gap-2 text-center">
               <div>
                 <div className="text-[11px] font-mono text-cyan-400">{candidateArticlesData.articles.length}</div>
-                <div className="text-[7px] font-mono text-muted-foreground/40">ARTICLES</div>
+                <div className="text-[7px] font-mono text-muted-foreground/40">报道</div>
               </div>
               <div>
                 <div className="text-[11px] font-mono text-cyan-400">
                   {new Set(candidateArticlesData.articles.map(a => a.agencyName)).size}
                 </div>
-                <div className="text-[7px] font-mono text-muted-foreground/40">SOURCES</div>
+                <div className="text-[7px] font-mono text-muted-foreground/40">来源</div>
               </div>
               <div>
                 <div className="text-[11px] font-mono text-cyan-400">
                   {Math.round((candidateArticlesData.articles.reduce((s, a) => s + (a.relevanceScore ?? 0.5), 0) / candidateArticlesData.articles.length) * 100)}%
                 </div>
-                <div className="text-[7px] font-mono text-muted-foreground/40">AVG REL.</div>
+                <div className="text-[7px] font-mono text-muted-foreground/40">平均可信度</div>
               </div>
             </div>
           </div>
@@ -2824,10 +2846,10 @@ export default function FacilitiesTab({ region }: { region: string }) {
   }, []);
 
   const SUB_TABS: { id: SubTab; label: string; icon: React.ReactNode; desc: string }[] = [
-    { id: "registry", label: "REGISTRY", icon: <Database size={10} />, desc: "Approved facility database" },
-    { id: "add", label: editId ? "EDIT" : "ADD / EDIT", icon: <Plus size={10} />, desc: editId ? "Edit facility" : "Add new facility" },
-    { id: "discover", label: "SEARCH & DISCOVER", icon: <Search size={10} />, desc: "Find new facilities online" },
-    { id: "pending", label: "PENDING APPROVAL", icon: <Clock size={10} />, desc: "Review candidate queue" },
+    { id: "registry", label: "登记库", icon: <Database size={10} />, desc: "已批准的设施数据库" },
+    { id: "add", label: editId ? "编辑" : "新增 / 编辑", icon: <Plus size={10} />, desc: editId ? "编辑设施" : "新增设施" },
+    { id: "discover", label: "检索发现", icon: <Search size={10} />, desc: "在线查找新设施" },
+    { id: "pending", label: "待审批", icon: <Clock size={10} />, desc: "审核候选队列" },
   ];
 
   return (
@@ -2853,7 +2875,7 @@ export default function FacilitiesTab({ region }: { region: string }) {
         </div>
         <div className="ml-auto flex items-center gap-3 px-4">
           <Shield size={10} className="text-muted-foreground" />
-          <span className="text-[9px] font-mono text-muted-foreground">FACILITY INTELLIGENCE REGISTRY</span>
+          <span className="text-[9px] font-mono text-muted-foreground">设施情报登记库</span>
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { trpc } from "@/lib/trpc";
 import { Radio, ChevronDown, AlertTriangle, Settings2, Check, ExternalLink } from "lucide-react";
+import { countryZh } from "@/lib/countryZh";
 
 const NEWS_SOURCES_BY_REGION: Record<string, string[]> = {
   MENA: [
@@ -76,7 +77,7 @@ export default function LiveTicker({ region }: LiveTickerProps) {
     breaking?.forEach(a => {
       items.push({
         id: a.id,
-        text: `${a.title}${a.country ? ` — ${a.country}` : ''}`,
+        text: `${a.title}${a.country ? ` — ${countryZh(a.country)}` : ''}`,
         type: "breaking",
         url: buildUrl(a),
         country: a.country ?? undefined,
@@ -90,7 +91,7 @@ export default function LiveTicker({ region }: LiveTickerProps) {
     filteredArticles.slice(0, 30).forEach(a => {
       items.push({
         id: a.id,
-        text: `${a.title}${a.country ? ` — ${a.country}` : ''}`,
+        text: `${a.title}${a.country ? ` — ${countryZh(a.country)}` : ''}`,
         type: "normal",
         url: buildUrl(a),
         country: a.country ?? undefined,
@@ -125,7 +126,7 @@ export default function LiveTicker({ region }: LiveTickerProps) {
       {(breaking?.length ?? 0) > 0 && (
         <div className="flex items-center gap-1.5 px-2.5 border-r border-border flex-shrink-0 h-full bg-destructive/10">
           <AlertTriangle size={9} className="text-destructive blink" />
-          <span className="text-mono text-[9px] text-destructive font-bold">{breaking?.length} BREAKING</span>
+          <span className="text-mono text-[9px] text-destructive font-bold">{breaking?.length} 条突发</span>
         </div>
       )}
 
@@ -134,7 +135,7 @@ export default function LiveTicker({ region }: LiveTickerProps) {
         className="flex-1 overflow-hidden h-full flex items-center relative cursor-pointer"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
-        title="Hover to pause · Click item to open article"
+        title="悬停暂停 · 点击打开原文"
       >
         <div
           ref={tickerRef}
@@ -152,7 +153,7 @@ export default function LiveTicker({ region }: LiveTickerProps) {
                   {item.type === "breaking" ? "◉" : item.type === "warning" ? "▲" : "◆"}
                 </span>
                 {item.type === "breaking" && (
-                  <span className="text-destructive text-[8px] font-black tracking-widest mr-1">BREAKING</span>
+                  <span className="text-destructive text-[8px] font-black tracking-widest mr-1">突发</span>
                 )}
                 <span className={`${
                   item.type === "breaking"
@@ -207,7 +208,7 @@ export default function LiveTicker({ region }: LiveTickerProps) {
         <button
           onClick={() => { setShowSettings(!showSettings); setShowDropdown(false); }}
           className={`flex items-center gap-1.5 px-2.5 h-full text-[9px] font-medium transition-all ${showSettings ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:text-primary'}`}
-          title="Ticker settings"
+          title="滚动条设置"
         >
           <Settings2 size={10} />
         </button>

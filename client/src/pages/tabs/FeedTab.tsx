@@ -14,35 +14,43 @@ import {
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const TOPICS = [
-  { id: "WAR/CONFLICT",  label: "War & Conflict",  color: "#b45454", sigint: "WAROPS" },
-  { id: "ECONOMY",       label: "Economy",          color: "#a07a3a", sigint: "ECONINT" },
-  { id: "POLITICS",      label: "Politics",         color: "#7060a8", sigint: "POLINT" },
-  { id: "TECHNOLOGY",    label: "Technology",       color: "#2e8fa8", sigint: "TECHINT" },
-  { id: "ENERGY",        label: "Energy",           color: "#a06030", sigint: "ENERGINT" },
-  { id: "DIPLOMACY",     label: "Diplomacy",        color: "#2e8060", sigint: "DIPINT" },
-  { id: "SECURITY",      label: "Security",         color: "#904070", sigint: "SECINT" },
-  { id: "HUMANITARIAN",  label: "Humanitarian",     color: "#5a7830", sigint: "HUMINT" },
+  { id: "WAR/CONFLICT",  label: "战争冲突",  color: "#b45454", sigint: "WAROPS" },
+  { id: "ECONOMY",       label: "经济",          color: "#a07a3a", sigint: "ECONINT" },
+  { id: "POLITICS",      label: "政治",         color: "#7060a8", sigint: "POLINT" },
+  { id: "TECHNOLOGY",    label: "科技",       color: "#2e8fa8", sigint: "TECHINT" },
+  { id: "ENERGY",        label: "能源",           color: "#a06030", sigint: "ENERGINT" },
+  { id: "DIPLOMACY",     label: "外交",        color: "#2e8060", sigint: "DIPINT" },
+  { id: "SECURITY",      label: "安全",         color: "#904070", sigint: "SECINT" },
+  { id: "HUMANITARIAN",  label: "人道",     color: "#5a7830", sigint: "HUMINT" },
 ];
 
 // Threat tiers mapped from article importance + sentiment + isBreaking
 const THREAT_TIERS = [
-  { id: "all",      label: "ALL TRAFFIC",  color: "#6b7280", bg: "bg-gray-500/10",  border: "border-gray-500/20" },
-  { id: "flash",    label: "FLASH",        color: "#c04040", bg: "bg-red-900/20",   border: "border-red-800/30" },
-  { id: "critic",   label: "CRITIC",       color: "#b06030", bg: "bg-orange-900/20",border: "border-orange-800/30" },
-  { id: "priority", label: "PRIORITY",     color: "#907030", bg: "bg-yellow-900/20",border: "border-yellow-800/30" },
-  { id: "routine",  label: "ROUTINE",      color: "#2e7055", bg: "bg-green-900/20", border: "border-green-800/30" },
+  { id: "all",      label: "全部",  color: "#6b7280", bg: "bg-gray-500/10",  border: "border-gray-500/20" },
+  { id: "flash",    label: "特急",        color: "#c04040", bg: "bg-red-900/20",   border: "border-red-800/30" },
+  { id: "critic",   label: "紧急",       color: "#b06030", bg: "bg-orange-900/20",border: "border-orange-800/30" },
+  { id: "priority", label: "优先",     color: "#907030", bg: "bg-yellow-900/20",border: "border-yellow-800/30" },
+  { id: "routine",  label: "常规",      color: "#2e7055", bg: "bg-green-900/20", border: "border-green-800/30" },
 ];
 
 const SOURCE_TYPE_LABELS: Record<string, { label: string; color: string }> = {
-  state:         { label: "STATE",    color: "#8a5050" },
-  international: { label: "INTL",     color: "#3a7a8a" },
-  independent:   { label: "INDEP",    color: "#3a7060" },
-  wire:          { label: "WIRE",     color: "#8a7040" },
-  digital:       { label: "DIGITAL",  color: "#605090" },
-  broadcast:     { label: "BCAST",    color: "#7a4060" },
+  state:         { label: "官媒",    color: "#8a5050" },
+  international: { label: "国际",     color: "#3a7a8a" },
+  independent:   { label: "独立",    color: "#3a7060" },
+  wire:          { label: "通讯社",     color: "#8a7040" },
+  digital:       { label: "数字",  color: "#605090" },
+  broadcast:     { label: "广播",    color: "#7a4060" },
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function tierLabel(tier: string): string {
+  return THREAT_TIERS.find(x => x.id === tier)?.label ?? tier;
+}
+
+function sentimentZh(s) {
+  return s === "negative" ? "负面" : s === "positive" ? "正面" : "中性";
+}
 
 function getThreatTier(article: any): string {
   if (article.isBreaking) return "flash";
@@ -77,7 +85,7 @@ function parseTopics(raw: any): string[] {
 
 function getTopicMeta(topics: string[]) {
   const t = topics?.[0];
-  return TOPICS.find(x => x.id === t) ?? { color: "#22d3ee", sigint: "GEOINT", label: "General" };
+  return TOPICS.find(x => x.id === t) ?? { color: "#22d3ee", sigint: "GEOINT", label: "综合" };
 }
 
 function getArticleUrl(article: any): string {
@@ -90,10 +98,10 @@ function getArticleUrl(article: any): string {
 function formatTime(date: string | Date) {
   const d = new Date(date);
   const diff = (Date.now() - d.getTime()) / 1000;
-  if (diff < 60) return "JUST NOW";
-  if (diff < 3600) return `${Math.floor(diff / 60)}M AGO`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}H AGO`;
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase();
+  if (diff < 60) return "刚刚";
+  if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} 小时前`;
+  return d.toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" });
 }
 
 function formatTimestamp(date: string | Date) {
@@ -127,7 +135,7 @@ function ImportanceBar({ value, color }: { value: number; color: string }) {
   const pct = Math.round(((value ?? 5) / 10) * 100);
   return (
     <div className="flex items-center gap-1.5">
-      <span className="text-[8px] font-mono text-muted-foreground/60 tracking-wider">IMPACT</span>
+      <span className="text-[8px] font-mono text-muted-foreground/60 tracking-wider">影响</span>
       <div className="w-16 h-1 bg-border/30 rounded-full overflow-hidden">
         <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: color }} />
       </div>
@@ -179,7 +187,7 @@ function ArticleDrawer({ article, agencyMap, onClose, onExplore, onVerify }: {
         <div className="flex items-center justify-between px-5 py-3 border-b border-green-500/20 bg-green-500/5 flex-shrink-0">
           <div className="flex items-center gap-3">
             <Lock size={12} className="text-green-400" />
-            <span className="text-[10px] font-black tracking-widest text-green-400 font-mono">INTELLIGENCE BRIEF</span>
+            <span className="text-[10px] font-black tracking-widest text-green-400 font-mono">情报简报</span>
             <ThreatBadge tier={tier} />
           </div>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
@@ -192,28 +200,28 @@ function ArticleDrawer({ article, agencyMap, onClose, onExplore, onVerify }: {
           <div className="border border-current/20 px-3 py-2 text-center"
             style={{ color: tierMeta.color, background: `${tierMeta.color}08`, borderColor: `${tierMeta.color}30` }}>
             <span className="text-[9px] font-black tracking-[0.4em] font-mono">
-              {tier === "flash" ? "⚠ FLASH TRAFFIC — IMMEDIATE DISSEMINATION REQUIRED" :
-               tier === "critic" ? "◆ CRITIC — HIGHEST PRIORITY INTELLIGENCE" :
-               tier === "priority" ? "▲ PRIORITY INTELLIGENCE REPORT" :
-               "● ROUTINE INTELLIGENCE SUMMARY"}
+              {tier === "flash" ? "⚠ 特急情报 — 需立即分发" :
+               tier === "critic" ? "◆ 紧急 — 最高优先级情报" :
+               tier === "priority" ? "▲ 优先级情报报告" :
+               "● 常规情报摘要"}
             </span>
           </div>
 
           {/* Title */}
           <div>
-            <div className="text-[9px] font-mono text-muted-foreground/50 tracking-wider mb-1">SUBJECT LINE</div>
+            <div className="text-[9px] font-mono text-muted-foreground/50 tracking-wider mb-1">标题</div>
             <h2 className="text-lg font-bold text-foreground leading-snug">{article.title}</h2>
           </div>
 
           {/* Meta grid */}
           <div className="grid grid-cols-2 gap-3">
             {[
-              { label: "SOURCE", value: agency?.name ?? `Agency #${article.agencyId}` },
-              { label: "COUNTRY", value: article.country ?? "UNKNOWN" },
-              { label: "TIMESTAMP", value: article.publishedAt ? formatTimestamp(article.publishedAt) : "UNKNOWN" },
-              { label: "CLASSIFICATION", value: tier.toUpperCase() },
-              { label: "SENTIMENT", value: (article.sentiment ?? "neutral").toUpperCase() },
-              { label: "IMPACT SCORE", value: `${article.importance ?? 5}/10` },
+              { label: "来源", value: agency?.name ?? `信源 #${article.agencyId}` },
+              { label: "国家", value: article.country ?? "未知" },
+              { label: "时间", value: article.publishedAt ? formatTimestamp(article.publishedAt) : "未知" },
+              { label: "等级", value: tierLabel(tier) },
+              { label: "情感", value: sentimentZh(article.sentiment) },
+              { label: "影响评分", value: `${article.importance ?? 5}/10` },
             ].map(({ label, value }) => (
               <div key={label} className="border border-border/30 bg-card/20 px-3 py-2">
                 <div className="text-[8px] font-mono text-muted-foreground/50 tracking-wider mb-0.5">{label}</div>
@@ -225,7 +233,7 @@ function ArticleDrawer({ article, agencyMap, onClose, onExplore, onVerify }: {
           {/* Topics */}
           {topics.length > 0 && (
             <div>
-              <div className="text-[9px] font-mono text-muted-foreground/50 tracking-wider mb-2">TOPIC CLASSIFICATION</div>
+              <div className="text-[9px] font-mono text-muted-foreground/50 tracking-wider mb-2">主题分类</div>
               <div className="flex flex-wrap gap-1.5">
                 {topics.map(t => {
                   const meta = TOPICS.find(x => x.id === t);
@@ -244,7 +252,7 @@ function ArticleDrawer({ article, agencyMap, onClose, onExplore, onVerify }: {
           {/* Entities */}
           {entities.length > 0 && (
             <div>
-              <div className="text-[9px] font-mono text-muted-foreground/50 tracking-wider mb-2">NAMED ENTITIES DETECTED</div>
+              <div className="text-[9px] font-mono text-muted-foreground/50 tracking-wider mb-2">识别实体</div>
               <div className="flex flex-wrap gap-1.5">
                 {entities.map((e, i) => (
                   <span key={i} className="text-[9px] font-mono px-2 py-1 border border-primary/20 bg-cyan-500/5 text-cyan-400">
@@ -258,7 +266,7 @@ function ArticleDrawer({ article, agencyMap, onClose, onExplore, onVerify }: {
           {/* Summary */}
           {article.summary && (
             <div>
-              <div className="text-[9px] font-mono text-muted-foreground/50 tracking-wider mb-2">EXECUTIVE SUMMARY</div>
+              <div className="text-[9px] font-mono text-muted-foreground/50 tracking-wider mb-2">内容摘要</div>
               <div className="border-l-2 border-green-500/30 pl-3">
                 <p className="text-sm text-foreground/80 leading-relaxed">{article.summary}</p>
               </div>
@@ -271,7 +279,7 @@ function ArticleDrawer({ article, agencyMap, onClose, onExplore, onVerify }: {
               const kw: string[] = typeof article.keywordsJson === "string" ? JSON.parse(article.keywordsJson) : article.keywordsJson;
               if (kw?.length) return (
                 <div>
-                  <div className="text-[9px] font-mono text-muted-foreground/50 tracking-wider mb-2">KEYWORDS</div>
+                  <div className="text-[9px] font-mono text-muted-foreground/50 tracking-wider mb-2">关键词</div>
                   <div className="flex flex-wrap gap-1">
                     {kw.slice(0, 12).map((k, i) => (
                       <span key={i} className="text-[9px] font-mono px-1.5 py-0.5 bg-border/20 text-muted-foreground border border-border/30">{k}</span>
@@ -288,22 +296,22 @@ function ArticleDrawer({ article, agencyMap, onClose, onExplore, onVerify }: {
         <div className="flex items-center gap-2 px-5 py-3 border-t border-green-500/20 bg-green-500/5 flex-shrink-0">
           <a href={articleUrl} target="_blank" rel="noopener noreferrer"
             className="flex items-center gap-1.5 px-3 py-1.5 border border-green-500/30 text-green-400 text-[11px] font-mono hover:bg-green-500/10 transition-all">
-            <ExternalLink size={11} /> READ SOURCE
+            <ExternalLink size={11} /> 阅读原文
           </a>
           {onExplore && (
             <button onClick={() => { onExplore(article.title ?? ""); onClose(); }}
               className="flex items-center gap-1.5 px-3 py-1.5 border border-amber-500/30 text-amber-400 text-[11px] font-mono hover:bg-amber-500/10 transition-all">
-              <Network size={11} /> EXPLORE GRAPH
+              <Network size={11} /> 关系图谱
             </button>
           )}
           {onVerify && article.id && (
             <button onClick={() => { onVerify(article.id!); onClose(); }}
               className="flex items-center gap-1.5 px-3 py-1.5 border border-cyan-500/30 text-cyan-400 text-[11px] font-mono hover:bg-cyan-500/10 transition-all">
-              <CheckCircle2 size={11} /> VERIFY INTEL
+              <CheckCircle2 size={11} /> 情报核查
             </button>
           )}
           <span className="ml-auto text-[9px] font-mono text-muted-foreground/40 tracking-wider">
-            REF: ART-{String(article.id).padStart(6, "0")}
+            编号 ART-{String(article.id).padStart(6, "0")}
           </span>
         </div>
       </div>
@@ -340,6 +348,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
   const [scanLine, setScanLine] = useState(0);
   const [flashCollapsed, setFlashCollapsed] = useState(false);
   const [timeWindowHours, setTimeWindowHours] = useState(24);
+  const [intelOnly, setIntelOnly] = useState(false);
   const PAGE_SIZE = 25;
   const pageVisible = usePageVisible();
   const articlesSince = useMemo(() => new Date(Date.now() - timeWindowHours * 60 * 60 * 1000), [timeWindowHours]);
@@ -387,6 +396,10 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
     if (sentiment !== "all") list = list.filter(a => a.sentiment === sentiment);
     if (selectedCountry) list = list.filter(a => a.country === selectedCountry);
     if (tierFilter !== "all") list = list.filter(a => getThreatTier(a) === tierFilter);
+    if (intelOnly) list = list.filter(a => {
+      const t = parseTopics(a.topicsJson ?? (a as any).topics);
+      return (a.importance ?? 5) >= 7 || t.includes('WAR/CONFLICT') || t.includes('SECURITY');
+    });
     // Sort: flash first, then by importance desc, then by date
     list = [...list].sort((a, b) => {
       const tierOrder: Record<string, number> = { flash: 0, critic: 1, priority: 2, routine: 3 };
@@ -396,7 +409,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
       return (b.importance ?? 5) - (a.importance ?? 5);
     });
     return list;
-  }, [articles, sentiment, selectedCountry, tierFilter]);
+  }, [articles, sentiment, selectedCountry, tierFilter, intelOnly]);
 
   const paged = filtered.slice(0, page * PAGE_SIZE);
   const hasMore = filtered.length > paged.length;
@@ -408,13 +421,28 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
   }, [articles]);
 
   // Top entities from all articles
+  const { data: aliasRows } = trpc.intel.entityAliases.useQuery(undefined, {
+    staleTime: 10 * 60 * 1000,
+  });
+
+  const aliasMap = useMemo(() => {
+    const m = new Map<string, { label: string; isNoise: boolean }>();
+    (aliasRows ?? []).forEach(r => m.set(r.raw, { label: r.label, isNoise: r.isNoise }));
+    return m;
+  }, [aliasRows]);
+
   const topEntities = useMemo(() => {
     const cnt: Record<string, number> = {};
-    (articles ?? []).slice(0, 100).forEach(a => {
-      parseEntities(a.entitiesJson).forEach(e => { cnt[e] = (cnt[e] ?? 0) + 1; });
+    (articles ?? []).forEach(a => {
+      parseEntities(a.entitiesJson).forEach(raw => {
+        const hit = aliasMap.get(String(raw).trim());
+        if (hit?.isNoise) return;
+        const key = hit?.label ?? raw;
+        cnt[key] = (cnt[key] ?? 0) + 1;
+      });
     });
     return Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 12);
-  }, [articles]);
+  }, [articles, aliasMap]);
 
   // Tier counts
   const tierCounts = useMemo(() => {
@@ -437,22 +465,31 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
         <div className="px-3 py-2.5 border-b border-border/60 flex items-center justify-between bg-foreground/2">
           <div className="flex items-center gap-2">
             <Filter size={11} className="text-foreground/50" />
-            <span className="text-[10px] font-black text-foreground/60 tracking-widest font-mono">INTEL FILTERS</span>
+            <span className="text-[10px] font-black text-foreground/60 tracking-widest font-mono">情报筛选</span>
           </div>
           {activeFilterCount > 0 && (
             <button onClick={clearFilters}
               className="text-[9px] text-red-400/70 hover:text-red-400 flex items-center gap-1 font-mono transition-colors">
-              <X size={8} /> CLR ({activeFilterCount})
+              <X size={8} /> 清除 ({activeFilterCount})
             </button>
           )}
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-4">
+          <div className="mb-3">
+            <button onClick={() => { setIntelOnly(v => !v); setPage(1); }}
+              className={`w-full flex items-center justify-between px-2 py-2 border text-[10px] font-mono font-bold transition-all ${
+                intelOnly ? "border-red-500/60 bg-red-500/10 text-red-400" : "border-border/30 text-muted-foreground hover:border-border/60"
+              }`}>
+              <span>{intelOnly ? "仅情报" : "全部内容"}</span>
+              <span className="font-mono text-[9px]">{filtered.length}</span>
+            </button>
+          </div>
 
           {/* Time window filter */}
           <div>
             <div className="text-[9px] font-mono font-bold text-muted-foreground/50 tracking-widest mb-2 flex items-center gap-1.5">
-              <Clock size={9} /> TIME WINDOW
+              <Clock size={9} /> 时间范围
             </div>
             <div className="grid grid-cols-3 gap-0.5">
               {FEED_TIME_WINDOWS.map(tw => (
@@ -471,7 +508,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
           {/* Threat tier filter */}
           <div>
             <div className="text-[9px] font-mono font-bold text-muted-foreground/50 tracking-widest mb-2 flex items-center gap-1.5">
-              <Shield size={9} /> THREAT TIER
+              <Shield size={9} /> 威胁等级
             </div>
             <div className="space-y-0.5">
               {THREAT_TIERS.map(tier => (
@@ -494,14 +531,14 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
           {/* Sentiment */}
           <div>
             <div className="text-[9px] font-mono font-bold text-muted-foreground/50 tracking-widest mb-2 flex items-center gap-1.5">
-              <Activity size={9} /> SENTIMENT ANALYSIS
+              <Activity size={9} /> 情感分析
             </div>
             <div className="grid grid-cols-2 gap-1">
               {[
-                { id: "all",      label: "ALL",      color: "#6b7280" },
-                { id: "negative", label: "NEG",      color: "#ef4444" },
-                { id: "neutral",  label: "NEU",      color: "#f59e0b" },
-                { id: "positive", label: "POS",      color: "#10b981" },
+                { id: "all",      label: "全部",   color: "#6b7280" },
+                { id: "negative", label: "负面",   color: "#ef4444" },
+                { id: "neutral",  label: "中性",   color: "#f59e0b" },
+                { id: "positive", label: "正面",   color: "#10b981" },
               ].map(s => (
                 <button key={s.id} onClick={() => { setSentiment(s.id); setPage(1); }}
                   className={`px-2 py-1.5 border text-[9px] font-mono font-bold transition-all ${
@@ -519,7 +556,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
           {/* Topics */}
           <div>
             <div className="text-[9px] font-mono font-bold text-muted-foreground/50 tracking-widest mb-2 flex items-center gap-1.5">
-              <Layers size={9} /> TOPIC CLASSIFICATION
+              <Layers size={9} /> 主题分类
             </div>
             <div className="space-y-0.5">
               {TOPICS.map(topic => {
@@ -545,12 +582,12 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
           {countries.length > 0 && (
             <div>
               <div className="text-[9px] font-mono font-bold text-muted-foreground/50 tracking-widest mb-2 flex items-center gap-1.5">
-                <MapPin size={9} /> GEO FILTER
+                <MapPin size={9} /> 地域筛选
               </div>
               <select value={selectedCountry ?? ""}
                 onChange={e => { setSelectedCountry(e.target.value || null); setPage(1); }}
                 className="w-full bg-card border border-primary/15 px-2 py-1.5 text-[10px] font-mono text-foreground/80 outline-none focus:border-green-500/40 appearance-none">
-                <option value="">ALL REGIONS</option>
+                <option value="">全部国家</option>
                 {countries.map(c => <option key={c} value={c}>{c.toUpperCase()}</option>)}
               </select>
             </div>
@@ -559,7 +596,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
           {/* Source distribution mini-chart */}
           <div>
             <div className="text-[9px] font-mono font-bold text-muted-foreground/50 tracking-widest mb-2 flex items-center gap-1.5">
-              <Database size={9} /> SOURCE MATRIX
+              <Database size={9} /> 信源矩阵
             </div>
             <div className="space-y-1.5">
               {TOPICS.map(topic => {
@@ -593,21 +630,21 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
           <div className="flex items-center gap-3 px-4 py-2 border-b border-border/40">
             <div className="flex items-center gap-2">
               <Terminal size={12} className="text-foreground/50" />
-              <span className="text-[10px] font-black text-foreground/60 tracking-widest font-mono">INTELLIGENCE FEED</span>
+              <span className="text-[10px] font-black text-foreground/60 tracking-widest font-mono">情报流</span>
             </div>
             <div className="flex items-center gap-1.5 ml-2">
               <div className="w-1.5 h-1.5 rounded-full bg-green-500/60 animate-pulse" />
-              <span className="text-[9px] font-mono text-foreground/40 tracking-wider">LIVE</span>
+              <span className="text-[9px] font-mono text-foreground/40 tracking-wider">实时</span>
             </div>
             <div className="ml-auto flex items-center gap-4">
               <LiveClock />
               <span className="text-[9px] font-mono text-muted-foreground/40 tracking-wider">
-                {filtered.length} INTERCEPTS
+                {filtered.length} 条情报
               </span>
               <button onClick={() => refetch()} disabled={isFetching}
                 className="flex items-center gap-1.5 px-2.5 py-1 border border-border/60 text-[9px] font-mono text-foreground/40 hover:text-foreground/70 hover:border-border transition-all">
                 <RefreshCw size={9} className={isFetching ? "animate-spin" : ""} />
-                REFRESH
+                刷新
               </button>
 
             </div>
@@ -632,7 +669,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
             <div className="flex items-center gap-2 bg-card border border-primary/15 px-2.5 py-1 ml-2">
               <Search size={10} className="text-green-400/40" />
               <input type="text" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
-                placeholder="SEARCH INTERCEPTS..."
+                placeholder="搜索情报..."
                 className="bg-transparent text-[10px] font-mono text-foreground/80 placeholder:text-muted-foreground/30 outline-none w-28 md:w-44" />
               {search && <button onClick={() => setSearch("")} className="text-muted-foreground/40 hover:text-muted-foreground"><X size={9} /></button>}
             </div>
@@ -648,8 +685,8 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
                 className="w-full flex items-center gap-2 px-4 py-2 border-b border-red-900/20 bg-red-950/30 hover:bg-red-950/40 transition-colors"
                 onClick={() => setFlashCollapsed(c => !c)}>
                 <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                <span className="text-[9px] font-black tracking-[0.3em] text-red-400/80 font-mono">⚡ FLASH TRAFFIC — IMMEDIATE DISSEMINATION</span>
-                <span className="ml-auto text-[9px] font-mono text-red-400/40 mr-2">{breaking?.length} INTERCEPTS</span>
+                <span className="text-[9px] font-black tracking-[0.3em] text-red-400/80 font-mono">⚡ 特急情报 — 需立即分发</span>
+                <span className="ml-auto text-[9px] font-mono text-red-400/40 mr-2">{breaking?.length} 条</span>
                 {flashCollapsed
                   ? <ChevronDown size={12} className="text-red-400/40 flex-shrink-0" />
                   : <ChevronUp size={12} className="text-red-400/40 flex-shrink-0" />}
@@ -668,7 +705,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-0.5">
                           <span className="text-[8px] font-mono text-red-400/40 tracking-wider">
-                            {article.publishedAt ? formatTime(article.publishedAt) : "UNKNOWN"}
+                            {article.publishedAt ? formatTime(article.publishedAt) : "未知"}
                           </span>
                           {article.country && (
                             <span className="text-[8px] font-mono text-muted-foreground/50 flex items-center gap-0.5">
@@ -685,12 +722,12 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
                         <a href={getArticleUrl(article)} target="_blank" rel="noopener noreferrer"
                           onClick={e => e.stopPropagation()}
                           className="text-[9px] font-mono text-green-400 hover:underline flex items-center gap-1">
-                          <ExternalLink size={9} /> SOURCE
+                          <ExternalLink size={9} /> 原文
                         </a>
                         {onExplore && (
                           <button onClick={e => { e.stopPropagation(); onExplore(article.title ?? ""); }}
                             className="text-[9px] font-mono text-amber-400 hover:text-amber-300 flex items-center gap-1">
-                            <Network size={9} /> GRAPH
+                            <Network size={9} /> 图谱
                           </button>
                         )}
                       </div>
@@ -721,12 +758,12 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
               <div className="flex flex-col items-center justify-center py-20 text-center">
                 <div className="border border-green-500/20 p-8 bg-green-500/5">
                   <Terminal size={32} className="text-green-400/30 mb-3 mx-auto" />
-                  <div className="text-[11px] font-mono font-bold text-green-400/50 tracking-widest mb-1">NO INTERCEPTS FOUND</div>
-                  <div className="text-[10px] font-mono text-muted-foreground/40 mb-4">ADJUST FILTER PARAMETERS OR CLEAR ACTIVE FILTERS</div>
+                  <div className="text-[11px] font-mono font-bold text-green-400/50 tracking-widest mb-1">未找到情报</div>
+                  <div className="text-[10px] font-mono text-muted-foreground/40 mb-4">请调整筛选条件或清除已选筛选</div>
                   {activeFilterCount > 0 && (
                     <button onClick={clearFilters}
                       className="px-4 py-1.5 border border-green-500/30 text-[10px] font-mono text-green-400 hover:bg-green-500/10 transition-all">
-                      CLEAR ALL FILTERS
+                      清除全部筛选
                     </button>
                   )}
                 </div>
@@ -773,12 +810,12 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
                             })}
                             {article.isTrending && (
                               <span className="text-[8px] font-mono font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/20 px-1.5 py-0.5 flex items-center gap-1">
-                                <TrendingUp size={7} /> TRENDING
+                                <TrendingUp size={7} /> 热点
                               </span>
                             )}
                             <span className="ml-auto text-[9px] font-mono text-muted-foreground/40 flex items-center gap-1">
                               <Clock size={8} />
-                              {article.publishedAt ? formatTime(article.publishedAt) : "UNKNOWN"}
+                              {article.publishedAt ? formatTime(article.publishedAt) : "未知"}
                             </span>
                           </div>
 
@@ -825,7 +862,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
                               article.sentiment === "positive" ? "text-green-400/50" : "text-muted-foreground/40"
                             }`}>
                               <Activity size={8} />
-                              {(article.sentiment ?? "neutral").toUpperCase()}
+                              {sentimentZh(article.sentiment)}
                             </span>
 
                             {/* Actions */}
@@ -833,23 +870,23 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
                               <a href={articleUrl} target="_blank" rel="noopener noreferrer"
                                 onClick={e => e.stopPropagation()}
                                 className="text-[9px] font-mono text-green-400/70 hover:text-green-400 flex items-center gap-1 border border-green-500/20 px-2 py-0.5 hover:border-green-500/40 transition-all">
-                                <ExternalLink size={8} /> SOURCE
+                                <ExternalLink size={8} /> 原文
                               </a>
                               {onExplore && (
                                 <button onClick={e => { e.stopPropagation(); onExplore(article.title ?? ""); }}
                                   className="text-[9px] font-mono text-amber-400/70 hover:text-amber-400 flex items-center gap-1 border border-amber-500/20 px-2 py-0.5 hover:border-amber-500/40 transition-all">
-                                  <Network size={8} /> GRAPH
+                                  <Network size={8} /> 图谱
                                 </button>
                               )}
                               {onVerify && article.id && (
                                 <button onClick={e => { e.stopPropagation(); onVerify(article.id!); }}
                                   className="text-[9px] font-mono text-cyan-400/70 hover:text-cyan-400 flex items-center gap-1 border border-primary/20 px-2 py-0.5 hover:border-cyan-500/40 transition-all">
-                                  <CheckCircle2 size={8} /> VERIFY
+                                  <CheckCircle2 size={8} /> 核查
                                 </button>
                               )}
                               <button onClick={e => { e.stopPropagation(); setSelectedArticle(article); }}
                                 className="text-[9px] font-mono text-purple-400/70 hover:text-purple-400 flex items-center gap-1 border border-purple-500/20 px-2 py-0.5 hover:border-purple-500/40 transition-all">
-                                <Eye size={8} /> BRIEF
+                                <Eye size={8} /> 简报
                               </button>
                             </div>
                           </div>
@@ -866,7 +903,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
                   <div className="flex justify-center pt-2 pb-4">
                     <button onClick={() => setPage(p => p + 1)}
                       className="px-6 py-2 border border-green-500/20 text-[10px] font-mono text-green-400/60 hover:text-green-400 hover:border-green-500/40 transition-all tracking-widest">
-                      LOAD MORE INTERCEPTS ({filtered.length - paged.length} REMAINING)
+                      加载更多（剩余 {filtered.length - paged.length} 条）
                     </button>
                   </div>
                 )}
@@ -882,7 +919,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
         {/* Panel header */}
         <div className="px-3 py-2.5 border-b border-border/60 flex items-center gap-2 bg-foreground/2 flex-shrink-0">
           <Radio size={11} className="text-foreground/50" />
-          <span className="text-[10px] font-black text-foreground/60 tracking-widest font-mono">SIGINT PANEL</span>
+          <span className="text-[10px] font-black text-foreground/60 tracking-widest font-mono">SIGINT 面板</span>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-4">
@@ -891,7 +928,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
           {topEntities.length > 0 && (
             <div>
               <div className="text-[9px] font-mono font-bold text-muted-foreground/50 tracking-widest mb-2 flex items-center gap-1.5">
-                <Crosshair size={9} /> ENTITY RADAR
+                <Crosshair size={9} /> 实体雷达
               </div>
               <div className="space-y-1">
                 {topEntities.slice(0, 8).map(([entity, count], i) => {
@@ -917,7 +954,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
           {countries.length > 0 && (
             <div>
               <div className="text-[9px] font-mono font-bold text-muted-foreground/50 tracking-widest mb-2 flex items-center gap-1.5">
-                <Globe size={9} /> GEO DISTRIBUTION
+                <Globe size={9} /> 地域分布
               </div>
               <div className="space-y-0.5">
                 {countries.slice(0, 8).map(c => {
@@ -941,7 +978,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
           {/* Threat tier breakdown */}
           <div>
             <div className="text-[9px] font-mono font-bold text-muted-foreground/50 tracking-widest mb-2 flex items-center gap-1.5">
-              <Shield size={9} /> THREAT MATRIX
+              <Shield size={9} /> 威胁矩阵
             </div>
             <div className="space-y-1.5">
               {THREAT_TIERS.filter(t => t.id !== "all").map(tier => {
@@ -967,7 +1004,7 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
           {(breaking?.length ?? 0) > 0 && (
             <div>
               <div className="text-[9px] font-mono font-bold text-muted-foreground/50 tracking-widest mb-2 flex items-center gap-1.5">
-                <Wifi size={9} /> SIGNAL INTERCEPTS
+                <Wifi size={9} /> 信号截获
               </div>
               <div className="space-y-1.5">
                 {breaking?.slice(0, 5).map(article => (
@@ -989,12 +1026,12 @@ export default function FeedTab({ region, onExplore, onVerify }: FeedTabProps) {
 
           {/* System status */}
           <div className="border border-green-500/10 bg-green-500/5 p-2.5">
-            <div className="text-[8px] font-mono font-bold text-green-400/50 tracking-widest mb-2">SYSTEM STATUS</div>
+            <div className="text-[8px] font-mono font-bold text-green-400/50 tracking-widest mb-2">系统状态</div>
             {[
-              { label: "FEED STATUS", value: "ACTIVE", color: "#10b981" },
-              { label: "TOTAL INTERCEPTS", value: String(articles?.length ?? 0), color: "#06b6d4" },
-              { label: "FLASH TRAFFIC", value: String(tierCounts.flash ?? 0), color: "#ef4444" },
-              { label: "SOURCES ONLINE", value: String(Object.keys(agencyMap).length), color: "#f59e0b" },
+              { label: "数据流", value: "正常", color: "#10b981" },
+              { label: "情报总数", value: String(articles?.length ?? 0), color: "#06b6d4" },
+              { label: "特急情报", value: String(tierCounts.flash ?? 0), color: "#ef4444" },
+              { label: "在线信源", value: String(Object.keys(agencyMap).length), color: "#f59e0b" },
             ].map(({ label, value, color }) => (
               <div key={label} className="flex items-center justify-between py-0.5">
                 <span className="text-[8px] font-mono text-muted-foreground/40">{label}</span>

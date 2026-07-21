@@ -32,14 +32,14 @@ import {
 type Tab = "live" | "compare" | "data" | "feed" | "explore" | "sources" | "verify" | "facilities";
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode; description: string }[] = [
-  { id: "live", label: "LIVE", icon: <Globe size={12} />, description: "Real-time Map Intelligence" },
-  { id: "compare", label: "COMPARE", icon: <BarChart3 size={12} />, description: "Regional Analysis" },
-  { id: "data", label: "DATA", icon: <Database size={12} />, description: "Data Explorer" },
-  { id: "feed", label: "FEED", icon: <Rss size={12} />, description: "News Feed" },
-  { id: "explore", label: "EXPLORE", icon: <Network size={12} />, description: "Network Graph" },
-  { id: "sources", label: "SOURCES", icon: <Radio size={12} />, description: "Source Management" },
-  { id: "verify", label: "VERIFY", icon: <CheckCircle2 size={12} />, description: "Data Provenance" },
-  { id: "facilities", label: "FACILITIES", icon: <Shield size={12} />, description: "Facility Intelligence Registry" },
+  { id: "live", label: "实时", icon: <Globe size={12} />, description: "实时地图情报" },
+  { id: "compare", label: "对比", icon: <BarChart3 size={12} />, description: "区域对比分析" },
+  { id: "data", label: "数据", icon: <Database size={12} />, description: "数据浏览器" },
+  { id: "feed", label: "情报流", icon: <Rss size={12} />, description: "新闻情报流" },
+  { id: "explore", label: "探查", icon: <Network size={12} />, description: "关系网络图" },
+  { id: "sources", label: "信源", icon: <Radio size={12} />, description: "信源管理" },
+  { id: "verify", label: "核查", icon: <CheckCircle2 size={12} />, description: "数据溯源" },
+  { id: "facilities", label: "设施", icon: <Shield size={12} />, description: "设施情报库" },
 ];
 
 // REGIONS are loaded from the database — fallback used until DB responds
@@ -188,21 +188,21 @@ export default function IntelPlatform() {
     try {
       if (selectedRegion === 'Global') {
         const result = await crawlAll.mutateAsync({ region: 'Global' }) as { agenciesCrawled: number; jobIds: number[] };
-        toast.success(`Global Intelligence Sweep`, {
-          description: `${result.agenciesCrawled} agencies across all regions — watch the Fetching Monitor`,
+        toast.success(`全球情报扫描`, {
+          description: `已启动 ${result.agenciesCrawled} 个信源 — 请查看抓取监控`,
           duration: 5000,
         });
       } else {
         await quickCrawl.mutateAsync({ region: selectedRegion, topics: [] });
-        toast.success(`Intelligence Update`, {
-          description: `Crawl jobs started for ${selectedRegion} — watch the Fetching Monitor`,
+        toast.success(`情报更新`, {
+          description: `${selectedRegion} 抓取任务已启动 — 请查看抓取监控`,
           duration: 4000,
         });
       }
       utils.articles.list.invalidate();
       utils.articles.stats.invalidate();
     } catch {
-      toast.error("Crawl failed", { description: "Check network connectivity" });
+      toast.error("抓取失败", { description: "请检查网络连接" });
     } finally {
       setCrawling(false);
     }
@@ -258,9 +258,9 @@ export default function IntelPlatform() {
             {/* Expand on hover */}
             <div className="absolute left-1/2 -translate-x-1/2 top-full mt-1 opacity-0 group-hover/stats:opacity-100 pointer-events-none group-hover/stats:pointer-events-auto transition-opacity duration-200 z-50">
               <div className="flex items-center gap-3 px-3 py-1.5 bg-card border border-border/80 shadow-lg text-mono text-[10px] whitespace-nowrap">
-                <span className="text-muted-foreground">ART: <span className="text-primary">{stats?.total ?? '—'}</span></span>
-                <span className="text-muted-foreground">BREAK: <span className="text-danger">{stats?.breaking ?? '—'}</span></span>
-                <span className="text-muted-foreground">TODAY: <span className="text-neon">{stats?.today ?? '—'}</span></span>
+                <span className="text-muted-foreground">文章 <span className="text-primary">{stats?.total ?? '—'}</span></span>
+                <span className="text-muted-foreground">突发 <span className="text-danger">{stats?.breaking ?? '—'}</span></span>
+                <span className="text-muted-foreground">今日 <span className="text-neon">{stats?.today ?? '—'}</span></span>
               </div>
             </div>
           </div>
@@ -298,7 +298,7 @@ export default function IntelPlatform() {
           <button
             key="globe"
             onClick={() => setShowOnboarding(true)}
-            title={ov.labelOverride ?? "Open Region Intelligence Selector"}
+            title={ov.labelOverride ?? "打开区域情报选择器"}
             className="relative flex items-center justify-center w-7 h-7 rounded-full border border-primary/40 hover:border-primary transition-all group"
             style={ov.textColor || ov.bgColor ? ovStyle({}) : undefined}
           >
@@ -317,11 +317,11 @@ export default function IntelPlatform() {
             onClick={handleCrawl}
             disabled={crawling}
             className="relative hidden sm:flex items-center gap-1.5 px-3 py-1 border border-border text-mono text-[10px] text-muted-foreground hover:border-primary hover:text-primary transition-all disabled:opacity-50"
-            title={`Trigger intelligence crawl${activeMissionCount > 0 ? ` · ${activeMissionCount} active mission${activeMissionCount !== 1 ? 's' : ''}` : ''}`}
+            title={`触发情报抓取${activeMissionCount > 0 ? ` · ${activeMissionCount} 个进行中任务` : ''}`}
             style={ov.textColor || ov.bgColor ? ovStyle({}) : undefined}
           >
             <RefreshCw size={10} className={crawling ? 'animate-spin' : ''} />
-            {ov.labelOverride ?? (crawling ? 'CRAWLING' : 'CRAWL')}
+            {ov.labelOverride ?? (crawling ? '抓取中' : '抓取')}
             {activeMissionCount > 0 && (
               <span className="absolute -top-1.5 -right-1.5 min-w-[14px] h-3.5 px-0.5 rounded-full bg-cyan-500 text-[8px] font-bold text-black flex items-center justify-center leading-none">
                 {activeMissionCount > 99 ? '99+' : activeMissionCount}
@@ -357,7 +357,7 @@ export default function IntelPlatform() {
             key="fullscreen"
             onClick={toggleFullscreen}
             className="hidden sm:flex items-center gap-1 px-2 py-1 border border-border text-muted-foreground hover:border-primary hover:text-primary transition-all"
-            title={ov.labelOverride ?? (isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen')}
+            title={ov.labelOverride ?? (isFullscreen ? '退出全屏' : '进入全屏')}
             style={ov.textColor || ov.bgColor ? ovStyle({}) : undefined}
           >
             {isFullscreen ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
@@ -374,13 +374,13 @@ export default function IntelPlatform() {
             href="/docs"
             className="flex items-center gap-1.5 px-2 py-0.5 rounded font-mono text-[10px] border transition-all"
             style={ovStyle({ background: 'rgba(34,197,94,0.08)', borderColor: 'rgba(34,197,94,0.35)', color: 'rgba(34,197,94,0.9)', textDecoration: 'none' })}
-            title="Documentation"
+            title="文档"
           >
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
             </svg>
-            <span className="hidden sm:inline">{ov.labelOverride ?? 'DOCS'}</span>
+            <span className="hidden sm:inline">{ov.labelOverride ?? '文档'}</span>
           </a>
         );
 
@@ -395,10 +395,10 @@ export default function IntelPlatform() {
               borderColor: theme === 'light' ? 'rgba(245,158,11,0.4)' : 'rgba(99,102,241,0.4)',
               color: theme === 'light' ? '#f59e0b' : '#818cf8',
             })}
-            title="Toggle theme"
+            title="切换主题"
           >
             {theme === 'dark' ? <Sun size={11} /> : <Moon size={11} />}
-            <span className="hidden sm:inline">{ov.labelOverride ?? (theme === 'dark' ? 'LIGHT' : 'DARK')}</span>
+            <span className="hidden sm:inline">{ov.labelOverride ?? (theme === 'dark' ? '浅色' : '深色')}</span>
           </button>
         );
 
@@ -446,7 +446,7 @@ export default function IntelPlatform() {
               <div className="text-orbitron text-xs font-bold tracking-widest leading-none" style={{ color: 'var(--primary)' }}>
                 <span style={{ color: '#cc1111', animation: `redWordGlow ${threatPulseSpeed}s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite` }}>RED</span><span style={{ color: 'var(--neon)' }}>ROOM</span>
               </div>
-              <div className="text-mono text-[9px] text-muted-foreground tracking-wider leading-none mt-0.5">NEWS & GEO INTELLIGENCE</div>
+              <div className="text-mono text-[9px] text-muted-foreground tracking-wider leading-none mt-0.5">新闻与地理情报</div>
             </div>
           </div>
 
@@ -539,7 +539,7 @@ export default function IntelPlatform() {
               <button
                 onClick={() => setStatusBarCollapsed(false)}
                 className="group flex items-center gap-1 px-2 py-1 rounded border border-transparent hover:border-white/10 hover:bg-white/5 transition-all duration-200 cursor-pointer"
-                title="Expand intelligence status bar"
+                title="展开情报状态栏"
                 style={{ fontFamily: "'JetBrains Mono', monospace" }}
               >
                 {[
@@ -563,7 +563,7 @@ export default function IntelPlatform() {
               </button>
             )}
             <Shield size={10} className="text-muted-foreground" />
-            <span className="text-mono text-[9px] text-muted-foreground">OPEN INTELLIGENCE</span>
+            <span className="text-mono text-[9px] text-muted-foreground">开源情报</span>
           </div>
         </div>
       </header>
@@ -583,26 +583,26 @@ export default function IntelPlatform() {
             <div key={node.label} className="flex items-center gap-1 px-2.5 border-r" style={{ borderColor: 'oklch(from var(--foreground) l c h / 0.05)', height: '100%' }}>
               <div className="w-1 h-1 rounded-full" style={{ background: node.color, boxShadow: `0 0 3px ${node.color}` }} />
               <span style={{ color: node.color }}>{node.label}</span>
-              <span style={{ color: 'oklch(from var(--foreground) l c h / 0.2)' }}>ACTIVE</span>
+              <span style={{ color: 'oklch(from var(--foreground) l c h / 0.2)' }}>正常</span>
             </div>
           ))}
           <div className="flex items-center gap-1 px-2.5 border-r" style={{ borderColor: 'oklch(from var(--foreground) l c h / 0.05)', height: '100%' }}>
-            <span style={{ color: 'oklch(from var(--foreground) l c h / 0.3)' }}>SRC:</span>
+            <span style={{ color: 'oklch(from var(--foreground) l c h / 0.3)' }}>信源</span>
             <span style={{ color: 'var(--primary)' }}>{stats?.sources ?? '—'}</span>
           </div>
           <div className="flex items-center gap-1 px-2.5 border-r" style={{ borderColor: 'oklch(from var(--foreground) l c h / 0.05)', height: '100%' }}>
-            <span style={{ color: 'oklch(from var(--foreground) l c h / 0.3)' }}>ART:</span>
+            <span style={{ color: 'oklch(from var(--foreground) l c h / 0.3)' }}>文章</span>
             <span style={{ color: 'var(--intel-green)' }}>{stats?.total ?? '—'}</span>
           </div>
           <div className="ml-auto flex items-center gap-4 pl-3">
             <span style={{ color: 'oklch(from var(--foreground) l c h / 0.2)' }}>ENC: <span style={{ color: 'var(--intel-green)' }}>AES-256-GCM</span></span>
             <span style={{ color: 'oklch(from var(--foreground) l c h / 0.2)' }}>TLS: <span style={{ color: 'var(--intel-green)' }}>1.3</span></span>
-            <span style={{ color: 'oklch(from var(--foreground) l c h / 0.15)' }}>CLASSIFICATION: <span style={{ color: 'var(--intel-red)', fontWeight: 'bold' }}>UNCLASSIFIED // FOUO</span></span>
+            <span style={{ color: 'oklch(from var(--foreground) l c h / 0.15)' }}>密级 <span style={{ color: 'var(--intel-red)', fontWeight: 'bold' }}>非密 // 仅限内部</span></span>
             <span style={{ color: 'oklch(from var(--foreground) l c h / 0.12)' }}>{systemTime.toISOString().replace('T', ' ').substring(0, 19)} UTC</span>
             <button
               onClick={() => setStatusBarCollapsed(true)}
               className="ml-2 flex items-center justify-center w-4 h-4 rounded hover:bg-white/10 transition-colors cursor-pointer flex-shrink-0"
-              title="Collapse status bar"
+              title="收起状态栏"
               style={{ color: 'oklch(from var(--foreground) l c h / 0.25)' }}
             >
               <span style={{ fontSize: '7px', lineHeight: 1 }}>▼</span>

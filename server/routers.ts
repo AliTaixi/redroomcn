@@ -1284,7 +1284,7 @@ Return JSON with fields:
         const totalArticles = Number(countRow?.cnt ?? 0);
 
         const arts = await db.select({
-              id: articles.id, title: articles.title, agencyId: articles.agencyId,
+              id: articles.id, title: sql<string>`COALESCE(NULLIF(${articles.titleZh}, ''), ${articles.title})`, agencyId: articles.agencyId,
               author: articles.author, topics: articles.topics, country: articles.country,
               entitiesJson: articles.entitiesJson, publishedAt: articles.publishedAt,
               keywords: articles.keywords, sentiment: articles.sentiment, url: articles.url,
@@ -1544,7 +1544,7 @@ Return JSON with fields:
         if (input.region) conditions.push(eq(articles.region, input.region));
 
         const matchedArts = await db.select({
-          id: articles.id, title: articles.title, url: articles.url,
+          id: articles.id, title: sql<string>`COALESCE(NULLIF(${articles.titleZh}, ''), ${articles.title})`, url: articles.url,
           author: articles.author, country: articles.country, sentiment: articles.sentiment,
           publishedAt: articles.publishedAt, summary: articles.summary,
           topics: articles.topics, keywords: articles.keywords,
@@ -2317,7 +2317,7 @@ Return JSON with fields:
         const since = new Date(Date.now() - input.hours * 60 * 60 * 1000);
         const regionFilter = input.region && input.region !== 'Global' ? eq(articles.region, input.region) : undefined;
         const [artRows, breakingRows, facilityRows] = await Promise.all([
-          db.select({ sentiment: articles.sentiment, importance: articles.importance, topics: articles.topics, country: articles.country, title: articles.title, isBreaking: articles.isBreaking })
+          db.select({ sentiment: articles.sentiment, importance: articles.importance, topics: articles.topics, country: articles.country, title: sql<string>`COALESCE(NULLIF(${articles.titleZh}, ''), ${articles.title})`, isBreaking: articles.isBreaking })
             .from(articles).where(and(gte(articles.publishedAt, since), regionFilter)).limit(500),
           db.select({ id: articles.id }).from(articles)
             .where(and(gte(articles.publishedAt, since), regionFilter, eq(articles.isBreaking, true))).limit(100),
@@ -2360,6 +2360,19 @@ Return JSON with fields:
       }),
 
     // Chronological event timeline for the ticker
+    entityAliases: publicProcedure
+      .query(async () => {
+        const db = await getDb();
+        if (!db) return [];
+        const rows = await db.execute(sql`SELECT raw, entityType, canonicalZh, canonicalEn, category, isNoise FROM entity_aliases`);
+        return (rows[0] as any[]).map(r => ({
+          raw: String(r.raw),
+          entityType: String(r.entityType),
+          label: String(r.canonicalZh || r.canonicalEn || r.raw),
+          category: r.category ? String(r.category) : null,
+          isNoise: Boolean(r.isNoise),
+        }));
+      }),
     eventTimeline: publicProcedure
       .input(z.object({ region: z.string().optional(), hours: z.number().default(48), limit: z.number().default(50) }))
       .query(async ({ input }) => {
@@ -2371,7 +2384,7 @@ Return JSON with fields:
         // Also fall back to most recent articles if no articles in time window
         let rows = await db.select({
           id: articles.id,
-          title: articles.title,
+          title: sql<string>`COALESCE(NULLIF(${articles.titleZh}, ''), ${articles.title})`,
           country: articles.country,
           publishedAt: articles.publishedAt,
           isBreaking: articles.isBreaking,
@@ -2388,7 +2401,7 @@ Return JSON with fields:
           const fallbackFilter = regionFilter ?? undefined;
           rows = await db.select({
             id: articles.id,
-            title: articles.title,
+            title: sql<string>`COALESCE(NULLIF(${articles.titleZh}, ''), ${articles.title})`,
             country: articles.country,
             publishedAt: articles.publishedAt,
             isBreaking: articles.isBreaking,
@@ -2500,7 +2513,7 @@ Return JSON with fields:
 
         // Recent articles for this country
         const recentArticles = await db.select({
-          id: articles.id, title: articles.title, url: articles.url,
+          id: articles.id, title: sql<string>`COALESCE(NULLIF(${articles.titleZh}, ''), ${articles.title})`, url: articles.url,
           summary: articles.summary, sentiment: articles.sentiment,
           importance: articles.importance, publishedAt: articles.publishedAt,
           topics: articles.topics, isBreaking: articles.isBreaking,
@@ -3042,7 +3055,7 @@ Return JSON with fields:
             verifiedAt: verifiedArticles.verifiedAt,
             verifiedBy: verifiedArticles.verifiedBy,
             notes: verifiedArticles.notes,
-            title: articles.title,
+            title: sql<string>`COALESCE(NULLIF(${articles.titleZh}, ''), ${articles.title})`,
             url: articles.url,
             sentiment: articles.sentiment,
             topics: articles.topics,

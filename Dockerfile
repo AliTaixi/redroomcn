@@ -14,6 +14,7 @@ COPY patches ./patches
 
 RUN pnpm install --frozen-lockfile --config.dangerouslyAllowAllBuilds=true
 
+ARG CACHEBUST=1
 COPY . .
 
 # Entry needs a ./ prefix, and esbuild must be told about the @shared alias.

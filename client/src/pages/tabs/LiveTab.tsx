@@ -7,6 +7,7 @@ import L from "leaflet";
 import { trpc } from "@/lib/trpc";
 import AnimatedAttackLines, { type AttackRoute } from "@/components/AnimatedAttackLines";
 import {
+import { countryZh } from "@/lib/countryZh";
   Filter, Layers, X, ExternalLink,
   Clock, Search,
   MapPin, Activity, Network, RefreshCw, Newspaper,
@@ -91,44 +92,44 @@ const TOPICS: Array<{
   svgPath: string; viewBox?: string;
 }> = [
   {
-    id: "WAR/CONFLICT", label: "War / Conflict", color: "#ef4444",
+    id: "WAR/CONFLICT", label: "战争冲突", color: "#ef4444",
     viewBox: "0 0 24 24",
     svgPath: `<path fill="white" d="M12 2L8 6H4l2 4-4 2 4 2-2 4h4l4 4 4-4h4l-2-4 4-2-4-2 2-4h-4L12 2zm0 3.5L14.5 8H17l-1.5 3 3 1.5-3 1.5L17 17h-2.5L12 19.5 9.5 17H7l1.5-3-3-1.5 3-1.5L7 8h2.5L12 5.5z"/>
     <circle cx="12" cy="12" r="2.5" fill="white"/>`
   },
   {
-    id: "ECONOMY", label: "Economy", color: "#f59e0b",
+    id: "ECONOMY", label: "经济", color: "#f59e0b",
     viewBox: "0 0 24 24",
     svgPath: `<path fill="white" d="M3.5 18.5l6-6 4 4L22 6.92 20.59 5.5l-7.09 8-4-4L2 17l1.5 1.5z"/>
     <path fill="white" d="M21 3h-3v2h1.59L15 9.59l-4-4L3 13.41 4.41 14.83 11 8.24l4 4L21.41 6H23V3h-2z" opacity="0.6"/>`
   },
   {
-    id: "POLITICS", label: "Politics", color: "#8b5cf6",
+    id: "POLITICS", label: "政治", color: "#8b5cf6",
     viewBox: "0 0 24 24",
     svgPath: `<path fill="white" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>`
   },
   {
-    id: "TECHNOLOGY", label: "Technology", color: "#06b6d4",
+    id: "TECHNOLOGY", label: "科技", color: "#06b6d4",
     viewBox: "0 0 24 24",
     svgPath: `<path fill="white" d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/>`
   },
   {
-    id: "ENERGY", label: "Energy", color: "#f97316",
+    id: "ENERGY", label: "能源", color: "#f97316",
     viewBox: "0 0 24 24",
     svgPath: `<path fill="white" d="M7 2v11h3v9l7-12h-4l4-8z"/>`
   },
   {
-    id: "DIPLOMACY", label: "Diplomacy", color: "#10b981",
+    id: "DIPLOMACY", label: "外交", color: "#10b981",
     viewBox: "0 0 24 24",
     svgPath: `<path fill="white" d="M11.5 2C6.81 2 3 5.81 3 10.5S6.81 19 11.5 19h.5v3c4.86-2.34 8-7 8-11.5C20 5.81 16.19 2 11.5 2zm1 14.5h-2v-2h2v2zm0-4h-2c0-3.25 3-3 3-5 0-1.1-.9-2-2-2s-2 .9-2 2h-2c0-2.21 1.79-4 4-4s4 1.79 4 4c0 2.5-3 2.75-3 5z"/>`
   },
   {
-    id: "SECURITY", label: "Security", color: "#ec4899",
+    id: "SECURITY", label: "安全", color: "#ec4899",
     viewBox: "0 0 24 24",
     svgPath: `<path fill="white" d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>`
   },
   {
-    id: "HUMANITARIAN", label: "Humanitarian", color: "#84cc16",
+    id: "HUMANITARIAN", label: "人道", color: "#84cc16",
     viewBox: "0 0 24 24",
     svgPath: `<path fill="white" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>`
   },
@@ -158,73 +159,73 @@ const FACILITY_TYPES: Array<{
 }> = [
   {
     id: "military",
-    label: "Military Base",
+    label: "军事基地",
     color: "#ef4444",
     svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><!-- Dark olive background --><rect width="128" height="128" rx="14" fill="#1a2010"/><!-- Outer perimeter fence (pentagon-ish) --><polygon points="64,8 118,40 100,105 28,105 10,40" fill="none" stroke="#4a5c2a" stroke-width="2.5"/><!-- Inner compound --><rect x="38" y="38" width="52" height="52" rx="3" fill="#243018" stroke="#3a4a20" stroke-width="1.5"/><!-- Main HQ building (center) --><rect x="50" y="50" width="28" height="28" rx="2" fill="#2e3d1a" stroke="#5a7030" stroke-width="1.5"/><!-- HQ roof detail --><rect x="54" y="54" width="20" height="20" rx="1" fill="#364520" stroke="#6a8040" stroke-width="1"/><!-- Star emblem on HQ --><polygon points="64,56 65.9,62.1 72.4,62.1 67.2,66 69.1,72.1 64,68.2 58.9,72.1 60.8,66 55.6,62.1 62.1,62.1" fill="#c8a820" stroke="#a88010" stroke-width="0.5"/><!-- Barracks (top-left) --><rect x="18" y="46" width="16" height="10" rx="1" fill="#2a3818" stroke="#4a5c28" stroke-width="1"/><line x1="21" y1="46" x2="21" y2="56" stroke="#3a4c22" stroke-width="0.8"/><line x1="24" y1="46" x2="24" y2="56" stroke="#3a4c22" stroke-width="0.8"/><line x1="27" y1="46" x2="27" y2="56" stroke="#3a4c22" stroke-width="0.8"/><line x1="30" y1="46" x2="30" y2="56" stroke="#3a4c22" stroke-width="0.8"/><!-- Barracks (top-right) --><rect x="94" y="46" width="16" height="10" rx="1" fill="#2a3818" stroke="#4a5c28" stroke-width="1"/><line x1="97" y1="46" x2="97" y2="56" stroke="#3a4c22" stroke-width="0.8"/><line x1="100" y1="46" x2="100" y2="56" stroke="#3a4c22" stroke-width="0.8"/><line x1="103" y1="46" x2="103" y2="56" stroke="#3a4c22" stroke-width="0.8"/><line x1="106" y1="46" x2="106" y2="56" stroke="#3a4c22" stroke-width="0.8"/><!-- Runway (horizontal) --><rect x="14" y="72" width="100" height="8" rx="1" fill="#1e2814" stroke="#3a4c22" stroke-width="0.8"/><line x1="20" y1="76" x2="30" y2="76" stroke="#5a7030" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="36" y1="76" x2="46" y2="76" stroke="#5a7030" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="82" y1="76" x2="92" y2="76" stroke="#5a7030" stroke-width="1.5" stroke-dasharray="4,3"/><line x1="98" y1="76" x2="108" y2="76" stroke="#5a7030" stroke-width="1.5" stroke-dasharray="4,3"/><!-- Guard towers (corners) --><rect x="14" y="14" width="8" height="8" rx="1" fill="#3a4c22" stroke="#5a7030" stroke-width="1"/><rect x="106" y="14" width="8" height="8" rx="1" fill="#3a4c22" stroke="#5a7030" stroke-width="1"/><rect x="14" y="106" width="8" height="8" rx="1" fill="#3a4c22" stroke="#5a7030" stroke-width="1"/><rect x="106" y="106" width="8" height="8" rx="1" fill="#3a4c22" stroke="#5a7030" stroke-width="1"/><!-- Tower dots (lookout) --><circle cx="18" cy="18" r="2" fill="#8ab040"/><circle cx="110" cy="18" r="2" fill="#8ab040"/><circle cx="18" cy="110" r="2" fill="#8ab040"/><circle cx="110" cy="110" r="2" fill="#8ab040"/><!-- Radar dish (top center) --><circle cx="64" cy="20" r="5" fill="none" stroke="#6a8040" stroke-width="1.5"/><line x1="64" y1="15" x2="64" y2="25" stroke="#6a8040" stroke-width="1"/><line x1="59" y1="20" x2="69" y2="20" stroke="#6a8040" stroke-width="1"/><circle cx="64" cy="20" r="1.5" fill="#8ab040"/><!-- Antenna mast --><line x1="64" y1="20" x2="64" y2="38" stroke="#5a7030" stroke-width="0.8"/></svg>`,
   },
   {
     id: "fighter",
-    label: "Fighter Aircraft",
+    label: "战斗机",
     color: "#06b6d4",
     svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"> <path d="M0,0 L128,0 L128,128 L0,128 Z " fill="#000202" transform="translate(0,0)"/> <path d="M0,0 L2,1 L-5,14 L-14,25 L-22,33 L-18,32 L-16,36 L-23,43 L-23,99 L-28,104 L-32,102 L-55,79 L-53,75 L-54,75 L-58,79 L-59,102 L-62,104 L-66,103 L-73,93 L-72,87 L-71,85 L-75,87 L-77,85 L-76,81 L-78,79 L-82,80 L-82,78 L-84,78 L-82,74 L-83,74 L-90,75 L-100,67 L-98,62 L-97,60 L-75,59 L-71,54 L-73,56 L-76,56 L-76,54 L-80,52 L-87,44 L-98,33 L-100,32 L-98,28 L-95,25 L-41,24 L-34,18 L-30,19 L-30,22 L-25,18 L-15,9 Z " fill="#04EEF1" transform="translate(113,12)"/> </svg>`,
   },
   {
     id: "military_airport",
-    label: "Military Airport",
+    label: "军用机场",
     color: "#22c55e",
     svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" fill="#0a0f1a" rx="8"/><rect x="56" y="10" width="16" height="108" fill="#22c55e" rx="4"/><rect x="10" y="56" width="108" height="16" fill="#22c55e" rx="4"/><rect x="60" y="14" width="8" height="100" fill="#16a34a" rx="2"/><rect x="14" y="60" width="100" height="8" fill="#16a34a" rx="2"/><circle cx="64" cy="64" r="10" fill="#0a0f1a" stroke="#22c55e" stroke-width="2"/><circle cx="64" cy="64" r="4" fill="#22c55e"/></svg>`,
   },
   {
     id: "nuclear",
-    label: "Nuclear Facility",
+    label: "核设施",
     color: "#eab308",
     svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"> <path d="M0,0 L94,0 L94,94 L0,94 Z " fill="#070702" transform="translate(17,17)"/> <path d="M0,0 L94,0 L94,94 L0,94 Z M39,7 L28,11 L19,18 L13,25 L8,36 L7,39 L7,55 L14,71 L24,81 L34,86 L40,88 L54,88 L67,83 L77,74 L81,69 L85,62 L87,55 L87,41 L84,31 L78,21 L69,13 L58,8 L53,7 Z " fill="#030301" transform="translate(17,17)"/> <path d="M0,0 L14,0 L24,3 L34,9 L42,18 L47,29 L48,34 L48,48 L44,59 L38,67 L31,74 L21,79 L15,81 L1,81 L-10,77 L-18,71 L-25,64 L-32,48 L-32,32 L-27,20 L-21,12 L-14,6 L-6,2 Z M1,3 L-10,7 L-18,13 L-24,20 L-29,32 L-29,48 L-25,58 L-21,64 L-13,72 L-5,76 L1,78 L14,78 L23,75 L31,70 L36,65 L40,60 L44,52 L45,48 L45,32 L40,20 L31,10 L20,4 L15,3 Z " fill="#E0DE07" transform="translate(56,24)"/> <path d="M0,0 L12,0 L21,15 L22,19 L16,22 L11,23 L-1,23 L-10,19 L-8,13 Z " fill="#F6F302" transform="translate(58,74)"/> <path d="M0,0 L5,2 L12,10 L16,19 L16,28 L-5,28 L-7,22 L-10,19 L-8,13 Z " fill="#F8F503" transform="translate(80,36)"/> <path d="M0,0 L3,1 L12,17 L12,19 L8,23 L7,28 L-14,28 L-14,20 L-10,10 L-3,2 Z " fill="#F8F403" transform="translate(46,36)"/> <path d="M0,0 L6,0 L11,5 L12,6 L12,12 L7,17 L6,18 L0,18 L-5,13 L-6,12 L-6,6 L-1,1 Z " fill="#EFEC03" transform="translate(61,55)"/> <path d="M0,0 L94,0 L94,1 L0,1 Z " fill="#000000" transform="translate(17,112)"/> <path d="M0,0 L1,0 L1,94 L0,94 Z " fill="#000000" transform="translate(112,17)"/> <path d="M0,0 L1,0 L1,94 L0,94 Z " fill="#000000" transform="translate(15,17)"/> <path d="M0,0 L94,0 L94,1 L0,1 Z " fill="#000000" transform="translate(17,15)"/> </svg>`,
   },
   {
     id: "naval",
-    label: "Naval Vessel",
+    label: "海军舰艇",
     color: "#3b82f6",
     svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"> <path d="M0,0 L128,0 L128,128 L0,128 Z " fill="#010202" transform="translate(0,0)"/> <path d="M0,0 L4,1 L-5,14 L-110,15 L-116,12 L-116,11 L-107,11 L-107,13 L-105,11 L-101,11 L-102,4 L-26,3 Z " fill="#3896CF" transform="translate(120,69)"/> <path d="M0,0 L7,0 L8,10 L10,10 L11,6 L26,6 L27,11 L38,11 L38,14 L-14,14 L-14,10 L-11,10 L-11,8 L-13,8 L-13,6 L-6,6 L-6,10 L-3,10 L-1,1 Z " fill="#3281B1" transform="translate(52,58)"/> <path d="M0,0 L97,1 L96,4 L-9,5 L-15,2 L-15,1 L-6,1 L-6,3 L-4,1 Z " fill="#266388" transform="translate(19,79)"/> <path d="M0,0 L2,0 L2,3 L0,3 L0,5 L2,6 L1,10 L3,10 L4,7 L6,7 L6,11 L13,11 L13,19 L9,19 L8,15 L-4,15 L-5,2 L0,1 Z " fill="#2E79A6" transform="translate(71,48)"/> <path d="M0,0 L7,0 L7,9 L-2,9 L-1,1 Z " fill="#368FC5" transform="translate(52,58)"/> </svg>`,
   },
   {
     id: "oil_gas",
-    label: "Oil & Gas",
+    label: "油气设施",
     color: "#f97316",
     svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"> <path d="M0,0 L90,0 L90,104 L0,104 Z " fill="#020101" transform="translate(19,12)"/> <path d="M0,0 L4,2 L10,11 L12,18 L12,30 L7,31 L0,19 L-14,24 L-15,29 L-7,53 L-3,66 L-3,69 L20,69 L20,74 L-57,74 L-57,69 L-52,69 L-52,57 L-48,57 L-48,38 L-50,38 L-51,32 L-26,22 L-22,18 L-13,17 L-3,13 L-3,1 Z " fill="#D25D03" transform="translate(83,27)"/> <path d="M0,0 L1,2 L-6,24 L-12,41 L-16,41 L-16,30 L-20,30 L-20,8 Z " fill="#0B0502" transform="translate(57,55)"/> <path d="M0,0 L6,0 L6,2 L8,2 L10,7 L9,12 L-4,12 L-3,9 L-4,7 L-3,2 L1,3 Z " fill="#4A2205" transform="translate(60,67)"/> <path d="M0,0 L1,0 L1,102 L0,102 Z " fill="#000000" transform="translate(110,13)"/> <path d="M0,0 L1,0 L1,102 L0,102 Z " fill="#000000" transform="translate(17,13)"/> <path d="M0,0 L5,5 L8,8 L7,15 L4,16 L2,10 L0,9 L0,12 L-2,12 L-1,16 L-3,16 L-4,14 L-4,8 L-1,4 Z " fill="#E06404" transform="translate(91,78)"/> <path d="M0,0 L5,1 L13,6 L13,7 L-10,7 L-5,3 Z " fill="#0B0502" transform="translate(61,89)"/> <path d="M0,0 L90,0 L90,1 L0,1 Z " fill="#000000" transform="translate(19,117)"/> <path d="M0,0 L90,0 L90,1 L0,1 Z " fill="#000000" transform="translate(19,10)"/> </svg>`,
   },
   {
     id: "satellite",
-    label: "Satellite / SIGINT",
+    label: "卫星 / 信号",
     color: "#a855f7",
     svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"> <path d="M0,0 L128,0 L128,128 L0,128 Z " fill="#0A0915" transform="translate(0,0)"/> <path d="M0,0 L6,1 L16,10 L27,22 L26,24 L22,23 L7,8 L3,6 L6,18 L13,32 L22,42 L29,48 L40,54 L45,56 L52,57 L45,48 L36,38 L34,35 L38,33 L49,45 L57,55 L57,61 L45,67 L42,68 L24,68 L11,63 L2,56 L-5,47 L-10,34 L-10,20 L-6,9 Z " fill="#9101F6" transform="translate(34,24)"/> <path d="M0,0 L14,0 L23,4 L29,8 L34,13 L40,21 L44,34 L44,45 L39,46 L38,31 L31,17 L23,10 L15,6 L1,4 Z " fill="#8D02ED" transform="translate(64,10)"/> <path d="M0,0 L9,0 L19,4 L26,10 L32,22 L32,34 L27,34 L26,21 L21,13 L15,8 L8,5 L-1,4 Z " fill="#8D02EC" transform="translate(65,20)"/> <path d="M0,0 L5,0 L6,1 L6,6 L4,8 L1,8 L-1,13 L-7,22 L-11,20 L-16,15 L-16,13 L-3,5 Z " fill="#9102F4" transform="translate(68,43)"/> <path d="M0,0 L10,1 L16,5 L21,12 L21,22 L17,22 L15,12 L10,7 L0,5 L-1,1 Z " fill="#8E02ED" transform="translate(65,30)"/> </svg>`,
   },
   {
     id: "embassy",
-    label: "Embassy / Consulate",
+    label: "使领馆",
     color: "#f59e0b",
     svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"> <path d="M0,0 L128,0 L128,128 L0,128 Z " fill="#050401" transform="translate(0,0)"/> <path d="M0,0 L2,0 L3,16 L48,35 L52,37 L52,39 L-50,39 L-49,36 L-9,19 L-4,17 L0,17 Z " fill="#F7C806" transform="translate(63,13)"/> <path d="M0,0 L92,0 L92,7 L97,7 L97,13 L-5,13 L-5,7 L0,7 Z " fill="#F2C506" transform="translate(18,102)"/> <path d="M0,0 L13,0 L13,37 L0,37 Z " fill="#F4C706" transform="translate(92,63)"/> <path d="M0,0 L13,0 L13,37 L0,37 Z " fill="#F7C705" transform="translate(69,63)"/> <path d="M0,0 L13,0 L13,37 L0,37 Z " fill="#F8C804" transform="translate(46,63)"/> <path d="M0,0 L13,0 L13,37 L0,37 Z " fill="#F5C705" transform="translate(23,63)"/> <path d="M0,0 L92,0 L92,5 L0,5 Z " fill="#F5C706" transform="translate(18,55)"/> <path d="M0,0 L13,0 L13,9 L0,9 Z " fill="#FACD06" transform="translate(67,15)"/> </svg>`,
   },
   {
     id: "data_center",
-    label: "Data Center / Cyber",
+    label: "数据中心",
     color: "#06b6d4",
     svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"> <path d="M0,0 L70,0 L75,2 L75,96 L71,98 L-1,98 L-5,96 L-5,2 Z M73,3 L73,95 L74,95 L74,3 Z M7,4 Z M10,4 Z M13,4 Z M16,4 Z M20,4 Z M23,4 Z M26,4 Z M30,4 Z M33,4 Z M36,4 Z M43,4 Z M46,4 Z M49,4 Z M53,4 Z M56,4 Z M59,4 Z M10,7 Z M13,7 Z M20,7 Z M23,7 Z M26,7 Z M33,7 Z M36,7 Z M43,7 Z M46,7 Z M49,7 Z M53,7 Z M56,7 Z M59,7 Z M2,11 L2,12 L68,12 L68,11 Z M2,13 L2,84 L4,84 L4,13 Z M66,13 L66,84 L68,84 L68,13 Z M4,28 L4,29 L66,29 L66,28 Z M4,36 L4,37 L66,37 L66,36 Z M34,45 Z M34,52 L34,54 L36,54 L36,52 Z M4,53 Z M65,53 Z M34,60 L4,61 L4,62 L60,62 L60,61 Z M61,61 L61,62 L66,62 L66,61 Z M4,69 L4,70 L36,71 L66,70 L66,69 Z M4,77 Z M34,77 L34,79 L37,78 Z M65,77 Z M2,85 Z M34,85 Z M66,85 Z M8,89 L9,91 Z M11,89 L12,92 Z M14,89 L15,92 Z M17,89 Z M20,89 Z M23,89 L24,92 Z M26,89 L27,91 Z M37,89 L38,92 Z M40,89 Z M43,89 Z M46,89 Z M49,89 Z M52,89 L53,92 Z M55,90 Z M17,91 Z M20,91 Z M40,91 Z M43,91 Z M46,91 Z M49,91 Z M5,93 Z M8,93 Z M11,93 Z M14,93 Z M17,93 Z M20,93 Z M23,93 Z M26,93 Z M29,93 Z M37,93 Z M40,93 Z M43,93 Z M46,93 Z M49,93 Z M52,93 Z M55,93 Z M65,93 Z " fill="#0DB9C3" transform="translate(29,15)"/> <path d="M0,0 L72,0 L72,1 L0,1 Z " fill="#00F7FB" transform="translate(28,114)"/> <path d="M0,0 L70,0 L70,1 L0,1 Z " fill="#00FFFF" transform="translate(29,13)"/> <path d="M0,0 Z " fill="#00FFFF" transform="translate(100,113)"/> <path d="M0,0 Z " fill="#00AAAA" transform="translate(27,113)"/> <path d="M0,0 Z " fill="#000000" transform="translate(101,112)"/> <path d="M0,0 Z " fill="#000000" transform="translate(26,112)"/> <path d="M0,0 Z " fill="#007FFF" transform="translate(25,111)"/> <path d="M0,0 Z " fill="#000000" transform="translate(101,15)"/> <path d="M0,0 Z " fill="#000000" transform="translate(26,15)"/> <path d="M0,0 Z " fill="#00FFFF" transform="translate(100,14)"/> <path d="M0,0 Z " fill="#00FFFF" transform="translate(27,14)"/> </svg>`,
   },
   {
     id: "port",
-    label: "Port / Harbor",
+    label: "港口",
     color: "#0ea5e9",
     svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"> <path d="M0,0 L128,0 L128,128 L0,128 Z " fill="#0A0B15" transform="translate(0,0)"/> <path d="M0,0 L8,1 L12,6 L12,11 L9,10 L6,5 L0,5 L-2,8 L-1,13 L5,12 L10,14 L10,17 L6,18 L7,23 L15,24 L13,29 L6,29 L7,45 L6,46 L9,49 L14,50 L17,53 L16,61 L18,61 L17,67 L14,70 L12,70 L12,68 L8,70 L10,75 L11,76 L19,76 L27,71 L31,66 L27,65 L34,59 L36,56 L38,56 L39,62 L39,71 L37,71 L37,69 L34,72 L28,80 L20,85 L6,91 L2,93 L-6,88 L-11,86 L-11,82 L-13,84 L-12,79 L-15,79 L-17,83 L-16,78 L-12,75 L-11,70 L-8,67 L0,68 L-2,67 L-2,50 L-2,48 L-2,45 L-6,43 L-10,41 L-12,38 L-12,35 L-10,35 L-13,31 L-13,28 L-17,30 L-22,29 L-22,24 L-21,23 L-1,23 L-1,19 L-6,20 L-5,16 L-6,14 L-6,5 Z " fill="#094C73" transform="translate(61,17)"/> <path d="M0,0 L2,0 L3,6 L3,15 L1,15 L1,13 L-2,16 L-8,24 L-16,29 L-30,35 L-34,37 L-42,32 L-47,30 L-47,26 L-49,28 L-48,23 L-51,23 L-53,27 L-52,22 L-47,19 L-46,21 L-40,19 L-37,15 L-36,16 L-28,16 L-25,20 L-17,20 L-9,15 L-5,10 L-9,9 L-2,3 Z " fill="#0482C2" transform="translate(97,73)"/> <path d="M0,0 L8,1 L12,6 L12,11 L9,10 L6,5 L0,5 L-2,8 L-1,13 L5,12 L10,14 L10,17 L6,18 L7,23 L15,24 L13,29 L6,29 L7,45 L-1,42 L-1,29 L-16,29 L-21,30 L-22,29 L-22,24 L-21,23 L-1,23 L-1,19 L-6,20 L-5,16 L-6,14 L-6,5 Z " fill="#0487C6" transform="translate(61,17)"/> <path d="M0,0 L7,0 L12,1 L12,14 L17,15 L20,20 L27,22 L30,25 L30,28 L28,28 L27,33 L22,40 L19,40 L19,38 L21,38 L20,33 L20,23 L16,24 L14,23 L14,21 L10,19 L11,17 L7,15 L3,13 L1,10 L1,7 L3,7 L0,3 Z " fill="#093A5A" transform="translate(48,45)"/> <path d="M0,0 L6,0 L9,3 L10,6 L12,7 L12,9 L18,9 L21,14 L21,17 L19,17 L20,20 L27,19 L28,20 L28,25 L23,26 L20,24 L19,29 L16,31 L18,24 L17,24 L17,18 L15,18 L13,12 L10,12 L10,10 L1,9 L-2,9 L-3,4 Z " fill="#083D62" transform="translate(61,21)"/> <path d="M0,0 L3,1 L4,7 L6,7 L7,12 L8,15 L3,20 L1,22 L1,25 L-4,27 L-5,22 L-5,14 L2,14 L3,10 L-4,9 L-5,8 L-5,3 Z " fill="#0A243D" transform="translate(72,32)"/> <path d="M0,0 L3,1 L7,6 L11,10 L7,10 L13,17 L16,19 L14,25 L10,24 L4,16 L1,13 L1,15 L-1,15 L-1,6 Z " fill="#0484C2" transform="translate(29,73)"/> <path d="M0,0 L8,1 L9,16 L0,15 Z " fill="#0389C8" transform="translate(60,67)"/> </svg>`,
   },
   {
     id: "airport",
-    label: "Airport",
+    label: "机场",
     color: "#94a3b8",
     svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" fill="#0a0f1a" rx="8"/><g fill="#cbd5e1"><ellipse cx="64" cy="64" rx="8" ry="40" /><ellipse cx="64" cy="64" rx="42" ry="8" /><ellipse cx="64" cy="88" rx="18" ry="5" /><rect x="60" y="100" width="8" height="14" rx="3"/></g></svg>`,
   },
   {
     id: "company",
-    label: "Company / HQ",
+    label: "企业总部",
     color: "#ef4444",
     svgIcon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"> <path d="M0,0 L128,0 L128,128 L0,128 Z " fill="#060509" transform="translate(0,0)"/> <path d="M0,0 L4,2 L11,9 L19,16 L35,31 L38,33 L38,50 L36,50 L32,46 L32,43 L28,42 L22,35 L18,29 L8,23 L5,20 L5,16 L-3,16 L-4,21 L-7,24 L-14,28 L-19,33 L-25,41 L-28,44 L-30,44 L-31,47 L-34,50 L-36,50 L-36,34 L-24,22 L-16,15 Z " fill="#F50301" transform="translate(63,17)"/> <path d="M0,0 L4,0 L4,9 L7,9 L7,0 L14,1 L20,5 L25,13 L25,18 L16,18 L16,20 L25,20 L24,27 L20,33 L14,37 L7,38 L7,29 L5,29 L5,38 L-2,37 L-10,31 L-13,24 L-13,20 L-4,20 L-4,18 L-13,18 L-12,11 L-8,5 Z " fill="#0B0101" transform="translate(58,45)"/> <path d="M0,0 L2,0 L2,7 L9,8 L16,12 L22,20 L23,28 L30,28 L30,30 L23,30 L22,37 L18,44 L10,50 L2,51 L2,58 L0,58 L0,51 L-8,50 L-16,44 L-20,38 L-21,30 L-28,30 L-28,28 L-21,28 L-20,20 L-14,12 L-8,8 L0,7 Z M-5,10 L-14,16 L-18,23 L-18,28 L-9,28 L-9,30 L-18,30 L-17,37 L-13,43 L-5,48 L0,48 L0,39 L2,39 L2,48 L9,47 L17,41 L20,34 L20,30 L11,30 L11,28 L20,28 L19,21 L15,15 L9,11 L2,10 L2,19 L-1,19 L-1,10 Z " fill="#E80403" transform="translate(63,35)"/> <path d="M0,0 L2,0 L6,10 L8,14 L-2,24 L-10,31 L-11,31 L-11,10 L-4,3 Z " fill="#F20302" transform="translate(38,68)"/> <path d="M0,0 L5,2 L13,10 L13,31 L6,25 L-4,16 L-6,12 L-2,7 Z " fill="#F20302" transform="translate(88,68)"/> <path d="M0,0 L8,0 L10,5 L19,11 L24,16 L27,20 L27,22 L24,22 L18,14 L10,10 L5,9 L5,2 L3,2 L3,9 L-7,12 L-13,17 L-17,25 L-18,30 L-25,30 L-23,26 L-14,13 L-7,8 L-2,5 Z " fill="#1E0302" transform="translate(60,33)"/> </svg>`,
   },
@@ -501,7 +502,7 @@ function CountrySearchBar({ onNavigate, collapsed }: { onNavigate: (country: str
               value={query}
               onChange={e => handleChange(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Search country..."
+              placeholder="搜索国家..."
               className="flex-1 bg-transparent text-[11px] font-mono text-foreground placeholder-[#444] outline-none"
               style={{ fontFamily: "'JetBrains Mono', monospace" }}
               autoFocus={collapsed && hovered}
@@ -1102,12 +1103,12 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
 
         {/* Stats strip */}
         <div className="flex items-center gap-2 flex-1">
-          <span className="text-[8px] font-mono text-muted-foreground/35 tracking-[0.15em] uppercase flex-shrink-0">Displaying</span>
+          <span className="text-[8px] font-mono text-muted-foreground/35 tracking-[0.15em] uppercase flex-shrink-0">显示</span>
           {[
-            { val: threatSummary?.totalArticles ?? 0, cap: 500, label: 'Articles', color: 'var(--primary)' },
-            { val: threatSummary?.breakingCount ?? 0, cap: 100, label: 'Breaking', color: 'var(--intel-red)' },
-            { val: threatSummary?.criticalFacilities ?? 0, cap: 50, label: 'Critical Fac.', color: '#f97316' },
-            { val: threatSummary?.activeConflicts ?? 0, cap: 100, label: 'Conflicts', color: '#a78bfa' },
+            { val: threatSummary?.totalArticles ?? 0, cap: 500, label: '文章', color: 'var(--primary)' },
+            { val: threatSummary?.breakingCount ?? 0, cap: 100, label: '突发', color: 'var(--intel-red)' },
+            { val: threatSummary?.criticalFacilities ?? 0, cap: 50, label: '关键设施', color: '#f97316' },
+            { val: threatSummary?.activeConflicts ?? 0, cap: 100, label: '冲突', color: '#a78bfa' },
           ].map((s, i) => (
             <div key={i} className="flex items-center gap-1 px-2 py-0.5 rounded-md border border-border/20 bg-foreground/[0.025]">
               <span className="text-[11px] font-bold font-mono leading-none tabular-nums" style={{ color: s.color }}>
@@ -1137,7 +1138,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
             <button key={m} onClick={() => setBaseMap(m)}
               className="px-2 py-1 rounded-md text-[10px] font-medium transition-all capitalize"
               style={baseMap === m ? { background: 'var(--primary)', color: 'var(--primary-foreground)' } : { color: 'oklch(from var(--foreground) l c h / 0.3)' }}>
-              {m === 'osm' ? 'OSM' : m === 'dark' ? '🌑 Dark' : m === 'light' ? '💡 Light' : m === 'satellite' ? 'SAT' : 'Topo'}
+              {m === 'osm' ? '街道' : m === 'dark' ? '🌑 深色' : m === 'light' ? '💡 浅色' : m === 'satellite' ? '卫星' : '地形'}
             </button>
           ))}
         </div>
@@ -1147,12 +1148,12 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
           <button onClick={() => setShowIntelPanel(v => !v)}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-medium transition-all border"
             style={showIntelPanel ? { background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--primary-foreground)' } : { background: 'transparent', borderColor: 'oklch(from var(--foreground) l c h / 0.1)', color: 'oklch(from var(--foreground) l c h / 0.4)' }}>
-            <Newspaper size={10}/> Intel
+            <Newspaper size={10}/> 情报
           </button>
           <button onClick={() => setShowLayerPanel(v => !v)}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-medium transition-all border"
             style={showLayerPanel ? { background: 'var(--intel-green)', borderColor: 'var(--intel-green)', color: 'var(--primary-foreground)' } : { background: 'transparent', borderColor: 'oklch(from var(--foreground) l c h / 0.1)', color: 'oklch(from var(--foreground) l c h / 0.4)' }}>
-            <Layers size={10}/> Layers
+            <Layers size={10}/> 图层
           </button>
         </div>
 
@@ -1175,14 +1176,14 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
             <div className="flex-shrink-0 flex items-center justify-between px-3 py-2 border-b border-border/60">
               <div className="flex items-center gap-2">
                 <Activity size={11} className="text-primary"/>
-                <span className="text-[11px] font-bold text-foreground/80 tracking-wide">Intelligence Feed</span>
+                <span className="text-[11px] font-bold text-foreground/80 tracking-wide">情报流</span>
                 {activeFilterCount > 0 && (
                   <span className="text-[9px] bg-primary/20 text-primary px-1.5 py-0.5 rounded-full font-bold">{activeFilterCount}</span>
                 )}
               </div>
               <div className="flex items-center gap-1">
                 {activeFilterCount > 0 && (
-                  <button onClick={clearAllFilters} className="text-[10px] text-muted-foreground/60 hover:text-red-400 transition-colors">Clear</button>
+                  <button onClick={clearAllFilters} className="text-[10px] text-muted-foreground/60 hover:text-red-400 transition-colors">清除</button>
                 )}
                 <button onClick={() => setIntelPanelExpanded(v => !v)}
                   className="text-muted-foreground/60 hover:text-foreground transition-colors p-0.5">
@@ -1194,9 +1195,9 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
             {/* Sub-tabs */}
             <div className="flex border-b border-border/60 flex-shrink-0">
               {([
-                { id: 'feed', label: 'Feed', icon: <Newspaper size={10}/> },
-                { id: 'threats', label: 'Threats', icon: <Activity size={10}/> },
-                { id: 'facilities', label: 'Facilities', icon: <Building2 size={10}/> },
+                { id: 'feed', label: '情报', icon: <Newspaper size={10}/> },
+                { id: 'threats', label: '威胁', icon: <Activity size={10}/> },
+                { id: 'facilities', label: '设施', icon: <Building2 size={10}/> },
               ] as const).map(tab => (
                 <button key={tab.id} onClick={() => setIntelPanelTab(tab.id)}
                   className={`flex-1 flex items-center justify-center gap-1 py-2 text-[10px] font-medium transition-all border-b-2 -mb-px ${
@@ -1210,9 +1211,9 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
             {/* Stats row */}
             <div className="grid grid-cols-3 border-b border-border/60 flex-shrink-0">
               {[
-                { val: filteredArticles.length, cap: 1000, total: articles?.length ?? 0, label: 'Articles', color: 'text-blue-400' },
-                { val: facilities?.length ?? 0, cap: 500, total: facilities?.length ?? 0, label: 'Facilities', color: 'text-amber-400' },
-                { val: breaking?.length ?? 0, cap: 100, total: breaking?.length ?? 0, label: 'Breaking', color: (breaking?.length ?? 0) > 0 ? 'text-red-400' : 'text-muted-foreground/50' },
+                { val: filteredArticles.length, cap: 1000, total: articles?.length ?? 0, label: '文章', color: 'text-blue-400' },
+                { val: facilities?.length ?? 0, cap: 500, total: facilities?.length ?? 0, label: '设施', color: 'text-amber-400' },
+                { val: breaking?.length ?? 0, cap: 100, total: breaking?.length ?? 0, label: '突发', color: (breaking?.length ?? 0) > 0 ? 'text-red-400' : 'text-muted-foreground/50' },
               ].map((s, i) => (
                 <div key={i} className={`group relative flex flex-col items-center py-2 cursor-default select-none ${i < 2 ? 'border-r border-border/60' : ''}`}>
                   <span className={`text-sm font-bold font-mono leading-none tabular-nums ${s.color}`}>
@@ -1237,7 +1238,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                     <div className="flex items-center gap-2 bg-foreground/5 border border-border/70 rounded-lg px-2.5 py-1.5 focus-within:border-primary/50 transition-colors">
                       <Search size={10} className="text-muted-foreground/70 flex-shrink-0"/>
                       <input type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-                        placeholder="Search intelligence..." className="flex-1 bg-transparent text-[11px] text-foreground placeholder:text-muted-foreground/50 outline-none"/>
+                        placeholder="搜索情报..." className="flex-1 bg-transparent text-[11px] text-foreground placeholder:text-muted-foreground/50 outline-none"/>
                       {searchQuery && <button onClick={() => setSearchQuery("")} className="text-muted-foreground/50 hover:text-foreground"><X size={9}/></button>}
                     </div>
                   </div>
@@ -1264,7 +1265,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                   {/* Sentiment filter */}
                   <div className="px-3 py-1.5 border-b border-border/60 flex-shrink-0">
                     <div className="grid grid-cols-4 gap-1">
-                      {[{val:'all',label:'All'},{val:'negative',label:'Neg'},{val:'neutral',label:'Neu'},{val:'positive',label:'Pos'}].map(s => (
+                      {[{val:'all',label:'全部'},{val:'negative',label:'负面'},{val:'neutral',label:'中性'},{val:'positive',label:'正面'}].map(s => (
                         <button key={s.val} onClick={() => setSentimentFilter(s.val)}
                           className={`py-1 text-[9px] rounded border font-medium transition-all ${
                             sentimentFilter === s.val
@@ -1284,8 +1285,8 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                     ) : filteredArticles.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
                         <Newspaper size={20} className="text-muted-foreground/20 mb-2"/>
-                        <div className="text-xs text-muted-foreground/50">No articles match filters</div>
-                        {activeFilterCount > 0 && <button onClick={clearAllFilters} className="mt-2 text-[10px] text-primary hover:underline">Clear filters</button>}
+                        <div className="text-xs text-muted-foreground/50">无匹配文章</div>
+                        {activeFilterCount > 0 && <button onClick={clearAllFilters} className="mt-2 text-[10px] text-primary hover:underline">清除筛选</button>}
                       </div>
                     ) : (
                       <div className="divide-y divide-white/4">
@@ -1300,11 +1301,11 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                               onClick={() => setSelectedArticle(isSelected ? null : article)}>
                               <div className="w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5" style={{ background: topicColor }}/>
                               <div className="flex-1 min-w-0">
-                                {article.isBreaking && <div className="text-red-400 text-[8px] font-bold mb-0.5 tracking-wider">● BREAKING</div>}
+                                {article.isBreaking && <div className="text-red-400 text-[8px] font-bold mb-0.5 tracking-wider">● 突发</div>}
                                 <div className="text-[10px] text-foreground/80 leading-snug line-clamp-2 font-medium">{article.title}</div>
                                 <div className="flex items-center gap-1.5 mt-0.5">
-                                  <span className="text-[8px] px-1 py-0.5 rounded" style={{ background: `${topicColor}18`, color: topicColor }}>{topics[0] ?? 'General'}</span>
-                                  <span className="text-[8px] text-muted-foreground/50">{article.country}</span>
+                                  <span className="text-[8px] px-1 py-0.5 rounded" style={{ background: `${topicColor}18`, color: topicColor }}>{TOPIC_MAP[topics[0]]?.label ?? topics[0] ?? '综合'}</span>
+                                  <span className="text-[8px] text-muted-foreground/50">{countryZh(article.country)}</span>
                                   <span className="text-[8px] text-muted-foreground/35">{article.publishedAt ? new Date(article.publishedAt).toLocaleDateString() : ''}</span>
                                 </div>
                               </div>
@@ -1318,7 +1319,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                   {selectedArticle && (
                     <div className="border-t border-border/60 p-3 bg-card flex-shrink-0">
                       <div className="flex items-start justify-between mb-1.5">
-                        <span className="text-[9px] text-primary font-semibold uppercase tracking-wide">Selected</span>
+                        <span className="text-[9px] text-primary font-semibold uppercase tracking-wide">已选</span>
                         <button onClick={() => setSelectedArticle(null)} className="text-muted-foreground/50 hover:text-foreground"><X size={10}/></button>
                       </div>
                       <div className="text-[11px] font-semibold text-foreground leading-snug mb-1 line-clamp-2">{selectedArticle.title}</div>
@@ -1367,19 +1368,19 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-[9px]">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-muted-foreground/70">Breaking:</span>
+                        <span className="text-muted-foreground/70">突发</span>
                         <span className="font-bold text-red-400">{threatSummary?.breakingCount ?? 0}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-muted-foreground/70">Critical Fac:</span>
+                        <span className="text-muted-foreground/70">关键设施</span>
                         <span className="font-bold text-orange-400">{threatSummary?.criticalFacilities ?? 0}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-muted-foreground/70">Conflicts:</span>
+                        <span className="text-muted-foreground/70">冲突</span>
                         <span className="font-bold text-purple-400">{threatSummary?.activeConflicts ?? 0}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-muted-foreground/70">Total:</span>
+                        <span className="text-muted-foreground/70">总计</span>
                         <span className="font-bold text-blue-400">{threatSummary?.totalArticles ?? 0}</span>
                       </div>
                     </div>
@@ -1387,7 +1388,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
 
                   {/* Top threat countries */}
                   <div>
-                    <div className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-2">Top Threat Countries</div>
+                    <div className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-2">重点威胁国家</div>
                     <div className="space-y-1.5">
                       {(threatSummary?.topThreats ?? []).map((t, i) => (
                         <div key={t.country} className="flex items-center gap-2">
@@ -1403,14 +1404,14 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                         </div>
                       ))}
                       {(!threatSummary?.topThreats?.length) && (
-                        <div className="text-[10px] text-muted-foreground/40 text-center py-4">No threat data yet</div>
+                        <div className="text-[10px] text-muted-foreground/40 text-center py-4">暂无威胁数据</div>
                       )}
                     </div>
                   </div>
 
                   {/* Country threat matrix */}
                   <div>
-                    <div className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-2">Country Matrix</div>
+                    <div className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-2">国家矩阵</div>
                     <div className="space-y-1">
                       {(countryMatrix ?? []).slice(0, 12).map(c => {
                         const levelColors: Record<string, string> = { critical: '#ef4444', high: '#f97316', medium: '#f59e0b', low: '#22c55e' };
@@ -1494,7 +1495,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                       );
                     })}
                     {(!facilities?.length) && (
-                      <div className="text-[10px] text-muted-foreground/40 text-center py-8">No facilities in this region</div>
+                      <div className="text-[10px] text-muted-foreground/40 text-center py-8">该区域暂无设施</div>
                     )}
                   </div>
                 </div>
@@ -1551,7 +1552,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                         icon={createFacilityClusterIcon(countryFacilities.length, hasBreaking)}>
                         <Popup maxWidth={300}>
                           <div style={{ fontFamily: 'Inter, sans-serif', padding: '8px' }}>
-                            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--intel-yellow)', marginBottom: 6 }}>{country} — {countryFacilities.length} Facilities</div>
+                            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--intel-yellow)', marginBottom: 6 }}>{country} — {countryFacilities.length} 个设施</div>
                             {countryFacilities.slice(0, 8).map((f: any) => (
                               <div key={f.id} style={{ fontSize: 10, color: 'var(--muted-foreground)', padding: '2px 0', borderBottom: '1px solid oklch(from var(--foreground) l c h / 0.06)' }}>{f.name}</div>
                             ))}
@@ -1651,9 +1652,9 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                   <Popup maxWidth={200}>
                     <div style={{ fontFamily: 'Inter, sans-serif', padding: '8px' }}>
                       <div style={{ fontSize: 12, fontWeight: 700, color: ringColor, marginBottom: 4 }}>{country}</div>
-                      <div style={{ fontSize: 10, color: 'var(--muted-foreground)' }}>Threat Score: {data.threatScore}</div>
-                      <div style={{ fontSize: 10, color: 'var(--muted-foreground)' }}>Articles: {data.articleCount}</div>
-                      <div style={{ fontSize: 10, color: 'var(--muted-foreground)' }}>Dominant: {data.dominantTopic}</div>
+                      <div style={{ fontSize: 10, color: 'var(--muted-foreground)' }}>威胁评分 {data.threatScore}</div>
+                      <div style={{ fontSize: 10, color: 'var(--muted-foreground)' }}>文章数 {data.articleCount}</div>
+                      <div style={{ fontSize: 10, color: 'var(--muted-foreground)' }}>主要主题 {data.dominantTopic}</div>
                     </div>
                   </Popup>
                 </Marker>
@@ -1697,7 +1698,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
               >
                 {/* Header */}
                 <div className="px-3 py-2 border-b" style={{ borderColor: 'var(--border)', background: 'var(--card)' }}>
-                  <div className="text-[9px] font-bold tracking-widest uppercase" style={{ color: '#ff3333' }}>GEOINT CONTEXT</div>
+                  <div className="text-[9px] font-bold tracking-widest uppercase" style={{ color: '#ff3333' }}>地理情报</div>
                   <div className="text-[13px] font-bold mt-0.5 truncate" style={{ color: '#e0e0ff' }}>{mapCtxMenu.country}</div>
                 </div>
                 {/* Actions */}
@@ -1711,8 +1712,8 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                   >
                     <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: '#ff3333' }} />
                     <div>
-                      <div className="text-[11px] font-bold" style={{ color: '#e0e0ff' }}>Explore Intel</div>
-                      <div className="text-[9px]" style={{ color: '#555' }}>Full intelligence profile</div>
+                      <div className="text-[11px] font-bold" style={{ color: '#e0e0ff' }}>深入分析</div>
+                      <div className="text-[9px]" style={{ color: '#555' }}>完整情报画像</div>
                     </div>
                   </button>
                   <button
@@ -1724,8 +1725,8 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                   >
                     <MapIcon className="w-3.5 h-3.5 shrink-0" style={{ color: '#4488ff' }} />
                     <div>
-                      <div className="text-[11px] font-bold" style={{ color: '#e0e0ff' }}>Filter to Country</div>
-                      <div className="text-[9px]" style={{ color: '#555' }}>Show only this country’s data</div>
+                      <div className="text-[11px] font-bold" style={{ color: '#e0e0ff' }}>按国家筛选</div>
+                      <div className="text-[9px]" style={{ color: '#555' }}>仅显示该国数据</div>
                     </div>
                   </button>
                   <div className="mx-3 my-1" style={{ borderTop: '1px solid var(--border)' }} />
@@ -1734,7 +1735,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                     onClick={() => setMapCtxMenu(null)}
                   >
                     <X className="w-3 h-3 shrink-0" style={{ color: '#444' }} />
-                    <div className="text-[11px]" style={{ color: '#555' }}>Dismiss</div>
+                    <div className="text-[11px]" style={{ color: '#555' }}>关闭</div>
                   </button>
                 </div>
               </div>
@@ -1754,7 +1755,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                 <div className="flex items-center justify-between px-5 py-3 border-b border-border/60">
                   <div className="flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"/>
-                    <span className="text-[11px] font-bold text-foreground/70 uppercase tracking-widest">Map Legend</span>
+                    <span className="text-[11px] font-bold text-foreground/70 uppercase tracking-widest">地图图例</span>
                   </div>
                   <button onClick={() => setLegendExpanded(false)} className="text-muted-foreground/60 hover:text-foreground transition-colors p-1 rounded-lg hover:bg-foreground/10">
                     <X size={14}/>
@@ -1762,7 +1763,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                 </div>
                 <div className="overflow-y-auto p-5 space-y-5">
                   <div>
-                    <div className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-3">Facility Types</div>
+                    <div className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-3">设施类型</div>
                     <div className="grid grid-cols-3 gap-2">
                       {FACILITY_TYPES.map(ft => {
                         const existsOnMap = (facilities ?? []).some(f => f.type === ft.id);
@@ -1779,7 +1780,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                             <div>
                               <div className="text-[10px] font-semibold leading-none mb-0.5" style={{ color: existsOnMap ? ft.color : 'oklch(from var(--foreground) l c h / 0.3)' }}>{ft.label}</div>
                               {existsOnMap && <div className="text-[8px] text-muted-foreground/60">{(facilities ?? []).filter(f => f.type === ft.id).length} on map</div>}
-                              {!existsOnMap && <div className="text-[8px] text-muted-foreground/40">Not available</div>}
+                              {!existsOnMap && <div className="text-[8px] text-muted-foreground/40">无数据</div>}
                             </div>
                           </div>
                         );
@@ -1787,9 +1788,9 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                     </div>
                   </div>
                   <div className="border-t border-foreground/6 pt-4">
-                    <div className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-3">Threat Levels</div>
+                    <div className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-3">威胁等级</div>
                     <div className="grid grid-cols-3 gap-2">
-                      {[['Critical','#ef4444'],['High','#f97316'],['Medium','#f59e0b'],['Low','#22c55e'],['Minimal','#64748b']].map(([l,c]) => (
+                      {[['危急','#ef4444'],['高','#f97316'],['中','#f59e0b'],['低','#22c55e'],['极低','#64748b']].map(([l,c]) => (
                         <div key={l} className="flex items-center gap-2 px-3 py-2 rounded-lg border" style={{ background: `${c}10`, borderColor: `${c}30` }}>
                           <div style={{ width: 12, height: 12, borderRadius: '50%', border: `2px solid ${c}`, background: `${c}20`, flexShrink: 0 }}/>
                           <span className="text-[10px] font-medium" style={{ color: c }}>{l}</span>
@@ -1798,21 +1799,21 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                     </div>
                   </div>
                   <div className="border-t border-foreground/6 pt-4">
-                    <div className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-3">Indicators</div>
+                    <div className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest mb-3">标识说明</div>
                     <div className="space-y-2">
                       <div className="flex items-center gap-2.5">
                         <div className="w-3 h-3 rounded-full bg-red-500 flex-shrink-0" style={{ boxShadow: '0 0 6px #ef4444', animation: 'dot-blink 1s ease-in-out infinite' }}/>
-                        <span className="text-[10px] text-foreground/60">Red pulse dot = Breaking news linked to facility</span>
+                        <span className="text-[10px] text-foreground/60">红色脉冲 = 该设施有突发新闻</span>
                       </div>
                       <div className="flex items-center gap-2.5">
                         <div className="w-3 h-3 rounded-full bg-amber-400 flex-shrink-0" style={{ boxShadow: '0 0 6px #f59e0b' }}/>
-                        <span className="text-[10px] text-foreground/60">Amber glow = Critical threat level with active news</span>
+                        <span className="text-[10px] text-foreground/60">琥珀光晕 = 高威胁且有活跃报道</span>
                       </div>
                       <div className="flex items-center gap-2.5">
                         <div className="w-6 h-4 rounded flex-shrink-0 flex items-center justify-center" style={{ background: 'rgba(6,10,20,0.92)', border: '2px solid #22d3ee80' }}>
                           <span className="text-[8px] font-bold text-cyan-400">12</span>
                         </div>
-                        <span className="text-[10px] text-foreground/60">Cluster badge = multiple articles in same country</span>
+                        <span className="text-[10px] text-foreground/60">聚合徽章 = 同国多篇报道</span>
                       </div>
                     </div>
                   </div>
@@ -1824,12 +1825,12 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
             <button onClick={() => setLegendExpanded(true)} className="w-full px-3 py-2 border-b border-border/60 flex items-center justify-between gap-2 hover:bg-foreground/5 transition-colors">
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"/>
-                <span className="text-[8px] font-bold text-muted-foreground/80 uppercase tracking-widest">Legend</span>
+                <span className="text-[8px] font-bold text-muted-foreground/80 uppercase tracking-widest">图例</span>
               </div>
               <Maximize2 size={9} className="text-muted-foreground/50"/>
             </button>
             <div className="px-3 pt-2 pb-1">
-              <div className="text-[7px] font-bold text-muted-foreground/40 uppercase tracking-widest mb-1.5">Facilities</div>
+              <div className="text-[7px] font-bold text-muted-foreground/40 uppercase tracking-widest mb-1.5">设施</div>
               <div className="grid grid-cols-2 gap-x-2 gap-y-1">
                 {FACILITY_TYPES.slice(0, 6).map(ft => (
                   <div key={ft.id} className="flex items-center gap-1">
@@ -1843,9 +1844,9 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
             </div>
             <div className="mx-3 border-t border-foreground/6"/>
             <div className="px-3 pt-1.5 pb-2">
-              <div className="text-[7px] font-bold text-muted-foreground/40 uppercase tracking-widest mb-1.5">Threat Rings</div>
+              <div className="text-[7px] font-bold text-muted-foreground/40 uppercase tracking-widest mb-1.5">威胁环</div>
               <div className="space-y-1">
-                {[['critical','#ef4444'],['high','#f97316'],['medium','#f59e0b']].map(([l,c]) => (
+                {[['危急','#ef4444'],['高','#f97316'],['中','#f59e0b']].map(([l,c]) => (
                   <div key={l} className="flex items-center gap-1.5">
                     <div style={{ width: 10, height: 10, borderRadius: '50%', border: `1.5px solid ${c}`, background: `${c}15`, flexShrink: 0 }}/>
                     <span className="text-[8px] text-muted-foreground/80 capitalize">{l}</span>
@@ -1856,7 +1857,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
             <div className="px-3 pb-2 border-t border-foreground/6 pt-1.5">
               <div className="flex items-center gap-1.5">
                 <div className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0" style={{ boxShadow: '0 0 5px #ef4444', animation: 'dot-blink 1s ease-in-out infinite' }}/>
-                <span className="text-[8px] text-red-400/70">Pulse = Breaking</span>
+                <span className="text-[8px] text-red-400/70">脉冲 = 突发</span>
               </div>
             </div>
           </div>
@@ -1864,12 +1865,12 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
           {/* ── KEYBOARD SHORTCUTS HINT (bottom-center) ── */}
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-3 bg-background/80 border border-border/60 rounded-full px-4 py-1.5 backdrop-blur-md">
             {([
-              { key: 'F', label: 'Facilities', active: showFacilities, color: 'var(--intel-yellow)' },
-              { key: 'A', label: 'Articles',   active: showArticles,   color: 'var(--primary)' },
-              { key: 'H', label: 'Heatmap',    active: showHeatmap,    color: '#f97316' },
-              { key: 'I', label: 'Country Intel', active: showCountryIntel, color: '#22d3ee' },
-              { key: 'L', label: 'Layers',     active: showLayerPanel, color: 'var(--intel-green)' },
-              { key: 'ESC', label: 'Close',    active: false,          color: '' },
+              { key: 'F', label: '设施', active: showFacilities, color: 'var(--intel-yellow)' },
+              { key: 'A', label: '文章', active: showArticles,   color: 'var(--primary)' },
+              { key: 'H', label: '热力图', active: showHeatmap,    color: '#f97316' },
+              { key: 'I', label: '国家情报', active: showCountryIntel, color: '#22d3ee' },
+              { key: 'L', label: '图层', active: showLayerPanel, color: 'var(--intel-green)' },
+              { key: 'ESC', label: '关闭', active: false,          color: '' },
             ] as const).map(({ key, label, active, color }) => (
               <div key={key} className="flex items-center gap-1">
                 <kbd
@@ -1916,7 +1917,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
             <div className="flex-shrink-0 flex items-center justify-between px-3 py-2.5 border-b border-border/60">
               <div className="flex items-center gap-2">
                 <Layers size={11} className="text-green-400"/>
-                <span className="text-[11px] font-bold text-foreground/80">Layer Control</span>
+                <span className="text-[11px] font-bold text-foreground/80">图层控制</span>
               </div>
               <button onClick={() => setShowLayerPanel(false)} className="text-muted-foreground/50 hover:text-foreground"><X size={11}/></button>
             </div>
@@ -1924,17 +1925,17 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
             <div className="p-3 space-y-4">
               {/* Data Layers */}
               <div>
-                <div className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2">Data Layers</div>
+                <div className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2">数据图层</div>
                 <div className="space-y-2">
                   {[
-                    { label: 'Facilities', val: showFacilities, set: setShowFacilities, color: 'var(--intel-yellow)', key: 'F' },
-                    { label: 'News Articles', val: showArticles, set: setShowArticles, color: 'var(--primary)', key: 'A' },
-                    { label: 'Threat Rings', val: showThreatRings, set: setShowThreatRings, color: '#a78bfa', key: null },
-                    { label: 'Heat Map', val: showHeatmap, set: setShowHeatmap, color: '#f97316', key: 'H' },
-                    { label: 'Attack Vectors', val: showAttacks, set: setShowAttacks, color: 'var(--intel-red)', key: null },
-                    { label: 'Country Intel Layer', val: showCountryIntel, set: setShowCountryIntel, color: '#22d3ee', key: 'I' },
-                    { label: 'Cluster Articles', val: clusterArticles, set: setClusterArticles, color: '#22d3ee', key: null },
-                    { label: 'Cluster Facilities', val: clusterFacilities, set: setClusterFacilities, color: 'var(--intel-yellow)', key: null },
+                    { label: '设施', val: showFacilities, set: setShowFacilities, color: 'var(--intel-yellow)', key: 'F' },
+                    { label: '新闻文章', val: showArticles, set: setShowArticles, color: 'var(--primary)', key: 'A' },
+                    { label: '威胁环', val: showThreatRings, set: setShowThreatRings, color: '#a78bfa', key: null },
+                    { label: '热力图', val: showHeatmap, set: setShowHeatmap, color: '#f97316', key: 'H' },
+                    { label: '攻击向量', val: showAttacks, set: setShowAttacks, color: 'var(--intel-red)', key: null },
+                    { label: '国家情报层', val: showCountryIntel, set: setShowCountryIntel, color: '#22d3ee', key: 'I' },
+                    { label: '聚合文章', val: clusterArticles, set: setClusterArticles, color: '#22d3ee', key: null },
+                    { label: '聚合设施', val: clusterFacilities, set: setClusterFacilities, color: 'var(--intel-yellow)', key: null },
                   ].map(item => (
                     <label key={item.label} className="flex items-center gap-2.5 cursor-pointer group">
                       <div
@@ -1953,7 +1954,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
 
               {/* Facility Type Filters */}
               <div>
-                <div className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2">Facility Types</div>
+                <div className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2">设施类型</div>
                 <div className="space-y-1.5">
                   {FACILITY_TYPES.map(ft => {
                     const isActive = selectedFacilityTypes.includes(ft.id);
@@ -1976,7 +1977,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
 
               {/* Topic Filters */}
               <div>
-                <div className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2">Topic Filters</div>
+                <div className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest mb-2">主题筛选</div>
                 <div className="space-y-1.5">
                   {TOPICS.map(t => {
                     const isActive = selectedTopics.includes(t.id);
@@ -2052,7 +2053,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                       return (
                         <div className="px-4 pb-3">
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-[8px] text-muted-foreground/60 uppercase tracking-wider">Intelligence Threat Score</span>
+                            <span className="text-[8px] text-muted-foreground/60 uppercase tracking-wider">情报威胁评分</span>
                             <div className="flex items-center gap-2">
                               {trendInfo && (
                                 <span className="text-[8px] font-bold flex items-center gap-0.5" style={{ color: trendColor }}>
@@ -2070,11 +2071,11 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                           {trendInfo?.trendData && (
                             <div className="flex items-center gap-3 mt-1.5">
                               <div className="flex items-center gap-1">
-                                <span className="text-[7px] text-muted-foreground/50 uppercase">This month</span>
+                                <span className="text-[7px] text-muted-foreground/50 uppercase">本月</span>
                                 <span className="text-[8px] font-mono font-bold text-foreground">{trendInfo.trendData.currentMonth}</span>
                               </div>
                               <div className="flex items-center gap-1">
-                                <span className="text-[7px] text-muted-foreground/50 uppercase">Prev</span>
+                                <span className="text-[7px] text-muted-foreground/50 uppercase">上期</span>
                                 <span className="text-[8px] font-mono text-muted-foreground">{trendInfo.trendData.previousMonth}</span>
                               </div>
                               <div className="flex items-center gap-1">
@@ -2091,10 +2092,10 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                   {/* Facility details */}
                   <div className="flex-shrink-0 grid grid-cols-2 gap-0 border-b border-border/60">
                     {[
-                      { label: 'Type', val: selectedFacility.type },
-                      { label: 'Status', val: selectedFacility.operationalStatus ?? 'Unknown' },
-                      { label: 'Coordinates', val: selectedFacility.latitude ? `${selectedFacility.latitude.toFixed(3)}, ${selectedFacility.longitude.toFixed(3)}` : 'N/A' },
-                      { label: 'Importance', val: selectedFacility.importance ?? 'N/A' },
+                      { label: '类型', val: selectedFacility.type },
+                      { label: '状态', val: selectedFacility.operationalStatus ?? '未知' },
+                      { label: '坐标', val: selectedFacility.latitude ? `${selectedFacility.latitude.toFixed(3)}, ${selectedFacility.longitude.toFixed(3)}` : 'N/A' },
+                      { label: '重要度', val: selectedFacility.importance ?? 'N/A' },
                     ].map((item, i) => (
                       <div key={i} className={`px-3 py-2 ${i % 2 === 0 ? 'border-r border-foreground/6' : ''} ${i < 2 ? 'border-b border-foreground/6' : ''}`}>
                         <div className="text-[8px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">{item.label}</div>
@@ -2108,7 +2109,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                     <div className="px-4 py-2.5 border-b border-border/60 flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <Newspaper size={11} className="text-primary"/>
-                        <span className="text-[10px] font-bold text-foreground/75 uppercase tracking-wider">Intelligence Reports</span>
+                        <span className="text-[10px] font-bold text-foreground/75 uppercase tracking-wider">关联情报</span>
                       </div>
                       {facilityNewsData && (
                         <span className="text-[8px] text-muted-foreground/50 font-mono">{facilityNewsData.articles.length} reports</span>
@@ -2126,7 +2127,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                     ) : !facilityNewsData?.articles?.length ? (
                       <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
                         <Newspaper size={20} className="text-muted-foreground/20 mb-2"/>
-                        <div className="text-[11px] text-muted-foreground/50">No intelligence reports linked</div>
+                        <div className="text-[11px] text-muted-foreground/50">暂无关联情报</div>
                         <a href={`https://news.google.com/search?q=${encodeURIComponent(selectedFacility.name + ' ' + (selectedFacility.country ?? ''))}&hl=en-US&gl=US&ceid=US:en`}
                           target="_blank" rel="noopener noreferrer"
                           className="mt-3 flex items-center gap-1.5 text-[10px] text-primary hover:underline">
@@ -2146,11 +2147,11 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                               <div className="flex items-start gap-2">
                                 <div className="w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5" style={{ background: topicColor }}/>
                                 <div className="flex-1 min-w-0">
-                                  {article.isBreaking && <div className="text-red-400 text-[8px] font-bold mb-0.5 tracking-wider">● BREAKING</div>}
+                                  {article.isBreaking && <div className="text-red-400 text-[8px] font-bold mb-0.5 tracking-wider">● 突发</div>}
                                   <div className="text-[11px] text-foreground/80 leading-snug font-medium line-clamp-2">{article.title}</div>
                                   {article.summary && <div className="text-[9px] text-muted-foreground/70 mt-1 line-clamp-2">{article.summary}</div>}
                                   <div className="flex items-center gap-2 mt-1.5">
-                                    <span className="text-[8px] px-1 py-0.5 rounded" style={{ background: `${topicColor}18`, color: topicColor }}>{topics[0] ?? 'General'}</span>
+                                    <span className="text-[8px] px-1 py-0.5 rounded" style={{ background: `${topicColor}18`, color: topicColor }}>{TOPIC_MAP[topics[0]]?.label ?? topics[0] ?? '综合'}</span>
                                     <span className="text-[8px] text-muted-foreground/50">{article.publishedAt ? new Date(article.publishedAt).toLocaleDateString() : ''}</span>
                                   </div>
                                 </div>
@@ -2159,7 +2160,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                                     <ExternalLink size={10}/>
                                   </a>
                                   {onVerify && article.id && (
-                                    <button onClick={() => onVerify(article.id)} className="text-green-400 hover:text-green-300" title="Verify">
+                                    <button onClick={() => onVerify(article.id)} className="text-green-400 hover:text-green-300" title="核查">
                                       <CheckCircle2 size={10}/>
                                     </button>
                                   )}
@@ -2195,7 +2196,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
         <div className="flex-shrink-0 flex items-center gap-2 px-3 border-r border-border/60 h-full"
           style={{ background: 'var(--card)' }}>
           <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" style={{ boxShadow: '0 0 6px #ef4444' }}/>
-          <span className="text-[9px] font-black text-foreground/60 uppercase tracking-widest whitespace-nowrap">LIVE INTEL</span>
+          <span className="text-[9px] font-black text-foreground/60 uppercase tracking-widest whitespace-nowrap">实时情报</span>
         </div>
         {/* Scrolling ticker */}
         <div className="flex-1 overflow-hidden relative h-full">
@@ -2205,7 +2206,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
               whiteSpace: 'nowrap',
             }}>
             {tickerItems.length === 0 ? (
-              <span className="text-[10px] text-muted-foreground/40">Awaiting intelligence feed...</span>
+              <span className="text-[10px] text-muted-foreground/40">等待情报接入...</span>
             ) : (
               [...tickerItems, ...tickerItems].map((item, i) => {
                 // eventTimeline returns topics as array directly (not topicsJson)
@@ -2225,11 +2226,11 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
                     title={item.title ?? ''}
                   >
                     {item.isBreaking && (
-                      <span className="text-red-400 font-black text-[8px] tracking-widest">● BREAKING</span>
+                      <span className="text-red-400 font-black text-[8px] tracking-widest">● 突发</span>
                     )}
                     <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: topicColor, display: 'inline-block' }}/>
                     <span className="text-foreground/70 font-medium hover:text-foreground transition-colors">{item.title}</span>
-                    {item.country && <span className="text-muted-foreground/50">— {item.country}</span>}
+                    {item.country && <span className="text-muted-foreground/50">— {countryZh(item.country)}</span>}
                     <span className="text-muted-foreground/30">{item.publishedAt ? new Date(item.publishedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
                     <span className="text-muted-foreground/20 mx-2">◆</span>
                   </button>
@@ -2258,7 +2259,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
             <div className="flex items-center gap-3 px-4 py-2.5 border-b border-red-500/20"
               style={{ background: 'linear-gradient(90deg, rgba(239,68,68,0.15) 0%, transparent 100%)' }}>
               <div className="w-2 h-2 rounded-full bg-red-500" style={{ boxShadow: '0 0 8px #ef4444', animation: 'dot-blink 0.8s ease-in-out infinite' }}/>
-              <span className="text-red-400 text-[9px] font-black tracking-[0.35em] uppercase">Breaking Intelligence</span>
+              <span className="text-red-400 text-[9px] font-black tracking-[0.35em] uppercase">突发情报</span>
               <div className="ml-auto flex items-center gap-2">
                 {flashArticle.country && (
                   <span className="text-[9px] text-muted-foreground/60 font-mono">{flashArticle.country}</span>
@@ -2288,7 +2289,7 @@ export default function LiveTab({ region, onExplore, onVerify, initialCountryFil
               )}
               <div className="flex items-center gap-1.5 text-[9px] text-primary/60 group-hover:text-primary transition-colors">
                 <ExternalLink size={9}/>
-                <span>Open full article</span>
+                <span>查看原文</span>
               </div>
             </a>
           </div>
@@ -2373,7 +2374,7 @@ function FacilityPopup({ facility, onViewNews, newsCount }: { facility: any; onV
         {/* Operator */}
         {facility.operator && (
           <div style={{ display: 'flex', gap: 8, marginBottom: 8, padding: '8px 10px', background: 'oklch(from var(--foreground) l c h / 0.04)', borderRadius: 6 }}>
-            <span style={{ fontSize: 10, color: '#475569', flexShrink: 0 }}>Operator</span>
+            <span style={{ fontSize: 10, color: '#475569', flexShrink: 0 }}>运营方</span>
             <span style={{ fontSize: 11, color: 'var(--foreground)', fontWeight: 600 }}>{facility.operator}</span>
           </div>
         )}
@@ -2455,7 +2456,7 @@ function NewsPopup({ article, onExplore, onVerify }: { article: any; onExplore?:
             <span style={{
               fontSize: 8, fontWeight: 800, padding: '2px 6px', borderRadius: 4,
               background: 'rgba(239,68,68,0.15)', color: 'var(--intel-red)', letterSpacing: 1
-            }}>● BREAKING</span>
+            }}>● 突发</span>
           )}
           {primaryTopic && (
             <span style={{
@@ -2547,7 +2548,7 @@ function ClusterPopup({ country, articles, onExplore, onVerify }: {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 14, fontWeight: 700, color: '#f1f5f9' }}>📍 {country}</span>
           <span style={{ fontSize: 10, color: '#475569', marginLeft: 'auto' }}>{articles.length} articles</span>
-          {hasBreaking && <span style={{ fontSize: 8, fontWeight: 800, color: 'var(--intel-red)', letterSpacing: 1 }}>● BREAKING</span>}
+          {hasBreaking && <span style={{ fontSize: 8, fontWeight: 800, color: 'var(--intel-red)', letterSpacing: 1 }}>● 突发</span>}
         </div>
       </div>
       <div style={{ maxHeight: 260, overflowY: 'auto', padding: '8px 14px' }}>
@@ -2564,7 +2565,7 @@ function ClusterPopup({ country, articles, onExplore, onVerify }: {
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <div style={{ width: 6, height: 6, borderRadius: '50%', background: topicColor, flexShrink: 0 }}/>
-                {a.isBreaking && <span style={{ fontSize: 8, fontWeight: 800, color: 'var(--intel-red)' }}>BREAKING</span>}
+                {a.isBreaking && <span style={{ fontSize: 8, fontWeight: 800, color: 'var(--intel-red)' }}>突发</span>}
                 {pt && <span style={{ fontSize: 9, color: topicColor, fontWeight: 600 }}>{pt.label}</span>}
                 <span style={{ fontSize: 9, color: '#334155', marginLeft: 'auto' }}>
                   {new Date(a.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
@@ -2576,7 +2577,7 @@ function ClusterPopup({ country, articles, onExplore, onVerify }: {
               <div style={{ display: 'flex', gap: 10 }}>
                 <a href={url} target="_blank" rel="noopener noreferrer"
                   style={{ fontSize: 10, color: topicColor, textDecoration: 'none', fontWeight: 600 }}
-                  onClick={e => e.stopPropagation()}>Read ↗</a>
+                  onClick={e => e.stopPropagation()}>阅读 ↗</a>
                 {onExplore && (
                   <button onClick={e => { e.stopPropagation(); onExplore(a.title ?? ''); }}
                     style={{ fontSize: 10, color: 'var(--intel-yellow)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, padding: 0 }}>

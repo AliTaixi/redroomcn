@@ -280,6 +280,8 @@ export const articles = mysqlTable("articles", {
   id: int("id").autoincrement().primaryKey(),
   title: varchar("title", { length: 500 }).notNull(),
   titleAr: varchar("titleAr", { length: 500 }),
+  titleZh: varchar("titleZh", { length: 700 }),
+  summaryZh: text("summaryZh"),
   content: text("content"),
   summary: text("summary"),
   url: varchar("url", { length: 1000 }).notNull().unique(),

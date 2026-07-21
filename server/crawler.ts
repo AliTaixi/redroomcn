@@ -197,6 +197,40 @@ function isBreakingNews(title: string, topics: string[]): boolean {
   return breakingKeywords.some(kw => lowerTitle.includes(kw)) || topics.includes('WAR/CONFLICT');
 }
 
+/** Fire-and-forget: translate title and summary into Simplified Chinese */
+async function translateArticleAsync(
+  articleId: number,
+  title: string,
+  content: string,
+): Promise<void> {
+  try {
+    const res = await invokeLLM({
+      messages: [
+        { role: 'system', content: 'You are a professional news translator for a geopolitical intelligence platform. Return JSON only.' },
+        { role: 'user', content: `Translate into Simplified Chinese. Use standard Chinese names for people, places and organizations (Trump -> 特朗普, Tehran -> 德黑兰, IRGC -> 伊朗革命卫队). Concise news-headline register, no commentary.
+
+Return {"title_zh":"...","summary_zh":"..."}
+
+TITLE: ${title}
+SUMMARY: ${(content ?? '').substring(0, 300)}` },
+      ],
+      response_format: { type: 'json_object' },
+    });
+    const raw = res.choices?.[0]?.message?.content;
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!parsed.title_zh) return;
+    const db = await getDb();
+    if (!db) return;
+    await db.update(articles).set({
+      titleZh: String(parsed.title_zh).slice(0, 690),
+      summaryZh: parsed.summary_zh ? String(parsed.summary_zh) : null,
+    }).where(eq(articles.id, articleId));
+  } catch {
+    // silently ignore — article already saved without translation
+  }
+}
+
 /** Fire-and-forget: enrich an already-saved article with LLM entity extraction */
 async function enrichArticleAsync(
   articleId: number,
@@ -242,6 +276,7 @@ async function enrichArticleAsync(
       if (db) {
         await db.update(articles).set({ entitiesJson: JSON.stringify(entities) }).where(eq(articles.id, articleId));
         await matchFacilitiesInArticle(articleId, entities);
+        await translateArticleAsync(articleId, title, content);
       }
       crawlEventBus.publish({ ...base, stage: 'enrich_done', articleTitle: title });
     }

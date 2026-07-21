@@ -29,6 +29,26 @@ import 'leaflet.heat';
 import "leaflet/dist/leaflet.css";
 import { FetchingMonitor } from "./FetchingMonitor";
 
+const LANG_ZH: Record<string, string> = {
+  ar: "阿语", arabic: "阿语",
+  en: "英语", english: "英语",
+  fa: "波斯语", persian: "波斯语", farsi: "波斯语",
+  tr: "土耳其语", turkish: "土耳其语",
+  he: "希伯来语", hebrew: "希伯来语",
+  ur: "乌尔都语", urdu: "乌尔都语",
+  ps: "普什图语", pashto: "普什图语",
+  ku: "库尔德语", kurdish: "库尔德语",
+  fr: "法语", french: "法语",
+  ru: "俄语", russian: "俄语",
+  zh: "中文", chinese: "中文",
+  de: "德语", german: "德语",
+  es: "西语", spanish: "西语",
+};
+function langZh(v?: string | null): string {
+  const k = String(v ?? "en").toLowerCase();
+  return LANG_ZH[k] ?? k.toUpperCase();
+}
+
 interface SourcesTabProps { region: string; initialSubTab?: string; }
 
 // ─── Country → Coordinates lookup ─────────────────────────────────────────────
@@ -65,8 +85,8 @@ const BIAS_COLORS: Record<string, string> = {
   'center-right': '#f59e0b', right: '#ef4444', state: '#a855f7'
 };
 const BIAS_LABELS: Record<string, string> = {
-  left: 'LEFT', 'center-left': 'CTR-L', center: 'CENTER',
-  'center-right': 'CTR-R', right: 'RIGHT', state: 'STATE'
+  left: '左翼', 'center-left': '中左', center: '中立',
+  'center-right': '中右', right: '右翼', state: '官方'
 };
 
 const TYPE_COLORS: Record<string, string> = {
@@ -76,10 +96,10 @@ const TYPE_COLORS: Record<string, string> = {
   agency: '#f97316', blog: '#6366f1', government: '#a855f7'
 };
 const TYPE_LABELS: Record<string, string> = {
-  state: 'STATE', independent: 'INDEP', international: 'INTL',
-  digital: 'DIGITAL', broadcast: 'BCAST', wire: 'WIRE',
-  tv: 'TV', radio: 'RADIO', newspaper: 'PRESS', online: 'ONLINE',
-  agency: 'AGENCY', blog: 'BLOG', government: 'GOV'
+  state: '官媒', independent: '独立', international: '国际',
+  digital: '数字', broadcast: '广播', wire: '通讯社',
+  tv: '电视', radio: '电台', newspaper: '报纸', online: '网媒',
+  agency: '机构', blog: '博客', government: '政府'
 };
 
 const EMPTY_FORM = {
@@ -104,11 +124,11 @@ function getSignalHealth(lastCrawled: string | Date | null | undefined, lastArti
   return 'dead';
 }
 const HEALTH_CONFIG: Record<SignalHealth, { color: string; bg: string; label: string; icon: React.ReactNode }> = {
-  hot:     { color: '#22c55e', bg: '#22c55e22', label: 'LIVE',    icon: <Signal size={10}/> },
-  warm:    { color: 'var(--intel-yellow)', bg: '#f59e0b22', label: 'WARM',    icon: <Wifi size={10}/> },
-  cold:    { color: '#6366f1', bg: '#6366f122', label: 'COLD',    icon: <WifiOff size={10}/> },
-  dead:    { color: 'var(--intel-red)', bg: '#ef444422', label: 'STALE',   icon: <AlertTriangle size={10}/> },
-  unknown: { color: '#6b7280', bg: '#6b728022', label: 'NO DATA', icon: <Minus size={10}/> },
+  hot:     { color: '#22c55e', bg: '#22c55e22', label: '实时',    icon: <Signal size={10}/> },
+  warm:    { color: 'var(--intel-yellow)', bg: '#f59e0b22', label: '温',    icon: <Wifi size={10}/> },
+  cold:    { color: '#6366f1', bg: '#6366f122', label: '冷',    icon: <WifiOff size={10}/> },
+  dead:    { color: 'var(--intel-red)', bg: '#ef444422', label: '停滞',   icon: <AlertTriangle size={10}/> },
+  unknown: { color: '#6b7280', bg: '#6b728022', label: '无数据', icon: <Minus size={10}/> },
 };
 
 function getTier(reliability: number | null | undefined): { label: string; color: string; bg: string } {
@@ -169,7 +189,7 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
     onSuccess: (data) => {
       if (data.jobId) toast.success('Signal acquisition started', {
         description: `Job #${data.jobId} queued`,
-        action: { label: 'Open Live Monitor →', onClick: () => onCrawlStart?.() },
+        action: { label: '打开实时监控 →', onClick: () => onCrawlStart?.() },
       });
       else toast.info('No RSS feeds configured');
       utils.articles.list.invalidate();
@@ -351,11 +371,11 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
               <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"/>
-              <span className="text-[10px] font-mono text-cyan-400/70 tracking-[0.2em] uppercase">Source Intelligence Registry</span>
+              <span className="text-[10px] font-mono text-cyan-400/70 tracking-[0.2em] uppercase">信源情报登记库</span>
             </div>
             <div className="h-3 w-px bg-foreground/10"/>
             <span className="text-[10px] font-mono text-muted-foreground/60 tracking-wider">
-              {stats?.total ?? '—'} SOURCES · {stats?.active ?? '—'} ACTIVE · {stats?.withRss ?? '—'} RSS-ENABLED
+              {stats?.total ?? '—'} 个信源 · {stats?.active ?? '—'} 启用 · {stats?.withRss ?? '—'} 含 RSS
             </span>
             {/* TIER-1 stale alert badge */}
             {stats?.staleTier1 && stats.staleTier1.length > 0 && !alertDismissed && (
@@ -372,35 +392,35 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
           </div>
           <div className="flex items-center gap-2">
             {/* CSV Export */}
-            <button onClick={handleExportCSV} title="Export registry as CSV"
+            <button onClick={handleExportCSV} title="导出为 CSV"
               className="flex items-center gap-1.5 px-2.5 py-1 rounded border border-border/70 text-[10px] font-mono text-muted-foreground/80 hover:text-emerald-400 hover:border-emerald-500/40 transition-colors">
-              <Download size={10}/> EXPORT
+              <Download size={10}/> 导出
             </button>
             {/* CSV Import */}
-            <button onClick={() => setShowImport(true)} title="Bulk import sources from CSV"
+            <button onClick={() => setShowImport(true)} title="从 CSV 批量导入"
               className="flex items-center gap-1.5 px-2.5 py-1 rounded border border-border/70 text-[10px] font-mono text-muted-foreground/80 hover:text-amber-400 hover:border-amber-500/40 transition-colors">
-              <Upload size={10}/> IMPORT
+              <Upload size={10}/> 导入
             </button>
             {/* View toggle */}
             <div className="flex items-center gap-0.5 bg-foreground/5 rounded-md p-0.5 border border-border/70">
               <button onClick={() => setViewMode('cards')}
                 className={`px-2.5 py-1 rounded text-[10px] font-mono transition-colors ${viewMode === 'cards' ? 'bg-cyan-500/20 text-cyan-400' : 'text-muted-foreground/60 hover:text-foreground/60'}`}>
-                CARDS
+                卡片
               </button>
               <button onClick={() => setViewMode('table')}
                 className={`px-2.5 py-1 rounded text-[10px] font-mono transition-colors ${viewMode === 'table' ? 'bg-cyan-500/20 text-cyan-400' : 'text-muted-foreground/60 hover:text-foreground/60'}`}>
-                TABLE
+                表格
               </button>
             </div>
             <button onClick={() => setShowIntelPanel(v => !v)}
               className="flex items-center gap-1.5 px-2.5 py-1 rounded border border-border/70 text-[10px] font-mono text-muted-foreground/80 hover:text-foreground/70 hover:border-border transition-colors">
               {showIntelPanel ? <EyeOff size={10}/> : <Eye size={10}/>}
-              {showIntelPanel ? 'HIDE INTEL' : 'SHOW INTEL'}
+              {showIntelPanel ? '隐藏面板' : '显示面板'}
             </button>
             <Button size="sm"
               className="bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-400 text-[10px] font-mono h-7 gap-1.5 tracking-wider"
               onClick={() => { setEditingId(null); setForm({ ...EMPTY_FORM, region }); setShowForm(true); }}>
-              <Plus size={11}/> REGISTER SOURCE
+              <Plus size={11}/> 登记信源
             </Button>
           </div>
         </div>
@@ -412,8 +432,8 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
             {/* 1. SOURCE TIERS — click to filter */}
             <div className="rounded-lg border border-border/60 bg-foreground/[0.02] p-3">
               <div className="text-[9px] font-mono text-muted-foreground/60 tracking-[0.15em] mb-2 flex items-center gap-1.5">
-                <Shield size={9}/> SOURCE TIERS
-                <span className="ml-auto text-[8px] text-muted-foreground/40">CLICK TO FILTER</span>
+                <Shield size={9}/> 信源等级
+                <span className="ml-auto text-[8px] text-muted-foreground/40">点击筛选</span>
               </div>
               <div className="space-y-1.5">
                 {(['TIER-1', 'TIER-2', 'TIER-3'] as const).map(tier => {
@@ -438,7 +458,7 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
                 })}
               </div>
               <div className="mt-2 pt-2 border-t border-border/40 flex items-center justify-between">
-                <span className="text-[8px] font-mono text-muted-foreground/40">AVG RELIABILITY</span>
+                <span className="text-[8px] font-mono text-muted-foreground/40">平均可信度</span>
                 <span className="text-[9px] font-mono text-cyan-400">{stats.avgReliability}%</span>
               </div>
             </div>
@@ -446,8 +466,8 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
             {/* 2. BIAS BALANCE GAUGE — click segments to filter */}
             <div className="rounded-lg border border-border/60 bg-foreground/[0.02] p-3">
               <div className="text-[9px] font-mono text-muted-foreground/60 tracking-[0.15em] mb-2 flex items-center gap-1.5">
-                <BarChart3 size={9}/> BIAS BALANCE
-                <span className="ml-auto text-[8px] text-muted-foreground/40">CLICK TO FILTER</span>
+                <BarChart3 size={9}/> 立场平衡
+                <span className="ml-auto text-[8px] text-muted-foreground/40">点击筛选</span>
               </div>
               <div className="relative mb-1">
                 <div className="flex h-4 rounded overflow-hidden gap-px">
@@ -477,13 +497,13 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
                 </div>
               </div>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[8px] font-mono text-muted-foreground/60">NETWORK BIAS INDEX</span>
+                <span className="text-[8px] font-mono text-muted-foreground/60">立场分布指数</span>
                 <span className={`text-[10px] font-mono font-bold ${
                   stats.biasScore < -20 ? 'text-blue-400' : stats.biasScore > 20 ? 'text-red-400' : 'text-cyan-400'
                 }`}>
                   {stats.biasScore > 0 ? '+' : ''}{stats.biasScore}
                   <span className="text-[8px] font-normal text-muted-foreground/60 ml-1">
-                    {stats.biasScore < -30 ? 'LEFT-LEAN' : stats.biasScore > 30 ? 'RIGHT-LEAN' : 'BALANCED'}
+                    {stats.biasScore < -30 ? '偏左' : stats.biasScore > 30 ? '偏右' : '均衡'}
                   </span>
                 </span>
               </div>
@@ -506,8 +526,8 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
             {/* 3. SIGNAL HEALTH — click to filter */}
             <div className="rounded-lg border border-border/60 bg-foreground/[0.02] p-3">
               <div className="text-[9px] font-mono text-muted-foreground/60 tracking-[0.15em] mb-2 flex items-center gap-1.5">
-                <Activity size={9}/> SIGNAL HEALTH
-                <span className="ml-auto text-[8px] text-muted-foreground/40">CLICK TO FILTER</span>
+                <Activity size={9}/> 信号健康
+                <span className="ml-auto text-[8px] text-muted-foreground/40">点击筛选</span>
               </div>
               <div className="grid grid-cols-2 gap-1">
                 {(Object.entries(HEALTH_CONFIG) as [SignalHealth, typeof HEALTH_CONFIG[SignalHealth]][]).map(([key, cfg]) => {
@@ -544,8 +564,8 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
             {/* 4. GEO DISTRIBUTION — hover for % */}
             <div className="rounded-lg border border-border/60 bg-foreground/[0.02] p-3">
               <div className="text-[9px] font-mono text-muted-foreground/60 tracking-[0.15em] mb-2 flex items-center gap-1.5">
-                <Globe size={9}/> GEO DISTRIBUTION
-                <span className="ml-auto text-[8px] text-muted-foreground/40">HOVER FOR %</span>
+                <Globe size={9}/> 地理分布
+                <span className="ml-auto text-[8px] text-muted-foreground/40">悬停查看占比</span>
               </div>
               <div className="space-y-1">
                 {stats.topCountries.slice(0, 5).map(([country, count]) => {
@@ -568,8 +588,8 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
                 })}
               </div>
               <div className="mt-2 pt-2 border-t border-border/40 flex items-center justify-between">
-                <span className="text-[8px] font-mono text-muted-foreground/40">{stats.topCountries.length} COUNTRIES</span>
-                <span className="text-[8px] font-mono text-muted-foreground/40">{stats.totalArticles?.toLocaleString() ?? 0} ARTICLES</span>
+                <span className="text-[8px] font-mono text-muted-foreground/40">{stats.topCountries.length} 个国家</span>
+                <span className="text-[8px] font-mono text-muted-foreground/40">{stats.totalArticles?.toLocaleString() ?? 0} 篇文章</span>
               </div>
             </div>
           </div>
@@ -579,15 +599,15 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative flex-1 min-w-40 max-w-52">
             <Search size={11} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/50"/>
-            <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search sources..."
+            <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="搜索信源..."
               className="pl-8 h-7 text-[11px] font-mono bg-foreground/5 border-border/70 text-foreground placeholder:text-muted-foreground/40 focus:border-cyan-500/40"/>
           </div>
           {[
-            { value: filterActive, setter: setFilterActive, options: [['all','ALL STATUS'],['active','ACTIVE'],['inactive','INACTIVE']] as [string,string][] },
-            { value: filterType, setter: setFilterType, options: [['all','ALL TYPES'], ...Object.entries(TYPE_LABELS)] as [string,string][] },
-            { value: filterBias, setter: setFilterBias, options: [['all','ALL BIAS'], ...Object.entries(BIAS_LABELS)] as [string,string][] },
-            { value: filterHealth, setter: setFilterHealth, options: [['all','ALL HEALTH'],['hot','LIVE'],['warm','WARM'],['cold','COLD'],['dead','STALE'],['unknown','NO DATA']] as [string,string][] },
-            { value: filterTier, setter: setFilterTier, options: [['all','ALL TIERS'],['TIER-1','TIER-1'],['TIER-2','TIER-2'],['TIER-3','TIER-3']] as [string,string][] },
+            { value: filterActive, setter: setFilterActive, options: [['all','全部状态'],['active','启用'],['inactive','停用']] as [string,string][] },
+            { value: filterType, setter: setFilterType, options: [['all','全部类型'], ...Object.entries(TYPE_LABELS)] as [string,string][] },
+            { value: filterBias, setter: setFilterBias, options: [['all','全部立场'], ...Object.entries(BIAS_LABELS)] as [string,string][] },
+            { value: filterHealth, setter: setFilterHealth, options: [['all','全部健康度'],['hot','实时'],['warm','温'],['cold','COLD'],['dead','STALE'],['unknown','NO DATA']] as [string,string][] },
+            { value: filterTier, setter: setFilterTier, options: [['all','全部等级'],['TIER-1','TIER-1'],['TIER-2','TIER-2'],['TIER-3','TIER-3']] as [string,string][] },
           ].map(({ value, setter, options }, i) => (
             <Select key={i} value={value} onValueChange={setter as any}>
               <SelectTrigger className="h-7 w-28 text-[10px] font-mono bg-foreground/5 border-border/70 text-foreground/60">
@@ -599,7 +619,7 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
             </Select>
           ))}
           <div className="text-[10px] font-mono text-muted-foreground/50 ml-auto">
-            {filtered.length} / {agencies?.length ?? 0} SOURCES
+            {filtered.length} / {agencies?.length ?? 0} 个信源
           </div>
         </div>
       </div>
@@ -615,7 +635,7 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-40 text-muted-foreground/50 gap-2">
-              <Database size={24}/><p className="text-xs font-mono">NO SOURCES MATCH FILTERS</p>
+              <Database size={24}/><p className="text-xs font-mono">无匹配信源</p>
             </div>
           ) : viewMode === 'table' ? (
             <SourceTable agencies={filtered} onEdit={handleEdit}
@@ -657,15 +677,15 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
           <DialogHeader>
             <DialogTitle className="text-foreground font-mono text-sm tracking-wider flex items-center gap-2">
               <Lock size={14} className="text-cyan-400"/>
-              {editingId ? 'MODIFY SOURCE RECORD' : 'REGISTER NEW SOURCE'}
+              {editingId ? '修改信源记录' : '登记新信源'}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-3 py-2">
             {[
-              { label: 'SOURCE NAME *', key: 'name', placeholder: 'e.g. Al Jazeera English' },
-              { label: 'COUNTRY *', key: 'country', placeholder: 'e.g. Qatar' },
-              { label: 'WEBSITE', key: 'website', placeholder: 'https://...' },
-              { label: 'LOGO URL', key: 'logoUrl', placeholder: 'https://...' },
+              { label: '信源名称 *', key: 'name', placeholder: '如 Al Jazeera English' },
+              { label: '国家 *', key: 'country', placeholder: '如 Qatar' },
+              { label: '网站', key: 'website', placeholder: 'https://...' },
+              { label: 'Logo 链接', key: 'logoUrl', placeholder: 'https://...' },
             ].map(({ label, key, placeholder }) => (
               <div key={key}>
                 <label className="text-[10px] font-mono text-muted-foreground/80 mb-1 block tracking-wider">{label}</label>
@@ -675,7 +695,7 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
             ))}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] font-mono text-muted-foreground/80 mb-1 block tracking-wider">SOURCE TYPE</label>
+                <label className="text-[10px] font-mono text-muted-foreground/80 mb-1 block tracking-wider">信源类型</label>
                 <Select value={form.type} onValueChange={v => setForm(f => ({ ...f, type: v }))}>
                   <SelectTrigger className="h-8 text-xs font-mono bg-foreground/5 border-border/70 text-foreground/70"><SelectValue/></SelectTrigger>
                   <SelectContent className="bg-card border-border/70 text-foreground font-mono text-xs">
@@ -684,7 +704,7 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
                 </Select>
               </div>
               <div>
-                <label className="text-[10px] font-mono text-muted-foreground/80 mb-1 block tracking-wider">POLITICAL BIAS</label>
+                <label className="text-[10px] font-mono text-muted-foreground/80 mb-1 block tracking-wider">政治立场</label>
                 <Select value={form.bias} onValueChange={(v: any) => setForm(f => ({ ...f, bias: v }))}>
                   <SelectTrigger className="h-8 text-xs font-mono bg-foreground/5 border-border/70 text-foreground/70"><SelectValue/></SelectTrigger>
                   <SelectContent className="bg-card border-border/70 text-foreground font-mono text-xs">
@@ -695,12 +715,12 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] font-mono text-muted-foreground/80 mb-1 block tracking-wider">LANGUAGE</label>
+                <label className="text-[10px] font-mono text-muted-foreground/80 mb-1 block tracking-wider">语言</label>
                 <Input value={form.language} onChange={e => setForm(f => ({ ...f, language: e.target.value }))}
                   placeholder="en" className="h-8 text-xs font-mono bg-foreground/5 border-border/70 text-foreground placeholder:text-muted-foreground/40"/>
               </div>
               <div>
-                <label className="text-[10px] font-mono text-muted-foreground/80 mb-1 block tracking-wider">REGION</label>
+                <label className="text-[10px] font-mono text-muted-foreground/80 mb-1 block tracking-wider">区域</label>
                 <Input value={form.region} onChange={e => setForm(f => ({ ...f, region: e.target.value }))}
                   placeholder="MENA" className="h-8 text-xs font-mono bg-foreground/5 border-border/70 text-foreground placeholder:text-muted-foreground/40"/>
               </div>
@@ -712,18 +732,18 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
                 rows={4} className="w-full text-xs font-mono bg-foreground/5 border border-border/70 text-foreground placeholder:text-muted-foreground/40 rounded-md px-3 py-2 resize-none focus:outline-none focus:border-cyan-500/40"/>
             </div>
             <div>
-              <label className="text-[10px] font-mono text-muted-foreground/80 mb-1 block tracking-wider">SOURCE DESCRIPTION</label>
+              <label className="text-[10px] font-mono text-muted-foreground/80 mb-1 block tracking-wider">信源简介</label>
               <textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                placeholder="Brief intelligence profile of this source..." rows={2}
+                placeholder="该信源的简要情报画像..." rows={2}
                 className="w-full text-xs font-mono bg-foreground/5 border border-border/70 text-foreground placeholder:text-muted-foreground/40 rounded-md px-3 py-2 resize-none focus:outline-none focus:border-cyan-500/40"/>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" className="text-muted-foreground/80 hover:text-foreground font-mono text-xs" onClick={() => { setShowForm(false); setEditingId(null); }}>ABORT</Button>
+            <Button variant="ghost" className="text-muted-foreground/80 hover:text-foreground font-mono text-xs" onClick={() => { setShowForm(false); setEditingId(null); }}>取消</Button>
             <Button className="bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-400 font-mono text-xs"
               onClick={handleSave} disabled={createMutation.isPending || updateMutation.isPending}>
               {(createMutation.isPending || updateMutation.isPending) ? <Loader2 size={12} className="animate-spin mr-2"/> : <Lock size={12} className="mr-2"/>}
-              {editingId ? 'COMMIT CHANGES' : 'REGISTER SOURCE'}
+              {editingId ? '提交更改' : '登记信源'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -737,7 +757,7 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
             <div className="flex items-center justify-between px-5 py-4 border-b border-border/60">
               <div className="flex items-center gap-2">
                 <Upload size={14} className="text-amber-400"/>
-                <span className="text-xs font-mono font-semibold text-amber-400 tracking-[0.15em]">BULK SOURCE IMPORT</span>
+                <span className="text-xs font-mono font-semibold text-amber-400 tracking-[0.15em]">批量导入信源</span>
               </div>
               <button onClick={() => { setShowImport(false); setImportText(''); setImportPreview([]); setImportErrors([]); }}
                 className="text-muted-foreground/60 hover:text-foreground/70 transition-colors">
@@ -788,7 +808,7 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
               {importPreview.length > 0 && (
                 <div>
                   <div className="text-[10px] font-mono text-muted-foreground/60 tracking-wider mb-2">
-                    PREVIEW — {importPreview.length} SOURCE{importPreview.length !== 1 ? 'S' : ''} READY TO IMPORT
+                    预览 — {importPreview.length} 个信源待导入
                   </div>
                   <div className="max-h-48 overflow-y-auto space-y-1">
                     {importPreview.map((row, i) => (
@@ -821,7 +841,7 @@ function SourcesList({ region, onCrawlStart }: { region: string; onCrawlStart?: 
                   disabled={importPreview.length === 0 || createManyMutation.isPending}
                   className="flex items-center gap-1.5 px-4 py-1.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-400 text-[10px] font-mono hover:bg-amber-500/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                   {createManyMutation.isPending ? <Loader2 size={10} className="animate-spin"/> : <Upload size={10}/>}
-                  {createManyMutation.isPending ? 'IMPORTING...' : `IMPORT ${importPreview.length} SOURCE${importPreview.length !== 1 ? 'S' : ''}`}
+                  {createManyMutation.isPending ? '导入中...' : `导入 ${importPreview.length} 个信源${importPreview.length !== 1 ? 'S' : ''}`}
                 </button>
               </div>
             </div>
@@ -886,16 +906,16 @@ function SourceCard({ agency, region, onEdit, onCrawlStart, crawlingId, setCrawl
           </div>
           <div className="flex items-center gap-3 text-[10px] font-mono text-muted-foreground/70">
             <span>{agency.country}</span>
-            {agency.language && <span>{agency.language.toUpperCase()}</span>}
-            <span>{feeds.length} RSS</span>
-            <span className="text-muted-foreground">{articleCount.toLocaleString()} articles</span>
+            {agency.language && <span>{langZh(agency.language)}</span>}
+            <span>{feeds.length} 个 RSS</span>
+            <span className="text-muted-foreground">{articleCount.toLocaleString()} 篇</span>
             {agency.lastCrawled && <span>crawled {relativeTime(agency.lastCrawled)}</span>}
           </div>
         </div>
 
         {/* Reliability bar */}
         <div className="flex-shrink-0 w-20 hidden sm:block">
-          <div className="text-[9px] font-mono text-muted-foreground/50 mb-1 text-center">RELIABILITY</div>
+          <div className="text-[9px] font-mono text-muted-foreground/50 mb-1 text-center">可信度</div>
           <div className="h-1.5 bg-foreground/5 rounded-full overflow-hidden">
             <div className="h-full rounded-full transition-all" style={{
               width: `${agency.reliability ?? 50}%`,
@@ -908,7 +928,7 @@ function SourceCard({ agency, region, onEdit, onCrawlStart, crawlingId, setCrawl
         {/* Sentiment mini bar */}
         {articleCount > 0 && (
           <div className="flex-shrink-0 w-16 hidden md:block">
-            <div className="text-[9px] font-mono text-muted-foreground/50 mb-1 text-center">SENTIMENT</div>
+            <div className="text-[9px] font-mono text-muted-foreground/50 mb-1 text-center">情感</div>
             <div className="flex h-1.5 rounded-full overflow-hidden gap-px">
               <div className="bg-red-500/70" style={{ width: `${negPct}%` }}/>
               <div className="bg-foreground/20" style={{ width: `${100 - negPct - posPct}%` }}/>
@@ -923,7 +943,7 @@ function SourceCard({ agency, region, onEdit, onCrawlStart, crawlingId, setCrawl
           <button
             className="h-7 w-7 flex items-center justify-center rounded text-muted-foreground/60 hover:text-cyan-400 hover:bg-cyan-500/10 transition-colors"
             onClick={() => { onCrawlStart?.(); setCrawlingId(agency.id); crawlOneMutation.mutate({ id: agency.id, region }); }}
-            disabled={crawlingId === agency.id} title="Acquire signal">
+            disabled={crawlingId === agency.id} title="立即采集">
             {crawlingId === agency.id ? <Loader2 size={12} className="animate-spin text-cyan-400"/> : <Play size={12}/>}
           </button>
           <button
@@ -934,13 +954,13 @@ function SourceCard({ agency, region, onEdit, onCrawlStart, crawlingId, setCrawl
           </button>
           <button
             className="h-7 w-7 flex items-center justify-center rounded text-muted-foreground/60 hover:text-foreground hover:bg-foreground/10 transition-colors"
-            onClick={() => onEdit(agency)} title="Edit source">
+            onClick={() => onEdit(agency)} title="编辑信源">
             <Pencil size={12}/>
           </button>
           <button
             className="h-7 w-7 flex items-center justify-center rounded text-muted-foreground/40 hover:text-red-400 hover:bg-red-500/10 transition-colors"
             onClick={() => { if (confirm(`Decommission "${agency.name}"?`)) deleteMutation.mutate({ id: agency.id }); }}
-            title="Decommission">
+            title="停用">
             <Trash2 size={12}/>
           </button>
           {agency.website && (
@@ -968,15 +988,15 @@ function SourceTable({ agencies, onEdit, onCrawl, onDelete, onToggle, crawlingId
         <thead>
           <tr className="border-b border-border/60 bg-foreground/[0.02]">
             {[
-              { label: 'SOURCE', field: 'name' },
-              { label: 'COUNTRY', field: 'country' },
-              { label: 'TYPE/BIAS', field: null },
-              { label: 'TIER', field: 'reliability' },
-              { label: 'HEALTH', field: 'lastCrawled' },
-              { label: 'ARTICLES', field: 'articleCount' },
-              { label: 'SENTIMENT', field: null },
+              { label: '信源', field: 'name' },
+              { label: '国家', field: 'country' },
+              { label: '类型/立场', field: null },
+              { label: '等级', field: 'reliability' },
+              { label: '健康度', field: 'lastCrawled' },
+              { label: '文章数', field: 'articleCount' },
+              { label: '情感', field: null },
               { label: 'RSS', field: null },
-              { label: 'ACTIONS', field: null },
+              { label: '操作', field: null },
             ].map(({ label, field }) => (
               <th key={label}
                 className={`px-3 py-2 text-left text-[9px] tracking-[0.15em] text-muted-foreground/60 ${field ? 'cursor-pointer hover:text-foreground/60' : ''}`}
@@ -1089,7 +1109,7 @@ function SourceDetailPanel({ agency, onClose, onEdit, onCrawl, crawling, onToggl
       <div className="flex items-center justify-between px-4 py-3 border-b border-border/60">
         <div className="flex items-center gap-2">
           <Crosshair size={12} className="text-cyan-400"/>
-          <span className="text-[10px] font-mono text-cyan-400/80 tracking-wider">SOURCE PROFILE</span>
+          <span className="text-[10px] font-mono text-cyan-400/80 tracking-wider">信源画像</span>
         </div>
         <button onClick={onClose} className="text-muted-foreground/60 hover:text-foreground/70 transition-colors">
           <XCircle size={14}/>
@@ -1115,12 +1135,12 @@ function SourceDetailPanel({ agency, onClose, onEdit, onCrawl, crawling, onToggl
         {/* Metadata grid */}
         <div className="grid grid-cols-2 gap-2">
           {[
-            { label: 'COUNTRY', value: agency.country },
-            { label: 'LANGUAGE', value: (agency.language || 'en').toUpperCase() },
-            { label: 'REGION', value: agency.region },
-            { label: 'FOUNDED', value: agency.founded ? String(agency.founded) : '—' },
-            { label: 'RELIABILITY', value: `${agency.reliability ?? 50}%` },
-            { label: 'RSS FEEDS', value: String(feeds.length) },
+            { label: '国家', value: agency.country },
+            { label: '语言', value: langZh(agency.language) },
+            { label: '区域', value: agency.region },
+            { label: '成立年份', value: agency.founded ? String(agency.founded) : '—' },
+            { label: '可信度', value: `${agency.reliability ?? 50}%` },
+            { label: 'RSS 源数', value: String(feeds.length) },
           ].map(({ label, value }) => (
             <div key={label} className="bg-foreground/[0.02] rounded p-2 border border-border/40">
               <div className="text-[8px] font-mono text-muted-foreground/50 tracking-wider mb-0.5">{label}</div>
@@ -1132,7 +1152,7 @@ function SourceDetailPanel({ agency, onClose, onEdit, onCrawl, crawling, onToggl
         {/* Reliability bar */}
         <div>
           <div className="flex justify-between text-[9px] font-mono text-muted-foreground/60 mb-1">
-            <span>RELIABILITY SCORE</span><span>{agency.reliability ?? 50}/100</span>
+            <span>可信度评分</span><span>{agency.reliability ?? 50}/100</span>
           </div>
           <div className="h-2 bg-foreground/5 rounded-full overflow-hidden">
             <div className="h-full rounded-full transition-all" style={{
@@ -1150,15 +1170,15 @@ function SourceDetailPanel({ agency, onClose, onEdit, onCrawl, crawling, onToggl
           <div className="grid grid-cols-3 gap-2 mb-2">
             <div className="text-center">
               <div className="text-sm font-bold text-foreground">{articleCount.toLocaleString()}</div>
-              <div className="text-[8px] font-mono text-muted-foreground/60">TOTAL</div>
+              <div className="text-[8px] font-mono text-muted-foreground/60">总计</div>
             </div>
             <div className="text-center">
               <div className="text-sm font-bold text-red-400">{agency.negativeCount ?? 0}</div>
-              <div className="text-[8px] font-mono text-muted-foreground/60">HOSTILE</div>
+              <div className="text-[8px] font-mono text-muted-foreground/60">敌意</div>
             </div>
             <div className="text-center">
               <div className="text-sm font-bold text-green-400">{agency.positiveCount ?? 0}</div>
-              <div className="text-[8px] font-mono text-muted-foreground/60">POSITIVE</div>
+              <div className="text-[8px] font-mono text-muted-foreground/60">正面</div>
             </div>
           </div>
           {articleCount > 0 && (
@@ -1184,15 +1204,15 @@ function SourceDetailPanel({ agency, onClose, onEdit, onCrawl, crawling, onToggl
           </div>
           <div className="space-y-1.5">
             <div className="flex justify-between text-[10px] font-mono">
-              <span className="text-muted-foreground/70">Last crawled</span>
+              <span className="text-muted-foreground/70">上次抓取</span>
               <span className="text-foreground/60">{relativeTime(agency.lastCrawled)}</span>
             </div>
             <div className="flex justify-between text-[10px] font-mono">
-              <span className="text-muted-foreground/70">Last article</span>
+              <span className="text-muted-foreground/70">最新文章</span>
               <span className="text-foreground/60">{relativeTime(agency.lastArticleAt)}</span>
             </div>
             <div className="flex justify-between text-[10px] font-mono">
-              <span className="text-muted-foreground/70">Crawl freq</span>
+              <span className="text-muted-foreground/70">抓取频率</span>
               <span className="text-foreground/60">{agency.crawlFrequency ?? 30}min</span>
             </div>
           </div>
@@ -1231,7 +1251,7 @@ function SourceDetailPanel({ agency, onClose, onEdit, onCrawl, crawling, onToggl
           <button onClick={onCrawl} disabled={crawling}
             className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-[11px] font-mono hover:bg-cyan-500/20 transition-colors disabled:opacity-50">
             {crawling ? <Loader2 size={12} className="animate-spin"/> : <Play size={12}/>}
-            {crawling ? 'ACQUIRING SIGNAL...' : 'ACQUIRE SIGNAL NOW'}
+            {crawling ? '采集中...' : '立即采集'}
           </button>
           <div className="grid grid-cols-3 gap-1.5">
             <button onClick={onToggle}
@@ -1321,7 +1341,7 @@ const DATE_PRESETS = [
   { label: '30D', days: 30 },
   { label: '90D', days: 90 },
   { label: '1Y', days: 365 },
-  { label: 'ALL', days: 0 },
+  { label: '全部', days: 0 },
 ];
 
 function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToMonitor: () => void }) {
@@ -1344,7 +1364,7 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
       const n = data.agenciesCrawled;
       if (n > 0) toast.success(`Crawl started for ${vars.country}`, {
         description: `${n} source${n !== 1 ? 's' : ''} queued`,
-        action: { label: 'Open Live Monitor →', onClick: onSwitchToMonitor },
+        action: { label: '打开实时监控 →', onClick: onSwitchToMonitor },
       });
       else toast.info(`No active sources with RSS feeds in ${vars.country}`);
       setCrawlingCountry(null);
@@ -1438,7 +1458,7 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
           <Search size={10} className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/60"/>
           <input
             value={searchText} onChange={e => setSearchText(e.target.value)}
-            placeholder="Search source or country…"
+            placeholder="搜索信源或国家…"
             className="h-7 pl-6 pr-3 w-44 text-[10px] font-mono bg-foreground/5 border border-border/70 text-foreground placeholder:text-muted-foreground/40 rounded focus:outline-none focus:border-cyan-500/40"
           />
         </div>
@@ -1446,10 +1466,10 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
         {/* Type filter */}
         <Select value={selectedType} onValueChange={setSelectedType}>
           <SelectTrigger className="h-7 w-28 text-[10px] font-mono bg-foreground/5 border-border/70 text-foreground/60">
-            <SelectValue placeholder="TYPE"/>
+            <SelectValue placeholder="类型"/>
           </SelectTrigger>
           <SelectContent className="bg-card border-border/70 text-foreground font-mono text-xs">
-            <SelectItem value="all">ALL TYPES</SelectItem>
+            <SelectItem value="all">全部类型</SelectItem>
             {Object.entries(TYPE_LABELS).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
           </SelectContent>
         </Select>
@@ -1457,10 +1477,10 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
         {/* Bias filter */}
         <Select value={selectedBias} onValueChange={setSelectedBias}>
           <SelectTrigger className="h-7 w-28 text-[10px] font-mono bg-foreground/5 border-border/70 text-foreground/60">
-            <SelectValue placeholder="BIAS"/>
+            <SelectValue placeholder="立场"/>
           </SelectTrigger>
           <SelectContent className="bg-card border-border/70 text-foreground font-mono text-xs">
-            <SelectItem value="all">ALL BIAS</SelectItem>
+            <SelectItem value="all">全部立场</SelectItem>
             {Object.entries(BIAS_LABELS).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
           </SelectContent>
         </Select>
@@ -1468,10 +1488,10 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
         {/* Tier filter */}
         <Select value={selectedTier} onValueChange={setSelectedTier}>
           <SelectTrigger className="h-7 w-24 text-[10px] font-mono bg-foreground/5 border-border/70 text-foreground/60">
-            <SelectValue placeholder="TIER"/>
+            <SelectValue placeholder="等级"/>
           </SelectTrigger>
           <SelectContent className="bg-card border-border/70 text-foreground font-mono text-xs">
-            <SelectItem value="all">ALL TIERS</SelectItem>
+            <SelectItem value="all">全部等级</SelectItem>
             <SelectItem value="TIER-1">TIER-1</SelectItem>
             <SelectItem value="TIER-2">TIER-2</SelectItem>
             <SelectItem value="TIER-3">TIER-3</SelectItem>
@@ -1487,7 +1507,7 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
               : 'border-border/70 bg-foreground/5 text-muted-foreground/80 hover:text-foreground/60'
           }`}>
           {showInactive ? <Eye size={10}/> : <EyeOff size={10}/>}
-          {showInactive ? 'INCL. INACTIVE' : 'ACTIVE ONLY'}
+          {showInactive ? '含停用' : '仅启用'}
         </button>
 
         {/* Article total */}
@@ -1501,7 +1521,7 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
         {/* Date-range window selector */}
         <div className="flex items-center gap-1.5">
           <CalendarRange size={10} className="text-violet-400/60 flex-shrink-0"/>
-          <span className="text-[9px] font-mono text-muted-foreground/60">WINDOW:</span>
+          <span className="text-[9px] font-mono text-muted-foreground/60">时间窗：</span>
           <div className="flex items-center gap-0.5 bg-foreground/5 rounded border border-border/70 p-0.5">
             {DATE_PRESETS.map(p => (
               <button key={p.label}
@@ -1523,11 +1543,11 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
           <button onClick={() => setColorMode('status')}
             className={`px-2 py-1 rounded text-[9px] font-mono transition-colors ${
               colorMode === 'status' ? 'bg-cyan-500/20 text-cyan-400' : 'text-muted-foreground/60 hover:text-foreground/60'
-            }`}>STATUS</button>
+            }`}>状态</button>
           <button onClick={() => setColorMode('frequency')}
             className={`px-2 py-1 rounded text-[9px] font-mono transition-colors ${
               colorMode === 'frequency' ? 'bg-amber-500/20 text-amber-400' : 'text-muted-foreground/60 hover:text-foreground/60'
-            }`}>FREQ</button>
+            }`}>频率</button>
         </div>
 
         {/* Heatmap toggle */}
@@ -1558,11 +1578,11 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
           <button onClick={() => setBaseMap('dark')}
             className={`px-2.5 py-1 rounded text-[9px] font-mono transition-colors ${
               baseMap === 'dark' ? 'bg-cyan-500/20 text-cyan-400' : 'text-muted-foreground/60 hover:text-foreground/60'
-            }`}>DARK</button>
+            }`}>深色</button>
           <button onClick={() => setBaseMap('osm')}
             className={`px-2.5 py-1 rounded text-[9px] font-mono transition-colors ${
               baseMap === 'osm' ? 'bg-cyan-500/20 text-cyan-400' : 'text-muted-foreground/60 hover:text-foreground/60'
-            }`}>OSM</button>
+            }`}>街道</button>
         </div>
 
         {/* Reset filters */}
@@ -1599,8 +1619,8 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
                 <Popup>
                   <div className="font-mono text-xs">
                     <div className="text-red-400 font-bold mb-1">⚠ THREAT SIGNAL — {country}</div>
-                    <div className="text-foreground/70">Error Rate: <span className="text-red-400">{Math.round(errorRate * 100)}%</span></div>
-                    <div className="text-muted-foreground text-[10px] mt-1">Last 24h crawl window</div>
+                    <div className="text-foreground/70">错误率：<span className="text-red-400">{Math.round(errorRate * 100)}%</span></div>
+                    <div className="text-muted-foreground text-[10px] mt-1">最近 24 小时抓取窗口</div>
                   </div>
                 </Popup>
               </CircleMarker>
@@ -1647,25 +1667,25 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
                     <div className="grid grid-cols-4 gap-1 mb-2">
                       <div className="bg-foreground/5 rounded p-1.5 text-center">
                         <div className="text-green-400 text-sm font-bold">{activeCount}</div>
-                        <div className="text-[8px] text-muted-foreground/60">ACTIVE</div>
+                        <div className="text-[8px] text-muted-foreground/60">启用</div>
                       </div>
                       <div className="bg-foreground/5 rounded p-1.5 text-center">
                         <div className="text-muted-foreground/80 text-sm font-bold">{inactiveCount}</div>
-                        <div className="text-[8px] text-muted-foreground/60">INACT.</div>
+                        <div className="text-[8px] text-muted-foreground/60">停用</div>
                       </div>
                       <div className="bg-foreground/5 rounded p-1.5 text-center">
                         <div className="text-amber-400 text-sm font-bold">{avgReliability}%</div>
-                        <div className="text-[8px] text-muted-foreground/60">REL.</div>
+                        <div className="text-[8px] text-muted-foreground/60">可信度</div>
                       </div>
                       <div className="bg-foreground/5 rounded p-1.5 text-center">
                         <div className="text-red-400 text-sm font-bold">{groupArticles > 999 ? (groupArticles/1000).toFixed(1)+'k' : groupArticles}</div>
-                        <div className="text-[8px] text-muted-foreground/60">ARTS.</div>
+                        <div className="text-[8px] text-muted-foreground/60">文章</div>
                       </div>
                     </div>
                     {/* Article frequency bar */}
                     <div className="mb-2">
                       <div className="flex items-center justify-between text-[8px] text-muted-foreground/60 mb-0.5">
-                        <span>ARTICLE FREQUENCY</span>
+                        <span>文章频次</span>
                         <span style={{ color }}>{Math.round(groupArticles / maxArticles * 100)}% of peak</span>
                       </div>
                       <div className="h-1.5 bg-foreground/5 rounded-full overflow-hidden">
@@ -1674,7 +1694,7 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
                     </div>
                     {/* Dominant bias */}
                     <div className="flex items-center gap-1.5 mb-2 px-1.5 py-1 rounded bg-foreground/[0.03] border border-border/40">
-                      <span className="text-[9px] text-muted-foreground/60">DOMINANT BIAS</span>
+                      <span className="text-[9px] text-muted-foreground/60">主导立场</span>
                       <span className="text-[9px] font-semibold ml-auto" style={{ color: BIAS_COLORS[dominantBias] ?? '#888' }}>
                         {BIAS_LABELS[dominantBias] ?? dominantBias}
                       </span>
@@ -1706,7 +1726,7 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
                       }`}>
                       {crawlingCountry === country
                         ? <><Loader2 size={10} className="animate-spin"/> CRAWLING {activeCount} SOURCE{activeCount !== 1 ? 'S' : ''}…</>
-                        : <><Play size={10}/> CRAWL NOW · {activeCount} ACTIVE SOURCE{activeCount !== 1 ? 'S' : ''}</>
+                        : <><Play size={10}/> 立即抓取 · {activeCount} 个启用信源</>
                       }
                     </button>
                   </div>
@@ -1758,7 +1778,7 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
                 className="w-full flex items-center gap-2 px-3 py-2 text-left text-muted-foreground/80 hover:bg-foreground/5 hover:text-foreground/60 transition-colors"
                 onClick={() => setCtxMenu(null)}
               >
-                <X size={11}/> <span>Dismiss</span>
+                <X size={11}/> <span>关闭</span>
               </button>
             </div>
           </div>
@@ -1768,12 +1788,12 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
         <div className="absolute bottom-10 left-3 z-[1000] bg-background/90 border border-border/70 rounded-lg px-3 py-2 backdrop-blur-sm">
           {colorMode === 'status' ? (
             <>
-              <div className="text-[9px] font-mono text-muted-foreground/60 tracking-wider mb-1.5">SIGNAL STATUS</div>
+              <div className="text-[9px] font-mono text-muted-foreground/60 tracking-wider mb-1.5">信号状态</div>
               <div className="space-y-1">
                 {[
-                  { color: '#22d3ee', label: 'All Active' },
-                  { color: 'var(--intel-yellow)', label: 'Mixed' },
-                  { color: '#6b7280', label: 'All Inactive' },
+                  { color: '#22d3ee', label: '全部启用' },
+                  { color: 'var(--intel-yellow)', label: '混合' },
+                  { color: '#6b7280', label: '全部停用' },
                 ].map(({ color, label }) => (
                   <div key={label} className="flex items-center gap-2">
                     <div className="w-3 h-3 rounded-full border" style={{ background: color + '55', borderColor: color }}/>
@@ -1784,14 +1804,14 @@ function SourcesMap({ region, onSwitchToMonitor }: { region: string; onSwitchToM
             </>
           ) : (
             <>
-              <div className="text-[9px] font-mono text-muted-foreground/60 tracking-wider mb-1.5">ARTICLE FREQUENCY</div>
+              <div className="text-[9px] font-mono text-muted-foreground/60 tracking-wider mb-1.5">文章频次</div>
               <div className="space-y-1">
                 {[
-                  { color: 'var(--intel-red)', label: 'Very High' },
-                  { color: 'var(--intel-yellow)', label: 'High' },
-                  { color: '#10b981', label: 'Medium' },
-                  { color: '#0ea5e9', label: 'Low' },
-                  { color: '#374151', label: 'None' },
+                  { color: 'var(--intel-red)', label: '极高' },
+                  { color: 'var(--intel-yellow)', label: '高' },
+                  { color: '#10b981', label: '中' },
+                  { color: '#0ea5e9', label: '低' },
+                  { color: '#374151', label: '无' },
                 ].map(({ color, label }) => (
                   <div key={label} className="flex items-center gap-2">
                     <div className="w-3 h-3 rounded-full border" style={{ background: color + '55', borderColor: color }}/>
@@ -1817,10 +1837,10 @@ type MissionPriority = 'low' | 'normal' | 'high' | 'critical';
 type MissionClassification = 'UNCLASSIFIED' | 'CONFIDENTIAL' | 'SECRET' | 'TOP SECRET';
 
 const PRIORITY_CONFIG: Record<MissionPriority, { color: string; bg: string; border: string; label: string }> = {
-  low:      { color: '#6b7280', bg: '#6b728015', border: '#6b728030', label: 'LOW' },
-  normal:   { color: '#22d3ee', bg: '#22d3ee15', border: '#22d3ee30', label: 'NORMAL' },
-  high:     { color: 'var(--intel-yellow)', bg: '#f59e0b15', border: '#f59e0b30', label: 'HIGH' },
-  critical: { color: 'var(--intel-red)', bg: '#ef444415', border: '#ef444430', label: 'CRITICAL' },
+  low:      { color: '#6b7280', bg: '#6b728015', border: '#6b728030', label: '低' },
+  normal:   { color: '#22d3ee', bg: '#22d3ee15', border: '#22d3ee30', label: '常规' },
+  high:     { color: 'var(--intel-yellow)', bg: '#f59e0b15', border: '#f59e0b30', label: '高' },
+  critical: { color: 'var(--intel-red)', bg: '#ef444415', border: '#ef444430', label: '危急' },
 };
 const CLASS_CONFIG: Record<MissionClassification, { color: string; bg: string }> = {
   'UNCLASSIFIED': { color: '#22c55e', bg: '#22c55e20' },
@@ -1830,16 +1850,16 @@ const CLASS_CONFIG: Record<MissionClassification, { color: string; bg: string }>
 };
 
 const PRESET_SCHEDULES = [
-  { label: 'Every 15 min', cron: '*/15 * * * *', minutes: 15 },
-  { label: 'Every 30 min', cron: '*/30 * * * *', minutes: 30 },
-  { label: 'Every hour',   cron: '0 * * * *',    minutes: 60 },
-  { label: 'Every 2h',     cron: '0 */2 * * *',  minutes: 120 },
-  { label: 'Every 4h',     cron: '0 */4 * * *',  minutes: 240 },
-  { label: 'Every 6h',     cron: '0 */6 * * *',  minutes: 360 },
-  { label: 'Every 12h',    cron: '0 */12 * * *', minutes: 720 },
-  { label: 'Daily 06:00',  cron: '0 6 * * *',    minutes: 1440 },
-  { label: 'Daily 12:00',  cron: '0 12 * * *',   minutes: 1440 },
-  { label: 'Custom',       cron: '',              minutes: 0 },
+  { label: '每 15 分钟', cron: '*/15 * * * *', minutes: 15 },
+  { label: '每 30 分钟', cron: '*/30 * * * *', minutes: 30 },
+  { label: '每小时', cron: '0 * * * *',    minutes: 60 },
+  { label: '每 2 小时', cron: '0 */2 * * *',  minutes: 120 },
+  { label: '每 4 小时', cron: '0 */4 * * *',  minutes: 240 },
+  { label: '每 6 小时', cron: '0 */6 * * *',  minutes: 360 },
+  { label: '每 12 小时', cron: '0 */12 * * *', minutes: 720 },
+  { label: '每日 06:00', cron: '0 6 * * *',    minutes: 1440 },
+  { label: '每日 12:00', cron: '0 12 * * *',   minutes: 1440 },
+  { label: '自定义', cron: '',              minutes: 0 },
 ];
 
 const SOURCE_TYPES = ['state','independent','international','digital','broadcast','wire'];
@@ -1852,7 +1872,7 @@ function formatCronHuman(expr: string): string {
 }
 
 function formatCountdownMs(ms: number): string {
-  if (ms <= 0) return 'DUE NOW';
+  if (ms <= 0) return '待执行';
   const totalSecs = Math.floor(ms / 1000);
   const days = Math.floor(totalSecs / 86400);
   const hours = Math.floor((totalSecs % 86400) / 3600);
@@ -1922,13 +1942,13 @@ function MissionCard({ mission, onSelect, onTrigger, onToggle, onDelete, onEdit,
             onMouseDown={e => { e.stopPropagation(); e.preventDefault(); }}
             onClick={e => { e.stopPropagation(); onTrigger(); }}
             disabled={isTriggering || !!mission.isRunning}
-            className="p-1 rounded hover:bg-foreground/10 text-green-400 disabled:opacity-40" title="Execute Now">
+            className="p-1 rounded hover:bg-foreground/10 text-green-400 disabled:opacity-40" title="立即执行">
             {isTriggering ? <Loader2 size={11} className="animate-spin"/> : <Play size={11}/>}
           </button>
           <button
             onMouseDown={e => { e.stopPropagation(); e.preventDefault(); }}
             onClick={e => { e.stopPropagation(); onEdit(); }}
-            className="p-1 rounded hover:bg-cyan-500/20 text-cyan-400/60 hover:text-cyan-400" title="Edit Mission">
+            className="p-1 rounded hover:bg-cyan-500/20 text-cyan-400/60 hover:text-cyan-400" title="编辑任务">
             <Pencil size={11}/>
           </button>
           <button
@@ -1940,7 +1960,7 @@ function MissionCard({ mission, onSelect, onTrigger, onToggle, onDelete, onEdit,
           <button
             onMouseDown={e => { e.stopPropagation(); e.preventDefault(); }}
             onClick={e => { e.stopPropagation(); onDelete(); }}
-            className="p-1 rounded hover:bg-red-500/20 text-red-400/60 hover:text-red-400" title="Delete">
+            className="p-1 rounded hover:bg-red-500/20 text-red-400/60 hover:text-red-400" title="删除">
             <Trash2 size={11}/>
           </button>
         </div>
@@ -1963,24 +1983,24 @@ function MissionCard({ mission, onSelect, onTrigger, onToggle, onDelete, onEdit,
         <div className="grid grid-cols-3 gap-2">
           <div className="text-center bg-foreground/[0.03] rounded p-1.5">
             <div className="text-sm font-bold font-mono text-foreground/80">{mission.totalRuns ?? 0}</div>
-            <div className="text-[8px] font-mono text-muted-foreground/50 tracking-wider">RUNS</div>
+            <div className="text-[8px] font-mono text-muted-foreground/50 tracking-wider">运行次数</div>
           </div>
           <div className="text-center bg-foreground/[0.03] rounded p-1.5">
             <div className="text-sm font-bold font-mono text-green-400">{mission.totalArticlesCollected ?? 0}</div>
-            <div className="text-[8px] font-mono text-muted-foreground/50 tracking-wider">ARTICLES</div>
+            <div className="text-[8px] font-mono text-muted-foreground/50 tracking-wider">文章数</div>
           </div>
           <div className="text-center bg-foreground/[0.03] rounded p-1.5">
             <div className="text-sm font-bold font-mono text-blue-400">{targetCount || 'ALL'}</div>
-            <div className="text-[8px] font-mono text-muted-foreground/50 tracking-wider">TARGETS</div>
+            <div className="text-[8px] font-mono text-muted-foreground/50 tracking-wider">目标</div>
           </div>
         </div>
 
          {/* Sparkline — last 10 run yields */}
         <MissionSparkline missionId={mission.id} />
         <div className="flex items-center justify-between text-[9px] font-mono">
-          <span className="text-muted-foreground/50">NEXT RUN</span>
+          <span className="text-muted-foreground/50">下次运行</span>
           <span className={nextMs !== null && nextMs > 0 ? 'text-cyan-400' : 'text-yellow-400'}>
-            {mission.isActive && nextMs !== null ? formatCountdownMs(nextMs) : mission.isActive ? 'SCHEDULING...' : 'PAUSED'}
+            {mission.isActive && nextMs !== null ? formatCountdownMs(nextMs) : mission.isActive ? '调度中...' : '已暂停D'}
           </span>
         </div>
       </div>
@@ -1996,7 +2016,7 @@ function MissionSparkline({ missionId }: { missionId: number }) {
   if (points.length === 0) {
     return (
       <div className="h-8 flex items-center justify-center">
-        <span className="text-[8px] font-mono text-muted-foreground/30 tracking-wider">NO RUN DATA</span>
+        <span className="text-[8px] font-mono text-muted-foreground/30 tracking-wider">暂无运行数据</span>
       </div>
     );
   }
@@ -2009,7 +2029,7 @@ function MissionSparkline({ missionId }: { missionId: number }) {
     : xs.map((x, i) => (i === 0 ? `M ${x} ${ys[i]}` : `L ${x} ${ys[i]}`)).join(' ');
   const fillD = `${pathD} L ${xs[xs.length - 1]} ${H} L ${xs[0]} ${H} Z`;
   return (
-    <div className="relative" title={`Last ${points.length} runs — peak ${maxVal} articles`}>
+    <div className="relative" title={`最近 ${points.length} 次运行 — 峰值 ${maxVal} 篇`}>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-8" preserveAspectRatio="none">
         <defs>
           <linearGradient id={`sg-${missionId}`} x1="0" y1="0" x2="0" y2="1">
@@ -2026,7 +2046,7 @@ function MissionSparkline({ missionId }: { missionId: number }) {
         ))}
       </svg>
       <div className="flex justify-between mt-0.5">
-        <span className="text-[7px] font-mono text-muted-foreground/30">YIELD / RUN</span>
+        <span className="text-[7px] font-mono text-muted-foreground/30">单次产出</span>
         <span className="text-[7px] font-mono text-cyan-400/50">↑{maxVal}</span>
       </div>
     </div>
@@ -2148,12 +2168,12 @@ function MissionBuilder({ region, agencies, onCreated, onCancel, existingMission
       <div className="rounded-xl border border-border/60 bg-foreground/[0.02] p-5 space-y-4">
         <div className="flex items-center gap-2 mb-1">
           <FileText size={12} className="text-cyan-400"/>
-          <span className="text-[10px] font-mono font-semibold text-foreground/80 tracking-wider">MISSION IDENTITY</span>
+          <span className="text-[10px] font-mono font-semibold text-foreground/80 tracking-wider">任务标识</span>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-[9px] font-mono text-muted-foreground/60 tracking-wider mb-1 block">MISSION NAME *</label>
-            <Input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. MENA Daily Sweep"
+            <Input value={name} onChange={e => setName(e.target.value)} placeholder="如 中东每日巡检"
               className="h-8 text-[11px] font-mono bg-foreground/5 border-border/70 text-foreground placeholder:text-muted-foreground/40"/>
           </div>
           <div>
@@ -2163,13 +2183,13 @@ function MissionBuilder({ region, agencies, onCreated, onCancel, existingMission
           </div>
         </div>
         <div>
-          <label className="text-[9px] font-mono text-muted-foreground/60 tracking-wider mb-1 block">DESCRIPTION</label>
+          <label className="text-[9px] font-mono text-muted-foreground/60 tracking-wider mb-1 block">描述</label>
           <Input value={description} onChange={e => setDescription(e.target.value)} placeholder="Mission objective and scope..."
             className="h-8 text-[11px] font-mono bg-foreground/5 border-border/70 text-foreground placeholder:text-muted-foreground/40"/>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-[9px] font-mono text-muted-foreground/60 tracking-wider mb-1 block">PRIORITY LEVEL</label>
+            <label className="text-[9px] font-mono text-muted-foreground/60 tracking-wider mb-1 block">优先级</label>
             <div className="flex gap-1.5 flex-wrap">
               {(Object.keys(PRIORITY_CONFIG) as MissionPriority[]).map(lvl => (
                 <button key={lvl} onClick={() => setPriority(lvl)}
@@ -2185,7 +2205,7 @@ function MissionBuilder({ region, agencies, onCreated, onCancel, existingMission
             </div>
           </div>
           <div>
-            <label className="text-[9px] font-mono text-muted-foreground/60 tracking-wider mb-1 block">CLASSIFICATION</label>
+            <label className="text-[9px] font-mono text-muted-foreground/60 tracking-wider mb-1 block">密级</label>
             <div className="flex gap-1.5 flex-wrap">
               {(Object.keys(CLASS_CONFIG) as MissionClassification[]).map(cls => (
                 <button key={cls} onClick={() => setClassification(cls)}
@@ -2207,10 +2227,10 @@ function MissionBuilder({ region, agencies, onCreated, onCancel, existingMission
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CalendarRange size={12} className="text-cyan-400"/>
-            <span className="text-[10px] font-mono font-semibold text-foreground/80 tracking-wider">ACQUISITION SCHEDULE</span>
+            <span className="text-[10px] font-mono font-semibold text-foreground/80 tracking-wider">采集计划</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[9px] font-mono text-muted-foreground/60">RECURRING</span>
+            <span className="text-[9px] font-mono text-muted-foreground/60">周期执行</span>
             <button onClick={() => setIsRecurring(!isRecurring)}
               className={`w-8 h-4 rounded-full border transition-all relative ${isRecurring ? 'bg-cyan-500/30 border-cyan-500/50' : 'bg-foreground/5 border-border'}`}>
               <div className={`absolute top-0.5 w-3 h-3 rounded-full transition-all ${isRecurring ? 'left-4 bg-cyan-400' : 'left-0.5 bg-foreground/30'}`}/>
@@ -2236,7 +2256,7 @@ function MissionBuilder({ region, agencies, onCreated, onCancel, existingMission
             <label className="text-[9px] font-mono text-muted-foreground/60 tracking-wider mb-1 block">CRON EXPRESSION (5-field)</label>
             <Input value={customCron} onChange={e => setCustomCron(e.target.value)} placeholder="*/30 * * * *"
               className="h-8 text-[11px] font-mono bg-foreground/5 border-border/70 text-cyan-400 placeholder:text-muted-foreground/40"/>
-            <p className="text-[9px] font-mono text-muted-foreground/50 mt-1">Format: min hour day month weekday</p>
+            <p className="text-[9px] font-mono text-muted-foreground/50 mt-1">格式：分 时 日 月 周</p>
           </div>
         )}
 
@@ -2252,15 +2272,15 @@ function MissionBuilder({ region, agencies, onCreated, onCancel, existingMission
       <div className="rounded-xl border border-border/60 bg-foreground/[0.02] p-5 space-y-4">
         <div className="flex items-center gap-2">
           <Crosshair size={12} className="text-orange-400"/>
-          <span className="text-[10px] font-mono font-semibold text-foreground/80 tracking-wider">TARGET SELECTION</span>
+          <span className="text-[10px] font-mono font-semibold text-foreground/80 tracking-wider">目标选择</span>
         </div>
 
         <div className="flex gap-1.5 flex-wrap">
           {[
-            { mode: 'all', label: 'ALL ACTIVE', icon: <Globe size={9}/> },
-            { mode: 'region', label: 'BY REGION', icon: <Layers size={9}/> },
-            { mode: 'type', label: 'BY TYPE', icon: <Network size={9}/> },
-            { mode: 'manual', label: 'MANUAL', icon: <Crosshair size={9}/> },
+            { mode: 'all', label: '全部启用', icon: <Globe size={9}/> },
+            { mode: 'region', label: '按区域', icon: <Layers size={9}/> },
+            { mode: 'type', label: '按类型', icon: <Network size={9}/> },
+            { mode: 'manual', label: '手动指定', icon: <Crosshair size={9}/> },
           ].map(({ mode, label, icon }) => (
             <button key={mode} onClick={() => setTargetMode(mode as any)}
               className={`flex items-center gap-1 px-2.5 py-1.5 rounded text-[9px] font-mono border transition-all ${
@@ -2307,7 +2327,7 @@ function MissionBuilder({ region, agencies, onCreated, onCancel, existingMission
 
         {targetMode === 'manual' && (
           <div className="space-y-2">
-            <Input value={agencySearch} onChange={e => setAgencySearch(e.target.value)} placeholder="Search sources..."
+            <Input value={agencySearch} onChange={e => setAgencySearch(e.target.value)} placeholder="搜索信源..."
               className="h-7 text-[10px] font-mono bg-foreground/5 border-border/70 text-foreground placeholder:text-muted-foreground/40"/>
             <div className="max-h-40 overflow-y-auto space-y-1 pr-1">
               {filteredAgencies.slice(0, 50).map((a: any) => (
@@ -2345,11 +2365,11 @@ function MissionBuilder({ region, agencies, onCreated, onCancel, existingMission
         <div className="rounded-lg border border-orange-500/20 bg-orange-500/5 p-3">
           <div className="flex items-center gap-2 mb-2">
             <AlertTriangle size={11} className="text-orange-400"/>
-            <label className="text-[9px] font-mono text-orange-400/80 tracking-wider">YIELD THRESHOLD ALERT</label>
+            <label className="text-[9px] font-mono text-orange-400/80 tracking-wider">产出阈值告警</label>
           </div>
           <div className="flex items-center gap-3">
             <div className="flex-1">
-              <p className="text-[9px] font-mono text-muted-foreground/60 mb-2">Fire owner alert if a run yields fewer than this many new articles. Set to 0 to disable.</p>
+              <p className="text-[9px] font-mono text-muted-foreground/60 mb-2">单次运行新增文章少于该值时告警，设为 0 关闭。</p>
               <div className="flex items-center gap-2">
                 <Input
                   type="number" min={0} max={10000}
@@ -2357,10 +2377,10 @@ function MissionBuilder({ region, agencies, onCreated, onCancel, existingMission
                   onChange={e => setMinArticlesPerRun(Math.max(0, parseInt(e.target.value) || 0))}
                   className="h-7 text-[10px] font-mono bg-black/30 border-border/70 text-orange-300 w-28"
                 />
-                <span className="text-[9px] font-mono text-muted-foreground/50">min articles / run</span>
+                <span className="text-[9px] font-mono text-muted-foreground/50">篇/次</span>
                 {minArticlesPerRun > 0 && (
                   <span className="text-[9px] font-mono text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/20">
-                    ALERT ACTIVE
+                    告警启用
                   </span>
                 )}
               </div>
@@ -2374,7 +2394,7 @@ function MissionBuilder({ region, agencies, onCreated, onCancel, existingMission
         <div className="rounded-xl border border-border/60 bg-foreground/[0.02] p-4">
           <div className="flex items-center gap-2 mb-3">
             <Rss size={12} className="text-cyan-400"/>
-            <span className="text-[10px] font-mono font-semibold text-foreground/80 tracking-wider">FEED HEALTH CHECK</span>
+            <span className="text-[10px] font-mono font-semibold text-foreground/80 tracking-wider">源健康检查</span>
             <span className="text-[9px] font-mono text-muted-foreground/50 ml-auto">
               {feedHealthResults.filter(r => r.ok).length}/{feedHealthResults.length} OK
             </span>
@@ -2392,7 +2412,7 @@ function MissionBuilder({ region, agencies, onCreated, onCancel, existingMission
                 )}
                 <span className={`truncate flex-1 ${r.ok ? 'text-muted-foreground/80' : 'text-foreground/60'}`}>{r.url}</span>
                 <span className={`flex-shrink-0 ${r.ok ? 'text-green-400/60' : 'text-red-400'}`}>
-                  {r.status > 0 ? `HTTP ${r.status}` : r.error?.slice(0, 30) ?? 'TIMEOUT'}
+                  {r.status > 0 ? `HTTP ${r.status}` : r.error?.slice(0, 30) ?? '超时'}
                 </span>
               </div>
             ))}
@@ -2407,15 +2427,15 @@ function MissionBuilder({ region, agencies, onCreated, onCancel, existingMission
         <Button variant="outline" onClick={handleCheckFeeds} disabled={checkFeedsMutation.isPending}
           className="h-9 text-[10px] font-mono gap-1.5 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10">
           {checkFeedsMutation.isPending ? <Loader2 size={10} className="animate-spin"/> : <Rss size={10}/>}
-          {checkFeedsMutation.isPending ? 'CHECKING...' : 'CHECK FEEDS'}
+          {checkFeedsMutation.isPending ? '检查中...' : '检查源'}
         </Button>
         <Button onClick={handleSave} disabled={(isEditing ? updateMission.isPending : createMission.isPending) || !name.trim() || !cronExpr.trim()}
           className="flex-1 h-9 text-[10px] font-mono gap-1.5"
           style={{ background: p.bg, borderColor: p.border, color: p.color, border: '1px solid' }}>
           {(isEditing ? updateMission.isPending : createMission.isPending) ? <Loader2 size={11} className="animate-spin"/> : <Target size={11}/>}
           {isEditing
-            ? (updateMission.isPending ? 'UPDATING...' : 'UPDATE MISSION')
-            : (createMission.isPending ? 'DEPLOYING...' : 'DEPLOY MISSION')}
+            ? (updateMission.isPending ? '更新中...' : '更新任务')
+            : (createMission.isPending ? '部署中...' : '部署任务')}
         </Button>
       </div>
     </div>
@@ -2517,7 +2537,7 @@ function MissionDetail({ missionId, onBack, onCrawlStart }: { missionId: number;
           {toggleActiveMutation.isPending
             ? <Loader2 size={9} className="animate-spin"/>
             : mission.isActive ? <Power size={9}/> : <PowerOff size={9}/>}
-          {mission.isActive ? 'ACTIVE' : 'PAUSED'}
+          {mission.isActive ? '启用' : '已暂停'}
         </button>
         <Button onClick={() => triggerMutation.mutate({ id: missionId })} disabled={triggerMutation.isPending}
           className="h-7 text-[9px] font-mono gap-1 bg-green-500/15 hover:bg-green-500/25 border border-green-500/30 text-green-400">
@@ -2528,10 +2548,10 @@ function MissionDetail({ missionId, onBack, onCrawlStart }: { missionId: number;
 
       <div className="grid grid-cols-4 gap-3">
         {[
-          { label: 'TOTAL RUNS', value: mission.totalRuns ?? 0, color: 'text-cyan-400' },
-          { label: 'ARTICLES', value: mission.totalArticlesCollected ?? 0, color: 'text-green-400' },
-          { label: 'STATUS', value: mission.isRunning ? 'RUNNING' : mission.isActive ? 'ACTIVE' : 'PAUSED', color: mission.isRunning ? 'text-yellow-400' : mission.isActive ? 'text-green-400' : 'text-muted-foreground/60' },
-          { label: 'SCHEDULE', value: formatCronHuman(mission.cronExpression), color: 'text-violet-400' },
+          { label: '总运行次数', value: mission.totalRuns ?? 0, color: 'text-cyan-400' },
+          { label: '文章数', value: mission.totalArticlesCollected ?? 0, color: 'text-green-400' },
+          { label: '状态', value: mission.isRunning ? '运行中' : mission.isActive ? '启用' : '已暂停', color: mission.isRunning ? 'text-yellow-400' : mission.isActive ? 'text-green-400' : 'text-muted-foreground/60' },
+          { label: '计划', value: formatCronHuman(mission.cronExpression), color: 'text-violet-400' },
         ].map(({ label, value, color }) => (
           <div key={label} className="text-center bg-foreground/[0.02] rounded-lg p-3 border border-border/40">
             <div className={`text-sm font-bold font-mono ${color} truncate`}>{value}</div>
@@ -2543,11 +2563,11 @@ function MissionDetail({ missionId, onBack, onCrawlStart }: { missionId: number;
       <div className="rounded-xl border border-border/60 bg-foreground/[0.02] p-4">
         <div className="flex items-center gap-2 mb-3">
           <Activity size={12} className="text-green-400"/>
-          <span className="text-[10px] font-mono font-semibold text-foreground/80 tracking-wider">EXECUTION LOG</span>
+          <span className="text-[10px] font-mono font-semibold text-foreground/80 tracking-wider">执行日志</span>
           <span className="text-[9px] font-mono text-muted-foreground/50 ml-auto">{runs?.length ?? 0} runs</span>
         </div>
         {!runs || runs.length === 0 ? (
-          <div className="text-center py-8 text-[10px] font-mono text-muted-foreground/40">NO EXECUTION HISTORY</div>
+          <div className="text-center py-8 text-[10px] font-mono text-muted-foreground/40">暂无执行记录</div>
         ) : (
           <div className="space-y-1.5 max-h-80 overflow-y-auto pr-1">
             {[...runs].reverse().map(run => (
@@ -2574,7 +2594,7 @@ function MissionDetail({ missionId, onBack, onCrawlStart }: { missionId: number;
                   <button
                     className="ml-auto flex items-center gap-1 px-2 py-0.5 rounded text-[8px] font-mono font-bold text-red-400 border border-red-500/40 hover:bg-red-500/10 transition-colors"
                     onClick={() => { if (confirm('Force-stop this run and mark it as INTERRUPTED?')) markInterrupted.mutate({ runId: run.id }); }}
-                    title="Force stop this run">
+                    title="强制停止本次运行">
                     ⏹ FORCE STOP
                   </button>
                 )}
@@ -2675,7 +2695,7 @@ function AcquisitionCenter({ region, onCrawlStart }: { region: string; onCrawlSt
               )}
             </div>
             <div>
-              <h2 className="text-xs font-mono font-bold text-foreground tracking-[0.2em]">SIGNAL ACQUISITION CENTER</h2>
+              <h2 className="text-xs font-mono font-bold text-foreground tracking-[0.2em]">信号采集中心</h2>
               <p className="text-[9px] font-mono text-muted-foreground/50 tracking-wider">MISSION CONTROL · AUTOMATED INTELLIGENCE COLLECTION</p>
             </div>
           </div>
@@ -2687,11 +2707,11 @@ function AcquisitionCenter({ region, onCrawlStart }: { region: string; onCrawlSt
 
         <div className="grid grid-cols-5 gap-3">
           {[
-            { label: 'ACTIVE MISSIONS', value: activeMissions.length, color: 'text-green-400', icon: <CheckCircle2 size={9}/> },
-            { label: 'RUNNING NOW', value: runningMissions.length, color: runningMissions.length > 0 ? 'text-yellow-400' : 'text-muted-foreground/50', icon: <Activity size={9}/> },
-            { label: 'TOTAL MISSIONS', value: missions?.length ?? 0, color: 'text-cyan-400', icon: <Target size={9}/> },
-            { label: 'ARTICLES COLLECTED', value: totalArticles.toLocaleString(), color: 'text-blue-400', icon: <Newspaper size={9}/> },
-            { label: 'LEGACY SCHEDULE', value: schedulerStatus?.config.generalEnabled ? 'ACTIVE' : 'PAUSED', color: schedulerStatus?.config.generalEnabled ? 'text-green-400' : 'text-muted-foreground/50', icon: <Clock size={9}/> },
+            { label: '启用任务', value: activeMissions.length, color: 'text-green-400', icon: <CheckCircle2 size={9}/> },
+            { label: '运行中', value: runningMissions.length, color: runningMissions.length > 0 ? 'text-yellow-400' : 'text-muted-foreground/50', icon: <Activity size={9}/> },
+            { label: '任务总数', value: missions?.length ?? 0, color: 'text-cyan-400', icon: <Target size={9}/> },
+            { label: '已采集文章', value: totalArticles.toLocaleString(), color: 'text-blue-400', icon: <Newspaper size={9}/> },
+            { label: '旧版调度', value: schedulerStatus?.config.generalEnabled ? '启用' : '已暂停', color: schedulerStatus?.config.generalEnabled ? 'text-green-400' : 'text-muted-foreground/50', icon: <Clock size={9}/> },
           ].map(({ label, value, color, icon }) => (
             <div key={label} className="flex items-center gap-2 bg-foreground/[0.02] rounded-lg px-3 py-2 border border-border/40">
               <span className={color}>{icon}</span>
@@ -2708,8 +2728,8 @@ function AcquisitionCenter({ region, onCrawlStart }: { region: string; onCrawlSt
         <div className="rounded-xl border border-border/60 bg-foreground/[0.02] p-4">
           <div className="flex items-center gap-2 mb-3">
             <Zap size={12} className="text-yellow-400"/>
-            <span className="text-[10px] font-mono font-semibold text-foreground/80 tracking-wider">IMMEDIATE ACQUISITION</span>
-            <span className="text-[9px] font-mono text-muted-foreground/40 ml-1">One-shot sweeps outside mission schedule</span>
+            <span className="text-[10px] font-mono font-semibold text-foreground/80 tracking-wider">立即采集</span>
+            <span className="text-[9px] font-mono text-muted-foreground/40 ml-1">不受任务计划约束的单次巡检</span>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <button onClick={() => { quickCrawlMutation.mutate({ region, topics: [] }); onCrawlStart?.(); }}
@@ -2717,8 +2737,8 @@ function AcquisitionCenter({ region, onCrawlStart }: { region: string; onCrawlSt
               className="flex items-center gap-2 px-4 py-3 rounded-lg border border-blue-500/25 bg-blue-500/[0.05] hover:bg-blue-500/10 transition-all group disabled:opacity-50">
               {quickCrawlMutation.isPending ? <Loader2 size={12} className="animate-spin text-blue-400"/> : <RefreshCw size={12} className="text-blue-400"/>}
               <div className="text-left">
-                <div className="text-[10px] font-mono font-semibold text-blue-400">FULL SWEEP</div>
-                <div className="text-[9px] font-mono text-muted-foreground/50">All active sources</div>
+                <div className="text-[10px] font-mono font-semibold text-blue-400">全量巡检</div>
+                <div className="text-[9px] font-mono text-muted-foreground/50">所有启用信源</div>
               </div>
             </button>
             <button onClick={() => { triggerBreakingMutation.mutate(); onCrawlStart?.(); }}
@@ -2726,8 +2746,8 @@ function AcquisitionCenter({ region, onCrawlStart }: { region: string; onCrawlSt
               className="flex items-center gap-2 px-4 py-3 rounded-lg border border-red-500/25 bg-red-500/[0.05] hover:bg-red-500/10 transition-all group disabled:opacity-50">
               {triggerBreakingMutation.isPending ? <Loader2 size={12} className="animate-spin text-red-400"/> : <AlertTriangle size={12} className="text-red-400"/>}
               <div className="text-left">
-                <div className="text-[10px] font-mono font-semibold text-red-400">BREAKING SWEEP</div>
-                <div className="text-[9px] font-mono text-muted-foreground/50">Priority sources only</div>
+                <div className="text-[10px] font-mono font-semibold text-red-400">突发巡检</div>
+                <div className="text-[9px] font-mono text-muted-foreground/50">仅优先信源</div>
               </div>
             </button>
           </div>
@@ -2737,7 +2757,7 @@ function AcquisitionCenter({ region, onCrawlStart }: { region: string; onCrawlSt
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Database size={12} className="text-muted-foreground"/>
-              <span className="text-[10px] font-mono font-semibold text-foreground/60 tracking-wider">SCHEDULED MISSIONS</span>
+              <span className="text-[10px] font-mono font-semibold text-foreground/60 tracking-wider">计划任务</span>
               <span className="text-[9px] font-mono text-muted-foreground/40">({missions?.length ?? 0})</span>
             </div>
             {missions && missions.length > 0 && (
@@ -2748,7 +2768,7 @@ function AcquisitionCenter({ region, onCrawlStart }: { region: string; onCrawlSt
                     ? 'border-cyan-500/50 bg-cyan-500/15 text-cyan-400'
                     : 'border-border/70 text-muted-foreground/60 hover:text-foreground/60'
                 }`}>
-                {bulkMode ? 'EXIT BULK' : 'BULK SELECT'}
+                {bulkMode ? '退出批量' : '批量选择'}
               </button>
             )}
           </div>
@@ -2791,7 +2811,7 @@ function AcquisitionCenter({ region, onCrawlStart }: { region: string; onCrawlSt
                   else setSelectedIds(new Set(missions?.map(m => m.id) ?? []));
                 }}
                 className="text-[9px] font-mono px-2 py-1 rounded border border-border text-muted-foreground/80 hover:text-foreground/70">
-                {selectedIds.size === missions?.length ? 'DESELECT ALL' : 'SELECT ALL'}
+                {selectedIds.size === missions?.length ? '取消全选' : '全选'}
               </button>
             </div>
           )}
@@ -2799,8 +2819,8 @@ function AcquisitionCenter({ region, onCrawlStart }: { region: string; onCrawlSt
           {!missions || missions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-border/70 rounded-xl">
               <Signal size={32} className="text-muted-foreground/20 mb-4"/>
-              <div className="text-[11px] font-mono text-muted-foreground/60 mb-1">NO MISSIONS DEPLOYED</div>
-              <div className="text-[9px] font-mono text-muted-foreground/30 mb-4">Create your first acquisition mission to begin automated intelligence collection</div>
+              <div className="text-[11px] font-mono text-muted-foreground/60 mb-1">尚未部署任务</div>
+              <div className="text-[9px] font-mono text-muted-foreground/30 mb-4">创建第一个采集任务以启动自动化情报收集</div>
               <Button onClick={() => setView('create')}
                 className="h-8 text-[10px] font-mono gap-1.5 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-400">
                 <Plus size={11}/> DEPLOY FIRST MISSION
@@ -2838,34 +2858,34 @@ function AcquisitionCenter({ region, onCrawlStart }: { region: string; onCrawlSt
           <div className="rounded-xl border border-border/40 bg-foreground/[0.01] p-4">
             <div className="flex items-center gap-2 mb-3">
               <Timer size={12} className="text-muted-foreground/60"/>
-              <span className="text-[10px] font-mono font-semibold text-muted-foreground/60 tracking-wider">LEGACY SCHEDULER STATUS</span>
+              <span className="text-[10px] font-mono font-semibold text-muted-foreground/60 tracking-wider">旧版调度器状态</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { label: 'GENERAL CRAWL', enabled: schedulerStatus.config.generalEnabled, interval: `${schedulerStatus.config.generalIntervalMinutes}m`, lastRun: schedulerStatus.generalLastRun, nextRun: schedulerStatus.generalNextRun },
-                { label: 'BREAKING CRAWL', enabled: schedulerStatus.config.breakingEnabled, interval: `${schedulerStatus.config.breakingIntervalMinutes}m`, lastRun: schedulerStatus.breakingLastRun, nextRun: schedulerStatus.breakingNextRun },
+                { label: '常规抓取', enabled: schedulerStatus.config.generalEnabled, interval: `${schedulerStatus.config.generalIntervalMinutes}m`, lastRun: schedulerStatus.generalLastRun, nextRun: schedulerStatus.generalNextRun },
+                { label: '突发抓取', enabled: schedulerStatus.config.breakingEnabled, interval: `${schedulerStatus.config.breakingIntervalMinutes}m`, lastRun: schedulerStatus.breakingLastRun, nextRun: schedulerStatus.breakingNextRun },
               ].map(({ label, enabled, interval, lastRun, nextRun }) => (
                 <div key={label} className={`rounded-lg border p-3 ${enabled ? 'border-border/70 bg-foreground/[0.02]' : 'border-border/40'}`}>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[9px] font-mono text-muted-foreground/80">{label}</span>
                     <span className={`text-[8px] font-mono px-1.5 py-0.5 rounded ${enabled ? 'text-green-400 bg-green-500/15' : 'text-muted-foreground/40 bg-foreground/5'}`}>
-                      {enabled ? 'ACTIVE' : 'PAUSED'}
+                      {enabled ? '启用' : '已暂停'}
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-1 text-center">
                     <div>
                       <div className="text-[9px] font-mono text-muted-foreground">{interval}</div>
-                      <div className="text-[7px] font-mono text-muted-foreground/40">INTERVAL</div>
+                      <div className="text-[7px] font-mono text-muted-foreground/40">间隔</div>
                     </div>
                     <div>
                       <div className="text-[9px] font-mono text-muted-foreground">{lastRun ? new Date(lastRun).toLocaleTimeString() : 'NEVER'}</div>
-                      <div className="text-[7px] font-mono text-muted-foreground/40">LAST RUN</div>
+                      <div className="text-[7px] font-mono text-muted-foreground/40">上次运行</div>
                     </div>
                     <div>
                       <div className={`text-[9px] font-mono ${enabled ? 'text-cyan-400' : 'text-muted-foreground/50'}`}>
                         {enabled && nextRun ? formatCountdownMs(new Date(nextRun).getTime() - Date.now()) : '—'}
                       </div>
-                      <div className="text-[7px] font-mono text-muted-foreground/40">NEXT RUN</div>
+                      <div className="text-[7px] font-mono text-muted-foreground/40">下次运行</div>
                     </div>
                   </div>
                 </div>
@@ -2885,10 +2905,10 @@ export default function SourcesTab({ region, initialSubTab }: SourcesTabProps) {
   const handleCrawlStart = () => { setSubTab('monitor'); setMonitorRefreshKey(k => k + 1); };
 
   const SUB_TABS: { id: SubTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'sources', label: 'SOURCE REGISTRY', icon: <Database size={12}/> },
-    { id: 'map', label: 'GEO MAP', icon: <Globe size={12}/> },
-    { id: 'fetching', label: 'ACQUISITION', icon: <Zap size={12}/> },
-    { id: 'monitor', label: 'LIVE MONITOR', icon: <Activity size={12}/> },
+    { id: 'sources', label: '信源登记', icon: <Database size={12}/> },
+    { id: 'map', label: '地理分布', icon: <Globe size={12}/> },
+    { id: 'fetching', label: '采集任务', icon: <Zap size={12}/> },
+    { id: 'monitor', label: '实时监控', icon: <Activity size={12}/> },
   ];
 
   return (

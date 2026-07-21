@@ -178,10 +178,13 @@ export async function bulkInsertFacilities(facs: InsertFacility[]) {
 export function serializeArticle(row: Record<string, unknown>) {
   return {
     id: row.id as number,
-    title: (row.title as string) ?? '',
+    title: ((row.titleZh as string | null) || (row.title as string)) ?? '',
+    titleOriginal: (row.title as string) ?? '',
+    titleZh: (row.titleZh as string | null) ?? null,
     titleAr: (row.titleAr as string | null) ?? null,
     content: (row.content as string | null) ?? null,
-    summary: (row.summary as string | null) ?? null,
+    summary: ((row.summaryZh as string | null) || (row.summary as string | null)) ?? null,
+    summaryOriginal: (row.summary as string | null) ?? null,
     url: (row.url as string) ?? '',
     imageUrl: (row.imageUrl as string | null) ?? null,
     agencyId: (row.agencyId as number | null) ?? null,

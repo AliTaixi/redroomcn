@@ -1,0 +1,11 @@
+raw	canonicalZh
+Tehran	德黑兰
+Türkiye	土耳其
+Australia	澳大利亚
+Spain	西班牙
+Iran	伊朗
+UK	英国
+دونالد ترامب	特朗普
+الولايات المتحدة	美国
+نيويورك	纽约
+United States	美国
