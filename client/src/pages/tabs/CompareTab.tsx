@@ -45,17 +45,17 @@ const YTick = ({ x, y, payload }: any) => (
 );
 
 function SentimentBadge({ value }: { value: string }) {
-  const cfg: Record<string, { color: string; icon: any }> = {
-    negative: { color: "#ef4444", icon: TrendingDown },
-    positive: { color: "#22c55e", icon: TrendingUp },
-    neutral: { color: "#9ca3af", icon: Minus },
-    mixed: { color: "#f59e0b", icon: Minus },
+  const cfg: Record<string, { color: string; icon: any; label: string }> = {
+    negative: { color: "#ef4444", icon: TrendingDown, label: "负面" },
+    positive: { color: "#22c55e", icon: TrendingUp, label: "正面" },
+    neutral: { color: "#9ca3af", icon: Minus, label: "中性" },
+    mixed: { color: "#f59e0b", icon: Minus, label: "混合" },
   };
   const c = cfg[value] || cfg.neutral;
   const Icon = c.icon;
   return (
     <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 9, color: c.color, fontFamily: MONO }}>
-      <Icon size={9} /> {value?.toUpperCase()}
+      <Icon size={9} /> {c.label ?? value?.toUpperCase()}
     </span>
   );
 }
@@ -173,10 +173,10 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
   }).sort((a, b) => b.score - a.score), [selectedItems, countryArticles]);
 
   const modeConfig: Record<CompareMode, { icon: any; label: string }> = {
-    countries: { icon: Globe, label: "COUNTRIES" },
-    sources: { icon: Newspaper, label: "SOURCES" },
-    regions: { icon: Globe, label: "REGIONS" },
-    topics: { icon: Tag, label: "TOPICS" },
+    countries: { icon: Globe, label: "国家" },
+    sources: { icon: Newspaper, label: "信源" },
+    regions: { icon: Globe, label: "区域" },
+    topics: { icon: Tag, label: "主题" },
   };
 
   const availableItems = mode === "countries" ? ALL_COUNTRIES.filter(c => !selectedItems.includes(c))
@@ -194,7 +194,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <Activity size={10} style={{ color: "#22d3ee" }} />
               <span style={{ fontFamily: "Orbitron, monospace", fontSize: 10, fontWeight: 700, color: "#22d3ee", letterSpacing: "0.15em" }}>
-                INTELLIGENCE COMPARISON MATRIX
+                情报对比矩阵
               </span>
             </div>
             <div style={{ display: "flex", border: "1px solid var(--border)", overflow: "hidden" }}>
@@ -225,7 +225,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                     borderTop: "none", borderBottom: "none", borderLeft: "none",
                     borderRight: "1px solid oklch(from var(--foreground) l c h / 0.1)"
                   }}>
-                  {ct.toUpperCase()}
+                  {ct === "bar" ? "柱状" : ct === "area" ? "面积" : "雷达"}
                 </button>
               ))}
             </div>
@@ -235,7 +235,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                 border: "1px solid rgba(34,211,238,0.4)", color: "#22d3ee", fontFamily: MONO, fontSize: 9,
                 background: "transparent", cursor: "pointer"
               }}>
-              <Plus size={9} /> ADD {mode === "sources" ? "SOURCE" : modeConfig[mode].label.slice(0, -1)}
+              <Plus size={9} /> 添加{mode === "sources" ? "信源" : modeConfig[mode].label}
               {showAddPanel ? <ChevronUp size={9} /> : <ChevronDown size={9} />}
             </button>
             <button
@@ -268,15 +268,15 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                 opacity: generateReportMutation.isPending ? 0.7 : 1,
               }}>
               {generateReportMutation.isPending
-                ? <><Loader2 size={9} style={{ animation: "spin 1s linear infinite" }} /> GENERATING...</>
-                : <><FileText size={9} /> GENERATE REPORT</>
+                ? <><Loader2 size={9} style={{ animation: "spin 1s linear infinite" }} /> 生成中...</>
+                : <><FileText size={9} /> 生成报告</>
               }
             </button>
           </div>
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-          <span style={{ fontFamily: MONO, fontSize: 8, color: "var(--muted-foreground)", letterSpacing: "0.15em" }}>TARGETS:</span>
+          <span style={{ fontFamily: MONO, fontSize: 8, color: "var(--muted-foreground)", letterSpacing: "0.15em" }}>对比对象：</span>
           {mode !== "sources" ? selectedItems.map((item, i) => (
             <div key={item} style={{
               display: "flex", alignItems: "center", gap: 4, padding: "2px 8px",
@@ -296,7 +296,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                 background: `${COLORS[i % COLORS.length]}0d`, fontFamily: MONO, fontSize: 9
               }}>
                 <div style={{ width: 6, height: 6, borderRadius: "50%", background: COLORS[i % COLORS.length] }} />
-                {ag?.name ?? `Source ${id}`}
+                {ag?.name ?? `信源 ${id}`}
                 <button onClick={() => removeSource(id)} style={{ background: "none", border: "none", cursor: "pointer", color: "inherit", opacity: 0.6, padding: 0, marginLeft: 2 }}><X size={8} /></button>
               </div>
             );
@@ -330,7 +330,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
             <div style={{ display: "grid", gridTemplateColumns: "280px 1fr", gap: 16 }}>
               {/* Threat Score Matrix */}
               <div style={{ padding: 12, background: "var(--card)", border: "1px solid var(--border)" }}>
-                <SectionHeader label="// THREAT SCORE MATRIX" />
+                <SectionHeader label="// 威胁评分矩阵" />
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                   {threatScores.map(({ country, score, breaking, negative, total, color }) => (
                     <div key={country}>
@@ -339,7 +339,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                           <div style={{ width: 6, height: 6, borderRadius: "50%", background: color, boxShadow: `0 0 4px ${color}` }} />
                           <button
                             onClick={() => onDrillDownCountry?.(country)}
-                            title={`Drill down to ${country} in Live Map`}
+                            title={`在实时地图中查看 ${country}`}
                             style={{ fontSize: 9, fontFamily: MONO, color: "#e5e7eb", background: "none", border: "none", cursor: onDrillDownCountry ? "pointer" : "default", padding: 0, textDecoration: onDrillDownCountry ? "underline dotted" : "none", textUnderlineOffset: 2 }}
                           >{country}</button>
                         </div>
@@ -350,9 +350,9 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                       </div>
                       <ThreatBar value={score} max={100} color={color} />
                       <div style={{ display: "flex", gap: 12, marginTop: 2 }}>
-                        <span style={{ fontSize: 8, fontFamily: MONO, color: "var(--muted-foreground)" }}>TOT:{total}</span>
-                        <span style={{ fontSize: 8, fontFamily: MONO, color: "rgba(248,113,113,0.7)" }}>BRK:{breaking}</span>
-                        <span style={{ fontSize: 8, fontFamily: MONO, color: "rgba(251,146,60,0.7)" }}>NEG:{negative}</span>
+                        <span style={{ fontSize: 8, fontFamily: MONO, color: "var(--muted-foreground)" }}>总计:{total}</span>
+                        <span style={{ fontSize: 8, fontFamily: MONO, color: "rgba(248,113,113,0.7)" }}>突发:{breaking}</span>
+                        <span style={{ fontSize: 8, fontFamily: MONO, color: "rgba(251,146,60,0.7)" }}>负面:{negative}</span>
                       </div>
                     </div>
                   ))}
@@ -361,7 +361,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
 
               {/* Main Chart */}
               <div style={{ padding: 12, background: "var(--card)", border: "1px solid var(--border)" }}>
-                <SectionHeader label="// ARTICLE VOLUME COMPARISON" />
+                <SectionHeader label="// 文章量对比" />
                 <ResponsiveContainer width="100%" height={200}>
                   {chartType === "radar" ? (
                     <RadarChart data={radarData} style={chartStyle}>
@@ -399,10 +399,10 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                       <XAxis dataKey="name" tick={<AxisTick />} axisLine={{ stroke: "oklch(from var(--foreground) l c h / 0.1)" }} tickLine={false} />
                       <YAxis tick={<YTick />} axisLine={false} tickLine={false} width={28} />
                       <Tooltip content={<CustomTooltip />} />
-                      <Bar dataKey="articles" name="Total" radius={[2,2,0,0]}>
+                      <Bar dataKey="articles" name="总计" radius={[2,2,0,0]}>
                         {barData.map((entry, i) => <Cell key={i} fill={entry.color} fillOpacity={0.85} />)}
                       </Bar>
-                      <Bar dataKey="breaking" name="Breaking" radius={[2,2,0,0]} fill="#ef4444" fillOpacity={0.9} />
+                      <Bar dataKey="breaking" name="突发" radius={[2,2,0,0]} fill="#ef4444" fillOpacity={0.9} />
                     </BarChart>
                   )}
                 </ResponsiveContainer>
@@ -411,7 +411,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <div style={{ padding: 12, background: "var(--card)", border: "1px solid var(--border)" }}>
-                <SectionHeader label="// SENTIMENT DISTRIBUTION" />
+                <SectionHeader label="// 情感分布" />
                 <ResponsiveContainer width="100%" height={160}>
                   <BarChart data={sentimentData} style={chartStyle} barGap={1} barCategoryGap="25%">
                     <CartesianGrid strokeDasharray="2 4" stroke="oklch(from var(--foreground) l c h / 0.1)" vertical={false} />
@@ -427,7 +427,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
               </div>
 
               <div style={{ padding: 12, background: "var(--card)", border: "1px solid var(--border)" }}>
-                <SectionHeader label="// 14-DAY ACTIVITY TIMELINE" />
+                <SectionHeader label="// 14 天活动时间线" />
                 <ResponsiveContainer width="100%" height={160}>
                   <LineChart data={timelineData} style={chartStyle}>
                     <CartesianGrid strokeDasharray="2 4" stroke="oklch(from var(--foreground) l c h / 0.1)" />
@@ -464,20 +464,20 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                       <div style={{ width: 3, height: 32, background: `linear-gradient(to bottom, ${color}, ${color}44)`, boxShadow: `0 0 8px ${color}66` }} />
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 13, fontWeight: 600, color: "#e5e7eb" }}>{c}</div>
-                        <div style={{ fontSize: 8, color: "var(--muted-foreground)", fontFamily: MONO, letterSpacing: "0.1em" }}>INTELLIGENCE PROFILE</div>
+                        <div style={{ fontSize: 8, color: "var(--muted-foreground)", fontFamily: MONO, letterSpacing: "0.1em" }}>情报画像</div>
                       </div>
                       {onDrillDownCountry && (
                         <button
                           onClick={() => onDrillDownCountry(c)}
-                          title="View on Live Map"
+                          title="在实时地图中查看"
                           style={{ display: "flex", alignItems: "center", gap: 3, padding: "3px 8px", border: `1px solid ${color}44`, color, fontFamily: MONO, fontSize: 8, background: `${color}0d`, cursor: "pointer" }}
                         >
-                          <Globe size={8} /> LIVE MAP
+                          <Globe size={8} /> 实时地图
                         </button>
                       )}
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6, marginBottom: 10 }}>
-                      {[["ARTICLES", arts.length, color],["BREAKING", arts.filter(a => a.isBreaking).length, "#f87171"],["AVG IMP.", avgImp, "#fbbf24"]].map(([lbl, val, clr]) => (
+                      {[["文章数", arts.length, color],["突发", arts.filter(a => a.isBreaking).length, "#f87171"],["平均影响", avgImp, "#fbbf24"]].map(([lbl, val, clr]) => (
                         <div key={String(lbl)} style={{ textAlign: "center", padding: "6px 4px", background: "var(--card)", border: "1px solid var(--border)" }}>
                           <div style={{ fontSize: 18, fontWeight: 700, color: String(clr) }}>{val}</div>
                           <div style={{ fontSize: 7, color: "var(--muted-foreground)", fontFamily: MONO }}>{lbl}</div>
@@ -522,7 +522,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                         </div>
                       </div>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6, marginBottom: 10 }}>
-                        {[["ARTICLES", arts.length, color],["BREAKING", arts.filter(a => a.isBreaking).length, "#f87171"],["RELIABILITY", ag.reliability ?? "N/A", "#fbbf24"]].map(([lbl, val, clr]) => (
+                        {[["文章数", arts.length, color],["突发", arts.filter(a => a.isBreaking).length, "#f87171"],["可信度", ag.reliability ?? "N/A", "#fbbf24"]].map(([lbl, val, clr]) => (
                           <div key={String(lbl)} style={{ textAlign: "center", padding: "6px 4px", background: "var(--card)", border: "1px solid var(--border)" }}>
                             <div style={{ fontSize: 18, fontWeight: 700, color: String(clr) }}>{val}</div>
                             <div style={{ fontSize: 7, color: "var(--muted-foreground)", fontFamily: MONO }}>{lbl}</div>
@@ -544,7 +544,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                 <table style={{ width: "100%", fontSize: 10, fontFamily: MONO, borderCollapse: "collapse" }}>
                   <thead>
                     <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--card)" }}>
-                      {["SOURCE","COUNTRY","LANG","TYPE","RELIABILITY","BIAS","ARTICLES","ACTION"].map(h => (
+                      {["SOURCE","国家","语言","类型","可信度","立场","文章数","操作"].map(h => (
                         <th key={h} style={{ textAlign: "left", padding: "8px 12px", color: "var(--muted-foreground)", fontWeight: "normal", letterSpacing: "0.15em", fontSize: 8 }}>{h}</th>
                       ))}
                     </tr>
@@ -576,7 +576,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                                 border: isSel ? "1px solid rgba(248,113,113,0.4)" : "1px solid rgba(34,211,238,0.4)",
                                 color: isSel ? "#f87171" : "#22d3ee", background: "transparent"
                               }}>
-                              {isSel ? "REMOVE" : "COMPARE"}
+                              {isSel ? "移除" : "对比"}
                             </button>
                           </td>
                         </tr>
@@ -593,7 +593,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
           <>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <div style={{ padding: 12, background: "var(--card)", border: "1px solid var(--border)" }}>
-                <SectionHeader label="// TOPIC VOLUME ANALYSIS" />
+                <SectionHeader label="// 主题量分析" />
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={ALL_TOPICS.map((t, i) => ({
                     name: t.substring(0, 8),
@@ -604,14 +604,14 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                     <XAxis type="number" tick={<YTick />} axisLine={false} tickLine={false} />
                     <YAxis type="category" dataKey="name" tick={{ fill: "currentColor", fontSize: 8, fontFamily: MONO }} axisLine={false} tickLine={false} width={64} />
                     <Tooltip content={<CustomTooltip />} />
-                    <Bar dataKey="articles" name="Articles" radius={[0,2,2,0]}>
+                    <Bar dataKey="articles" name="文章" radius={[0,2,2,0]}>
                       {ALL_TOPICS.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} fillOpacity={0.85} />)}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
               <div style={{ padding: 12, background: "var(--card)", border: "1px solid var(--border)" }}>
-                <SectionHeader label="// TOPIC COVERAGE RADAR" />
+                <SectionHeader label="// 主题覆盖雷达" />
                 <ResponsiveContainer width="100%" height={220}>
                   <RadarChart data={ALL_TOPICS.map(t => ({
                     subject: t.substring(0, 7),
@@ -620,7 +620,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                     <PolarGrid stroke="oklch(from var(--foreground) l c h / 0.1)" />
                     <PolarAngleAxis dataKey="subject" tick={{ fill: "currentColor", fontSize: 8, fontFamily: MONO }} />
                     <PolarRadiusAxis tick={{ fill: "currentColor", fontSize: 7 }} />
-                    <Radar name="Coverage" dataKey="value" stroke="#22d3ee" fill="#22d3ee" fillOpacity={0.15} strokeWidth={1.5} />
+                    <Radar name="覆盖" dataKey="value" stroke="#22d3ee" fill="#22d3ee" fillOpacity={0.15} strokeWidth={1.5} />
                     <Tooltip content={<CustomTooltip />} />
                   </RadarChart>
                 </ResponsiveContainer>
@@ -635,7 +635,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                 <table style={{ width: "100%", fontSize: 10, fontFamily: MONO, borderCollapse: "collapse" }}>
                   <thead>
                     <tr style={{ borderBottom: "1px solid var(--border)", background: "var(--card)" }}>
-                      {["TOPIC","TOTAL","BREAKING","TOP COUNTRY","COVERAGE"].map(h => (
+                      {["主题","总计","突发","主要国家","覆盖度"].map(h => (
                         <th key={h} style={{ textAlign: "left", padding: "8px 12px", color: "var(--muted-foreground)", fontWeight: "normal", letterSpacing: "0.15em", fontSize: 8 }}>{h}</th>
                       ))}
                     </tr>
@@ -682,7 +682,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                   <XAxis dataKey="name" tick={<AxisTick />} axisLine={{ stroke: "oklch(from var(--foreground) l c h / 0.1)" }} tickLine={false} />
                   <YAxis tick={<YTick />} axisLine={false} tickLine={false} width={28} />
                   <Tooltip content={<CustomTooltip />} />
-                  <Bar dataKey="articles" name="Articles" radius={[2,2,0,0]}>
+                  <Bar dataKey="articles" name="文章" radius={[2,2,0,0]}>
                     {ALL_REGIONS.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} fillOpacity={0.85} />)}
                   </Bar>
                 </BarChart>
@@ -724,8 +724,8 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
             <div style={{ padding: "10px 16px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--card)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <div style={{ width: 3, height: 14, background: "#ef4444", boxShadow: "0 0 8px #ef4444" }} />
-                <span style={{ fontFamily: "Orbitron, monospace", fontSize: 10, fontWeight: 700, color: "#ef4444", letterSpacing: "0.15em" }}>INTELLIGENCE BRIEF</span>
-                <span style={{ fontFamily: MONO, fontSize: 8, color: "var(--muted-foreground)", marginLeft: 8 }}>CLASSIFICATION: UNCLASSIFIED // OSINT</span>
+                <span style={{ fontFamily: "Orbitron, monospace", fontSize: 10, fontWeight: 700, color: "#ef4444", letterSpacing: "0.15em" }}>情报简报</span>
+                <span style={{ fontFamily: MONO, fontSize: 8, color: "var(--muted-foreground)", marginLeft: 8 }}>密级：非密 // 开源情报</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <button

@@ -19,6 +19,10 @@ import { WaitingListModal } from "@/components/WaitingListModal";
 interface VerifyTabProps { region: string; initialArticleId?: number | null; }
 
 type VerifySubPage = "verify" | "narratives" | "fimi";
+const SUBPAGE_ZH: Record<string, string> = {
+  verify: "核查", narratives: "叙事", fimi: "FIMI",
+};
+const subPageZh = (p: string) => SUBPAGE_ZH[p] ?? p.toUpperCase();
 
 // ─── localStorage history types ──────────────────────────────────────────────
 interface HistoryEntry {
@@ -58,61 +62,61 @@ function addHistoryEntry(entry: HistoryEntry) {
 const LAYERS = [
   {
     id: "L1",
-    label: "SOURCE",
-    sublabel: "Data Origin",
+    label: "信源",
+    sublabel: "数据来源",
     color: "#06b6d4",
     icon: Globe,
-    description: "The originating news agency — who published this article, where, and with what editorial stance.",
+    description: "发布该文章的新闻机构 — 谁发布、在哪里发布、持何种编辑立场。",
     fields: ["Agency name", "Country of origin", "Media type", "Bias rating", "Website", "RSS feed URL"],
     critical: false,
   },
   {
     id: "L2",
-    label: "COLLECTION",
-    sublabel: "Ingestion Layer",
+    label: "采集",
+    sublabel: "采集层",
     color: "#8b5cf6",
     icon: Radio,
-    description: "How the article entered the platform — RSS parsing, crawl timestamp, deduplication check.",
+    description: "文章如何进入平台 — RSS 解析、抓取时间戳、去重校验。",
     fields: ["Crawl method", "RSS feed URL", "Crawl timestamp", "Dedup status", "Raw URL stored"],
     critical: false,
   },
   {
     id: "L3",
-    label: "PROCESSING",
-    sublabel: "NLP Engine",
+    label: "处理",
+    sublabel: "NLP 引擎",
     color: "#f59e0b",
     icon: Cpu,
-    description: "Automated analysis applied to the raw text — topic classification, sentiment scoring, country detection, breaking flag.",
+    description: "对原文的自动分析 — 主题分类、情感评分、国家识别、突发标记。",
     fields: ["Topics detected", "Sentiment", "Sentiment score", "Country detected", "Breaking flag", "Importance score"],
     critical: false,
   },
   {
     id: "L4",
-    label: "ENRICHMENT",
-    sublabel: "LLM Extraction",
+    label: "富化",
+    sublabel: "LLM 抽取",
     color: "#ec4899",
     icon: Sparkles,
-    description: "LLM-powered entity extraction — people, organizations, locations, facilities, and events mentioned in the article.",
+    description: "基于 LLM 的实体抽取 — 文中提及的人物、组织、地点、设施与事件。",
     fields: ["Persons", "Organizations", "Locations", "Facilities", "Events"],
     critical: false,
   },
   {
     id: "L5",
-    label: "STORAGE",
-    sublabel: "Intelligence Store",
+    label: "存储",
+    sublabel: "情报库",
     color: "#10b981",
     icon: Database,
-    description: "How the article is persisted — database record ID, facility link records, storage key, creation timestamp.",
+    description: "文章如何持久化 — 数据库记录 ID、设施关联记录、存储键、创建时间戳。",
     fields: ["Article ID", "DB table", "Facility links", "Storage key", "Created at"],
     critical: false,
   },
   {
     id: "L6",
-    label: "DELIVERY",
-    sublabel: "Presentation Layer",
+    label: "交付",
+    sublabel: "展示层",
     color: "#ef4444",
     icon: Layers,
-    description: "Where this article surfaces in the platform — which tabs display it, external link verification, and view/share metrics.",
+    description: "文章在平台中的呈现位置 — 哪些标签页展示它、外链核验状态、浏览与分享指标。",
     fields: ["LIVE map", "FEED reader", "EXPLORE graph", "COMPARE view", "External link", "View count"],
     critical: true, // URL check happens here
   },
@@ -222,7 +226,7 @@ function L3Panel({ article }: { article: any }) {
               style={{ color: TOPIC_COLORS[t] ?? "#94a3b8", borderColor: `${TOPIC_COLORS[t] ?? "#94a3b8"}40`, background: `${TOPIC_COLORS[t] ?? "#94a3b8"}15` }}>
               {t}
             </span>
-          )) : <span className="text-muted-foreground/60 text-[10px]">None detected</span>}
+          )) : <span className="text-muted-foreground/60 text-[10px]">未检测到</span>}
         </div>
       </div>
       <Row icon={<Activity size={11}/>} label="Sentiment"
@@ -269,7 +273,7 @@ function L4Panel({ article }: { article: any }) {
               style={{ color, borderColor: `${color}40`, background: `${color}10` }}>{i}</span>
           ))}
         </div>
-      : <span className="text-muted-foreground/60 text-[10px]">None extracted</span>
+      : <span className="text-muted-foreground/60 text-[10px]">未抽取到</span>
   );
   return (
     <div className="space-y-3">
@@ -319,12 +323,12 @@ function L5Panel({ article }: { article: any }) {
   return (
     <div className="space-y-2">
       <Row icon={<Hash size={11}/>} label="Article ID" value={<span className="font-mono text-green-400 font-bold">#{article.id}</span>} highlight />
-      <Row icon={<Database size={11}/>} label="DB Table" value={<span className="font-mono text-foreground/70">articles</span>} />
+      <Row icon={<Database size={11}/>} label="DB Table" value={<span className="font-mono text-foreground/70">篇文章</span>} />
       <Row icon={<Server size={11}/>} label="Database" value="MySQL / TiDB (cloud)" />
       <Row icon={<Link2 size={11}/>} label="Facility Links"
         value={facilityLinks.length > 0
           ? <span className="text-green-400 font-bold">{facilityLinks.length} linked</span>
-          : <span className="text-muted-foreground/80">None</span>} />
+          : <span className="text-muted-foreground/80">无</span>} />
       <Row icon={<Clock size={11}/>} label="Record Created"
         value={createdAt ? createdAt.toLocaleString() : "—"} />
       {article.storageKey && (
@@ -346,7 +350,7 @@ function L6Panel({ article, urlCheckResult }: { article: any; urlCheckResult?: {
     { tab: "FEED Reader", icon: <FileText size={10}/>, active: true, reason: "Appears in news feed" },
     { tab: "EXPLORE Graph", icon: <Activity size={10}/>, active: (article.entities?.people?.length > 0 || article.entities?.organizations?.length > 0), reason: "Entity nodes in network graph" },
     { tab: "COMPARE View", icon: <BarChart2 size={10}/>, active: true, reason: "Counted in agency/country stats" },
-    { tab: "VERIFY Trail", icon: <CheckCircle2 size={10}/>, active: true, reason: "This provenance view" },
+    { tab: "核查轨迹", icon: <CheckCircle2 size={10}/>, active: true, reason: "当前溯源视图" },
   ];
 
   return (
@@ -419,7 +423,7 @@ function L6Panel({ article, urlCheckResult }: { article: any; urlCheckResult?: {
       </div>
 
       <div className="border-t border-border/60 pt-2">
-        <div className="text-[9px] text-muted-foreground/80 uppercase tracking-wider mb-1.5">Topic Coverage</div>
+        <div className="text-[9px] text-muted-foreground/80 uppercase tracking-wider mb-1.5">主题覆盖</div>
         <div className="text-[10px] text-foreground/60">
           This article contributes to <span className="text-foreground font-bold">{topics.length}</span> topic{topics.length !== 1 ? "s" : ""}: {topics.join(", ") || "GENERAL"}
         </div>
@@ -486,7 +490,7 @@ function HistoryPanel({ onSelect }: { onSelect: (id: number) => void }) {
           <div className="flex flex-col items-center justify-center h-full text-center py-12">
             <History size={24} className="text-muted-foreground/20 mb-3"/>
             <div className="text-xs text-muted-foreground/50">No {view === "all" ? "" : view} verification history yet</div>
-            <div className="text-[10px] text-muted-foreground/30 mt-1">Run the wizard on an article to build history</div>
+            <div className="text-[10px] text-muted-foreground/30 mt-1">对文章执行核查向导以生成历史记录</div>
           </div>
         )}
         {filtered.map(entry => (
@@ -760,7 +764,7 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
               {p === "verify" && <CheckCircle2 size={9}/>}
               {p === "narratives" && <AlertTriangle size={9}/>}
               {p === "fimi" && <Lock size={9}/>}
-              {p === "fimi" ? <>{p.toUpperCase()} <Lock size={8} className="text-red-400/70"/></> : p.toUpperCase()}
+              {p === "fimi" ? <>{subPageZh(p)} <Lock size={8} className="text-red-400/70"/></> : subPageZh(p)}
             </button>
           ))}
         </div>
@@ -790,7 +794,7 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
               {p === "verify" && <CheckCircle2 size={9}/>}
               {p === "narratives" && <AlertTriangle size={9}/>}
               {p === "fimi" && <Lock size={9}/>}
-              {p === "fimi" ? <>{p.toUpperCase()} <Lock size={8} className="text-red-400/70"/></> : p.toUpperCase()}
+              {p === "fimi" ? <>{subPageZh(p)} <Lock size={8} className="text-red-400/70"/></> : subPageZh(p)}
             </button>
           ))}
         </div>
@@ -822,15 +826,15 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
                 {p === "verify" && <CheckCircle2 size={9}/>}
                 {p === "narratives" && <AlertTriangle size={9}/>}
                 {p === "fimi" && <Lock size={9}/>}
-                {p === "fimi" ? <>{p.toUpperCase()} <Lock size={8} className="text-red-400/70"/></> : p.toUpperCase()}
+                {p === "fimi" ? <>{subPageZh(p)} <Lock size={8} className="text-red-400/70"/></> : subPageZh(p)}
               </button>
             ))}
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 size={16} className="text-primary"/>
             <div>
-              <div className="text-sm font-bold text-foreground tracking-wide">Data Provenance Verifier</div>
-              <div className="text-[10px] text-muted-foreground/80">Trace any article through all 6 layers of the intelligence pipeline</div>
+              <div className="text-sm font-bold text-foreground tracking-wide">数据溯源核查</div>
+              <div className="text-[10px] text-muted-foreground/80">追踪任意文章在情报流水线六层中的流转</div>
             </div>
           </div>
           <div className="ml-auto flex items-center gap-2">
@@ -842,7 +846,7 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
                   background: panelView === "wizard" ? "oklch(from var(--foreground) l c h / 0.1)" : "transparent",
                   color: panelView === "wizard" ? "oklch(from var(--foreground) l c h / 0.9)" : "oklch(from var(--foreground) l c h / 0.35)",
                 }}>
-                <ListChecks size={10}/> Wizard
+                <ListChecks size={10}/> 向导
               </button>
               <button onClick={() => setPanelView("history")}
                 className="flex items-center gap-1.5 px-2.5 py-1 rounded text-[10px] font-bold transition-all"
@@ -850,7 +854,7 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
                   background: panelView === "history" ? "oklch(from var(--foreground) l c h / 0.1)" : "transparent",
                   color: panelView === "history" ? "oklch(from var(--foreground) l c h / 0.9)" : "oklch(from var(--foreground) l c h / 0.35)",
                 }}>
-                <History size={10}/> History
+                <History size={10}/> 历史
               </button>
             </div>
             {selectedId && article && panelView === "wizard" && (
@@ -884,14 +888,14 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
             {/* Search */}
             <div className="flex-shrink-0 p-4 border-b border-border/60">
               <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
-                <Search size={9}/> Step 1 — Select an Article
+                <Search size={9}/> 第一步 — 选择文章
               </div>
               <div className="relative">
                 <Search size={12} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60"/>
                 <Input
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  placeholder="Search by title or keyword…"
+                  placeholder="按标题或关键词搜索…"
                   className="pl-8 h-8 text-xs bg-foreground/5 border-border/70 text-foreground placeholder:text-muted-foreground/50 focus:border-primary/50"
                 />
                 {searching && <Loader2 size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/60 animate-spin"/>}
@@ -903,7 +907,7 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
               {!selectedId && debouncedSearch.length >= 2 && (
                 <div className="p-2">
                   {searchResults && searchResults.length === 0 && (
-                    <div className="text-center py-8 text-muted-foreground/60 text-xs">No articles found</div>
+                    <div className="text-center py-8 text-muted-foreground/60 text-xs">未找到文章</div>
                   )}
                   {searchResults?.map(a => {
                     const topics: string[] = (() => { try { return JSON.parse(a.topicsJson ?? "[]"); } catch { return []; } })();
@@ -941,10 +945,10 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
                 <div className="flex flex-col items-center justify-center h-full px-6 text-center">
                   <Search size={28} className="text-muted-foreground/20 mb-3"/>
                   <div className="text-xs text-muted-foreground/60 leading-relaxed">
-                    Type at least 2 characters to search articles by title or keyword
+                    输入至少 2 个字符，按标题或关键词搜索文章
                   </div>
                   <div className="mt-4 text-[10px] text-muted-foreground/40">
-                    Then select an article to trace its full data journey through all 6 pipeline layers
+                    然后选择一篇文章，追踪其在六层流水线中的完整数据路径
                   </div>
                 </div>
               )}
@@ -1031,8 +1035,8 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
             {!selectedId && (
               <div className="flex flex-col items-center justify-center h-full text-center">
                 <div className="mb-8">
-                  <div className="text-lg font-bold text-muted-foreground/40 mb-2">Intelligence Pipeline Architecture</div>
-                  <div className="text-sm text-muted-foreground/30">Select an article to trace its provenance through all 6 layers</div>
+                  <div className="text-lg font-bold text-muted-foreground/40 mb-2">情报流水线架构</div>
+                  <div className="text-sm text-muted-foreground/30">选择一篇文章，追踪其在六层中的溯源路径</div>
                 </div>
                 {/* Static preview of all 6 layers */}
                 <div className="w-full max-w-2xl space-y-2">
@@ -1233,7 +1237,7 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
                           <div className="flex items-start gap-3">
                             <XCircle size={20} className="text-red-400 flex-shrink-0 mt-0.5"/>
                             <div className="flex-1">
-                              <div className="text-sm font-bold text-red-400 mb-1">Verification Failed</div>
+                              <div className="text-sm font-bold text-red-400 mb-1">核查未通过</div>
                               {failureInfo && (
                                 <>
                                   <div className="text-[11px] text-red-400/70 mb-1">
@@ -1285,9 +1289,9 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
                             <Info size={9}/> What you can do
                           </div>
                           <ul className="text-[10px] text-muted-foreground space-y-0.5 list-disc list-inside">
-                            <li><strong className="text-foreground/70">Flag as Unverified</strong> — marks this article in your local history as failed, without removing it from the DB</li>
-                            <li><strong className="text-foreground/70">Remove from DB</strong> — flags it for removal (logs to history; actual deletion requires admin action)</li>
-                            <li>You can still <a href={article.url} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">open the URL</a> manually to check if it loads in your browser</li>
+                            <li><strong className="text-foreground/70">标记为未核实</strong> — marks this article in your local history as failed, without removing it from the DB</li>
+                            <li><strong className="text-foreground/70">从库中移除</strong> — flags it for removal (logs to history; actual deletion requires admin action)</li>
+                            <li>你仍然可以<a href={article.url} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">打开原文链接</a> manually to check if it loads in your browser</li>
                           </ul>
                         </div>
                       </>
@@ -1298,7 +1302,7 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
                           <CheckCircle2 size={20} className="text-green-400 flex-shrink-0"/>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="text-sm font-bold text-green-400">Provenance Verified</span>
+                              <span className="text-sm font-bold text-green-400">溯源已核实</span>
                               {isAlreadyVerified && (
                                 <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-green-500/20 border border-green-500/40 text-[9px] font-bold text-green-300">
                                   <Shield size={8}/> SAVED AS VERIFIED
@@ -1328,7 +1332,7 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
                             <textarea
                               value={verifyNotes}
                               onChange={e => setVerifyNotes(e.target.value)}
-                              placeholder="Optional analyst notes (e.g. cross-checked with Reuters, confirmed by 2 sources)…"
+                              placeholder="分析员备注（选填，如：已与路透交叉核对、两个信源确认）…"
                               className="w-full h-16 text-xs bg-foreground/5 border border-border/70 rounded-lg px-3 py-2 text-foreground placeholder:text-muted-foreground/50 resize-none focus:outline-none focus:border-primary/50"
                             />
                             <Button
@@ -1349,7 +1353,7 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
                           <div className="flex items-center justify-between bg-green-500/8 border border-green-500/20 rounded-xl px-4 py-3">
                             <div className="flex items-center gap-2 text-[11px] text-green-400">
                               <Shield size={12}/>
-                              <span>Article saved in verified registry</span>
+                              <span>文章已存入已核实登记库</span>
                               {verifyNotes && <span className="text-muted-foreground/80">· "{verifyNotes.slice(0, 40)}{verifyNotes.length > 40 ? '…' : ''}"</span>}
                             </div>
                             <Button size="sm" variant="ghost"
@@ -1361,14 +1365,14 @@ export default function VerifyTab({ region, initialArticleId }: VerifyTabProps) 
                             </Button>
                           </div>
                         )}
-                                            </>                    )}                  </div>                )}                {/* ─── NARRATIVE CHECKER ─── always visible after layers revealed, locked for unauthenticated */}                {allLayersRevealed && !urlCheckPending && article && (                  <div className="mt-4 rounded-xl border border-purple-500/30 overflow-hidden">                    <button                      className="w-full flex items-center justify-between px-4 py-3 bg-purple-500/8 hover:bg-purple-500/12 transition-colors"                      onClick={() => {                        if (!isAnalyst) { setWaitingListOpen(true); return; }                        setShowNarrativeChecker(v => !v);                        if (!showNarrativeChecker && !narrativeMatches && !checkNarrativeMutation.isPending) {                          checkNarrativeMutation.mutate({ articleId: article.id, region });                        }                      }}                    >                      <div className="flex items-center gap-2">                        <Microscope size={13} className={isAnalyst ? "text-purple-400" : "text-muted-foreground/40"} />                        <span className={`text-xs font-bold ${isAnalyst ? "text-purple-300" : "text-muted-foreground/50"}`}>Narrative Checker</span>                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 border border-purple-500/30 text-purple-300 font-bold">INTELLIGENCE</span>                        {!isAnalyst && <Lock size={8} className="text-muted-foreground/30" />}                        {isAnalyst && narrativeMatches && (                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-foreground/10 text-muted-foreground/70">{narrativeMatches.length} match{narrativeMatches.length !== 1 ? "es" : ""}</span>                        )}                      </div>                      <div className="flex items-center gap-2">                        <span className="text-[10px] text-muted-foreground/50">{isAnalyst ? (showNarrativeChecker ? "Hide" : "Check which narratives this article supports or contradicts") : "Authenticated analysts can map this article to active narratives"}</span>                        {isAnalyst ? (showNarrativeChecker ? <ChevronDown size={11} className="text-muted-foreground/50" /> : <ChevronRight size={11} className="text-muted-foreground/50" />) : <Lock size={10} className="text-muted-foreground/30" />}                      </div>                    </button>                    {!isAnalyst && (                      <div className="px-4 py-3 border-t border-purple-500/15 bg-foreground/2">                        <div className="flex items-start gap-3">                          <div className="w-8 h-8 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">                            <Lock size={12} className="text-purple-400/60" />                          </div>                          <div>                            <p className="text-xs font-semibold text-foreground/60 mb-1">Narrative Intelligence — Analyst Access Required</p>                            <p className="text-[10px] text-muted-foreground/50 leading-relaxed mb-2">The Narrative Checker uses a scientific multi-step pipeline (entity extraction → keyword frequency analysis → semantic similarity scoring → LLM evidence reasoning) to map this article to active intelligence narratives tracked in the {region} region. Each match is scored 0–100 and classified as <em>supports</em>, <em>contradicts</em>, or <em>contextualises</em>.</p>                            <Button size="sm" variant="outline" className="h-6 px-3 text-[10px] border-purple-500/30 text-purple-300 hover:bg-purple-500/10" onClick={() => setWaitingListOpen(true)}>
-                              <Lock size={9} className="mr-1.5" /> Only authorised users can use this feature.                            </Button>                          </div>                        </div>                      </div>                    )}                    {isAnalyst && showNarrativeChecker && (                      <div className="p-4 border-t border-purple-500/20 space-y-3">                        <p className="text-[10px] text-muted-foreground/60 leading-relaxed">                          This analysis uses a <strong className="text-muted-foreground/80">scientific multi-step method</strong>: entity extraction → keyword frequency analysis → semantic similarity scoring → LLM-based evidence reasoning. Each match is scored 0–100 and classified as <em>supports</em>, <em>contradicts</em>, or <em>contextualises</em>.                        </p>                        {checkNarrativeMutation.isPending && (                          <div className="flex flex-col items-center justify-center py-8 gap-3">                            <div className="relative w-10 h-10">                              <div className="absolute inset-0 rounded-full border-2 border-purple-500/20 animate-ping" />                              <div className="absolute inset-1 rounded-full border-2 border-purple-500/30 animate-spin" />                              <Microscope size={14} className="absolute inset-0 m-auto text-purple-400" />                            </div>                            <div className="text-center">                              <p className="text-xs text-muted-foreground/60">Analysing against active narratives…</p>                              <p className="text-[10px] text-muted-foreground/40 mt-0.5">Entity extraction → Keyword matching → LLM reasoning</p>                            </div>                          </div>                        )}                        {narrativeMatches && narrativeMatches.length === 0 && (                          <div className="flex flex-col items-center justify-center py-6 text-center">                            <Shield size={20} className="text-muted-foreground/20 mb-2" />                            <p className="text-xs text-muted-foreground/50">No strong narrative matches found</p>                            <p className="text-[10px] text-muted-foreground/30 mt-1">This article does not appear to support or contradict any tracked narratives in the {region} region.</p>                          </div>                        )}                        {narrativeMatches && narrativeMatches.length > 0 && (                          <div className="space-y-2">                            {narrativeMatches.map((m: any) => {                              const supportColor = m.supportType === "supports" ? "#ef4444" : m.supportType === "contradicts" ? "#22c55e" : "#60a5fa";                              const supportLabel = m.supportType === "supports" ? "Supports" : m.supportType === "contradicts" ? "Contradicts" : "Contextualises";                              const pct = Math.round(m.relevanceScore);                              const barColor = pct >= 80 ? "#ef4444" : pct >= 60 ? "#f97316" : pct >= 40 ? "#f59e0b" : "#94a3b8";                              return (                                <div key={m.narrativeId} className="rounded-lg border border-border/50 p-3" style={{ background: "oklch(from var(--foreground) l c h / 0.03)" }}>                                  <div className="flex items-start justify-between gap-2 mb-2">                                    <div className="flex-1 min-w-0">                                      <div className="text-[10px] font-bold text-foreground/80 leading-snug">{m.narrativeTitle}</div>                                      <div className="text-[9px] text-muted-foreground/50 mt-0.5">{m.narrativeRegion} · {m.narrativeCategory}</div>                                    </div>                                    <div className="flex flex-col items-end gap-1 flex-shrink-0">                                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: supportColor + "20", color: supportColor }}>{supportLabel}</span>                                      <span className="text-[9px] font-mono" style={{ color: barColor }}>{pct}% match</span>                                    </div>                                  </div>                                  <div className="h-1 rounded-full bg-foreground/10 overflow-hidden mb-2">                                    <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: barColor }} />                                  </div>                                  {m.llmReasoning && (                                    <p className="text-[10px] text-muted-foreground/60 italic leading-relaxed border-l-2 border-border/50 pl-2 mb-1">{m.llmReasoning}</p>                                  )}                                  {m.matchedKeywords && m.matchedKeywords.length > 0 && (                                    <div className="flex flex-wrap gap-1">                                      {m.matchedKeywords.slice(0, 5).map((k: string) => (                                        <span key={k} className="text-[8px] px-1 py-0.5 rounded bg-green-500/10 text-green-400 border border-green-500/20">{k}</span>                                      ))}                                      {m.matchedEntities && m.matchedEntities.slice(0, 4).map((e: string) => (                                        <span key={e} className="text-[8px] px-1 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">{e}</span>                                      ))}                                    </div>                                  )}                                </div>                              );                            })}                          </div>                        )}                        <div className="flex items-center justify-between pt-1">                          <p className="text-[9px] text-muted-foreground/40">Results are saved to the narrative evidence registry for future reference.</p>                          <Button size="sm" variant="ghost"                            className="h-6 px-2 text-[9px] text-purple-400/60 hover:text-purple-400"                            onClick={() => { setNarrativeMatches(null); checkNarrativeMutation.mutate({ articleId: article.id, region }); }}                            disabled={checkNarrativeMutation.isPending}                          >                            <RefreshCw size={9} className="mr-1" /> Re-check                          </Button>                        </div>                      </div>                    )}                  </div>                )}                {/* URL check still pending after all layers revealed */}
+                                            </>                    )}                  </div>                )}                {/* ─── NARRATIVE CHECKER ─── always visible after layers revealed, locked for unauthenticated */}                {allLayersRevealed && !urlCheckPending && article && (                  <div className="mt-4 rounded-xl border border-purple-500/30 overflow-hidden">                    <button                      className="w-full flex items-center justify-between px-4 py-3 bg-purple-500/8 hover:bg-purple-500/12 transition-colors"                      onClick={() => {                        if (!isAnalyst) { setWaitingListOpen(true); return; }                        setShowNarrativeChecker(v => !v);                        if (!showNarrativeChecker && !narrativeMatches && !checkNarrativeMutation.isPending) {                          checkNarrativeMutation.mutate({ articleId: article.id, region });                        }                      }}                    >                      <div className="flex items-center gap-2">                        <Microscope size={13} className={isAnalyst ? "text-purple-400" : "text-muted-foreground/40"} />                        <span className={`text-xs font-bold ${isAnalyst ? "text-purple-300" : "text-muted-foreground/50"}`}>叙事核查</span>                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/20 border border-purple-500/30 text-purple-300 font-bold">情报</span>                        {!isAnalyst && <Lock size={8} className="text-muted-foreground/30" />}                        {isAnalyst && narrativeMatches && (                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-foreground/10 text-muted-foreground/70">{narrativeMatches.length} match{narrativeMatches.length !== 1 ? "es" : ""}</span>                        )}                      </div>                      <div className="flex items-center gap-2">                        <span className="text-[10px] text-muted-foreground/50">{isAnalyst ? (showNarrativeChecker ? "Hide" : "Check which narratives this article supports or contradicts") : "Authenticated analysts can map this article to active narratives"}</span>                        {isAnalyst ? (showNarrativeChecker ? <ChevronDown size={11} className="text-muted-foreground/50" /> : <ChevronRight size={11} className="text-muted-foreground/50" />) : <Lock size={10} className="text-muted-foreground/30" />}                      </div>                    </button>                    {!isAnalyst && (                      <div className="px-4 py-3 border-t border-purple-500/15 bg-foreground/2">                        <div className="flex items-start gap-3">                          <div className="w-8 h-8 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">                            <Lock size={12} className="text-purple-400/60" />                          </div>                          <div>                            <p className="text-xs font-semibold text-foreground/60 mb-1">Narrative Intelligence — Analyst Access Required</p>                            <p className="text-[10px] text-muted-foreground/50 leading-relaxed mb-2">The Narrative Checker uses a scientific multi-step pipeline (entity extraction → keyword frequency analysis → semantic similarity scoring → LLM evidence reasoning) to map this article to active intelligence narratives tracked in the {region} region. Each match is scored 0–100 and classified as <em>支持</em>, <em>反驳</em>, or <em>补充背景</em>.</p>                            <Button size="sm" variant="outline" className="h-6 px-3 text-[10px] border-purple-500/30 text-purple-300 hover:bg-purple-500/10" onClick={() => setWaitingListOpen(true)}>
+                              <Lock size={9} className="mr-1.5" /> Only authorised users can use this feature.                            </Button>                          </div>                        </div>                      </div>                    )}                    {isAnalyst && showNarrativeChecker && (                      <div className="p-4 border-t border-purple-500/20 space-y-3">                        <p className="text-[10px] text-muted-foreground/60 leading-relaxed">                          This analysis uses a <strong className="text-muted-foreground/80">科学的多步方法</strong>: entity extraction → keyword frequency analysis → semantic similarity scoring → LLM-based evidence reasoning. Each match is scored 0–100 and classified as <em>支持</em>, <em>反驳</em>, or <em>补充背景</em>.                        </p>                        {checkNarrativeMutation.isPending && (                          <div className="flex flex-col items-center justify-center py-8 gap-3">                            <div className="relative w-10 h-10">                              <div className="absolute inset-0 rounded-full border-2 border-purple-500/20 animate-ping" />                              <div className="absolute inset-1 rounded-full border-2 border-purple-500/30 animate-spin" />                              <Microscope size={14} className="absolute inset-0 m-auto text-purple-400" />                            </div>                            <div className="text-center">                              <p className="text-xs text-muted-foreground/60">Analysing against active narratives…</p>                              <p className="text-[10px] text-muted-foreground/40 mt-0.5">Entity extraction → Keyword matching → LLM reasoning</p>                            </div>                          </div>                        )}                        {narrativeMatches && narrativeMatches.length === 0 && (                          <div className="flex flex-col items-center justify-center py-6 text-center">                            <Shield size={20} className="text-muted-foreground/20 mb-2" />                            <p className="text-xs text-muted-foreground/50">未发现明显的叙事匹配</p>                            <p className="text-[10px] text-muted-foreground/30 mt-1">This article does not appear to support or contradict any tracked narratives in the {region} region.</p>                          </div>                        )}                        {narrativeMatches && narrativeMatches.length > 0 && (                          <div className="space-y-2">                            {narrativeMatches.map((m: any) => {                              const supportColor = m.supportType === "supports" ? "#ef4444" : m.supportType === "contradicts" ? "#22c55e" : "#60a5fa";                              const supportLabel = m.supportType === "supports" ? "Supports" : m.supportType === "contradicts" ? "Contradicts" : "Contextualises";                              const pct = Math.round(m.relevanceScore);                              const barColor = pct >= 80 ? "#ef4444" : pct >= 60 ? "#f97316" : pct >= 40 ? "#f59e0b" : "#94a3b8";                              return (                                <div key={m.narrativeId} className="rounded-lg border border-border/50 p-3" style={{ background: "oklch(from var(--foreground) l c h / 0.03)" }}>                                  <div className="flex items-start justify-between gap-2 mb-2">                                    <div className="flex-1 min-w-0">                                      <div className="text-[10px] font-bold text-foreground/80 leading-snug">{m.narrativeTitle}</div>                                      <div className="text-[9px] text-muted-foreground/50 mt-0.5">{m.narrativeRegion} · {m.narrativeCategory}</div>                                    </div>                                    <div className="flex flex-col items-end gap-1 flex-shrink-0">                                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded" style={{ background: supportColor + "20", color: supportColor }}>{supportLabel}</span>                                      <span className="text-[9px] font-mono" style={{ color: barColor }}>{pct}% match</span>                                    </div>                                  </div>                                  <div className="h-1 rounded-full bg-foreground/10 overflow-hidden mb-2">                                    <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: barColor }} />                                  </div>                                  {m.llmReasoning && (                                    <p className="text-[10px] text-muted-foreground/60 italic leading-relaxed border-l-2 border-border/50 pl-2 mb-1">{m.llmReasoning}</p>                                  )}                                  {m.matchedKeywords && m.matchedKeywords.length > 0 && (                                    <div className="flex flex-wrap gap-1">                                      {m.matchedKeywords.slice(0, 5).map((k: string) => (                                        <span key={k} className="text-[8px] px-1 py-0.5 rounded bg-green-500/10 text-green-400 border border-green-500/20">{k}</span>                                      ))}                                      {m.matchedEntities && m.matchedEntities.slice(0, 4).map((e: string) => (                                        <span key={e} className="text-[8px] px-1 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">{e}</span>                                      ))}                                    </div>                                  )}                                </div>                              );                            })}                          </div>                        )}                        <div className="flex items-center justify-between pt-1">                          <p className="text-[9px] text-muted-foreground/40">结果已存入叙事证据库以备查阅。</p>                          <Button size="sm" variant="ghost"                            className="h-6 px-2 text-[9px] text-purple-400/60 hover:text-purple-400"                            onClick={() => { setNarrativeMatches(null); checkNarrativeMutation.mutate({ articleId: article.id, region }); }}                            disabled={checkNarrativeMutation.isPending}                          >                            <RefreshCw size={9} className="mr-1" /> Re-check                          </Button>                        </div>                      </div>                    )}                  </div>                )}                {/* URL check still pending after all layers revealed */}
                 {allLayersRevealed && urlCheckPending && (
                   <div className="mt-6 bg-foreground/3 border border-border/60 rounded-xl p-4 flex items-center gap-3">
                     <Loader2 size={16} className="animate-spin text-primary flex-shrink-0"/>
                     <div>
                       <div className="text-sm font-medium text-foreground/70">Verifying source URL…</div>
-                      <div className="text-[10px] text-muted-foreground/80">Probing the article link to confirm it is reachable and contains content</div>
+                      <div className="text-[10px] text-muted-foreground/80">正在探测文章链接，确认可访问且有内容</div>
                     </div>
                   </div>
                 )}

@@ -18,12 +18,12 @@ import {
 interface DataTabProps { region: string; }
 
 const ARCHITECTURE_LAYERS = [
-  { id: "sources", label: "DATA SOURCES", color: "#06b6d4", icon: <Globe size={14} />, description: "101 MENA news agencies, UN agencies, OSINT feeds, satellite data", items: ["Al Jazeera", "Reuters MENA", "AFP", "BBC Arabic", "UN OCHA", "ACLED", "OpenStreetMap", "UNHCR", "World Bank", "SIPRI"], count: 101, status: "active" },
-  { id: "ingestion", label: "INGESTION LAYER", color: "#8b5cf6", icon: <Radio size={14} />, description: "RSS crawlers, API connectors, web scrapers, Google News RSS", items: ["RSS Parser", "API Gateway", "Web Scraper", "Google News", "GDELT Feed", "Twitter API", "Telegram Monitor"], count: 7, status: "active" },
-  { id: "processing", label: "PROCESSING ENGINE", color: "#f59e0b", icon: <Cpu size={14} />, description: "NLP entity extraction, sentiment analysis, topic classification, deduplication", items: ["Entity Extractor", "Sentiment Engine", "Topic Classifier", "Deduplicator", "Geo-Tagger", "Facility Linker"], count: 6, status: "active" },
-  { id: "storage", label: "INTELLIGENCE STORE", color: "#10b981", icon: <Database size={14} />, description: "MySQL database, S3 object storage, graph relationships", items: ["Articles DB", "Facilities DB", "Agencies DB", "Graph Store", "Notifications", "Audit Log"], count: 6, status: "active" },
-  { id: "analytics", label: "ANALYTICS LAYER", color: "#ef4444", icon: <BarChart2 size={14} />, description: "Real-time statistics, trend detection, threat scoring, network analysis", items: ["Trend Engine", "Threat Scorer", "Network Analyzer", "Timeline Builder", "Correlation Engine"], count: 5, status: "active" },
-  { id: "presentation", label: "PRESENTATION LAYER", color: "#ec4899", icon: <Layers size={14} />, description: "Live map, network graph, data explorer, comparison tools, news feed", items: ["LIVE Map", "EXPLORE Graph", "COMPARE View", "FEED Reader", "DATA Export"], count: 5, status: "active" },
+  { id: "sources", label: "数据源", color: "#06b6d4", icon: <Globe size={14} />, description: "101 家中东新闻机构、联合国机构、开源情报源、卫星数据", items: ["Al Jazeera", "Reuters MENA", "AFP", "BBC Arabic", "UN OCHA", "ACLED", "OpenStreetMap", "UNHCR", "World Bank", "SIPRI"], count: 101, status: "active" },
+  { id: "ingestion", label: "采集层", color: "#8b5cf6", icon: <Radio size={14} />, description: "RSS 爬虫、API 连接器、网页抓取、谷歌新闻 RSS", items: ["RSS Parser", "API Gateway", "Web Scraper", "Google News", "GDELT Feed", "Twitter API", "Telegram Monitor"], count: 7, status: "active" },
+  { id: "processing", label: "处理引擎", color: "#f59e0b", icon: <Cpu size={14} />, description: "NLP 实体抽取、情感分析、主题分类、去重", items: ["Entity Extractor", "Sentiment Engine", "Topic Classifier", "Deduplicator", "Geo-Tagger", "Facility Linker"], count: 6, status: "active" },
+  { id: "storage", label: "情报存储", color: "#10b981", icon: <Database size={14} />, description: "MySQL 数据库、S3 对象存储、图关系", items: ["Articles DB", "Facilities DB", "Agencies DB", "Graph Store", "Notifications", "Audit Log"], count: 6, status: "active" },
+  { id: "analytics", label: "分析层", color: "#ef4444", icon: <BarChart2 size={14} />, description: "实时统计、趋势检测、威胁评分、网络分析", items: ["Trend Engine", "Threat Scorer", "Network Analyzer", "Timeline Builder", "Correlation Engine"], count: 5, status: "active" },
+  { id: "presentation", label: "展示层", color: "#ec4899", icon: <Layers size={14} />, description: "实时地图、关系图谱、数据浏览器、对比工具、情报流", items: ["LIVE Map", "EXPLORE Graph", "COMPARE View", "FEED Reader", "DATA Export"], count: 5, status: "active" },
 ];
 
 const MENA_POPULATION_DATA = [
@@ -59,16 +59,16 @@ const FACILITY_ICONS: Record<string, React.ReactNode> = {
 // Google News URL builder — region-aware geo-targeting
 function googleNewsUrl(query: string, region = "MENA") {
   const regionGeoMap: Record<string, { gl: string; label: string }> = {
-    'MENA':               { gl: 'AE', label: 'Middle East' },
-    'Europe':             { gl: 'GB', label: 'Europe' },
-    'East Asia':          { gl: 'JP', label: 'East Asia' },
-    'Asia-Pacific':       { gl: 'AU', label: 'Asia Pacific' },
-    'South Asia':         { gl: 'IN', label: 'South Asia' },
-    'Central Asia':       { gl: 'KZ', label: 'Central Asia' },
-    'Sub-Saharan Africa': { gl: 'ZA', label: 'Sub-Saharan Africa' },
-    'North Africa':       { gl: 'MA', label: 'North Africa' },
-    'Americas':           { gl: 'US', label: 'Americas' },
-    'Latin America':      { gl: 'BR', label: 'Latin America' },
+    'MENA':               { gl: 'AE', label: '中东' },
+    'Europe':             { gl: 'GB', label: '欧洲' },
+    'East Asia':          { gl: 'JP', label: '东亚' },
+    'Asia-Pacific':       { gl: 'AU', label: '亚太' },
+    'South Asia':         { gl: 'IN', label: '南亚' },
+    'Central Asia':       { gl: 'KZ', label: '中亚' },
+    'Sub-Saharan Africa': { gl: 'ZA', label: '撒哈拉以南非洲' },
+    'North Africa':       { gl: 'MA', label: '北非' },
+    'Americas':           { gl: 'US', label: '美洲' },
+    'Latin America':      { gl: 'BR', label: '拉丁美洲' },
     'Global':             { gl: 'US', label: '' },
   };
   const geo = regionGeoMap[region] ?? { gl: 'US', label: region };
@@ -77,14 +77,14 @@ function googleNewsUrl(query: string, region = "MENA") {
 }
 
 const GOOGLE_NEWS_TOPICS = [
-  { label: "War & Conflict", query: "war conflict military" },
-  { label: "Economy", query: "economy trade sanctions" },
-  { label: "Politics", query: "politics government elections" },
-  { label: "Energy", query: "oil gas energy pipeline" },
-  { label: "Diplomacy", query: "diplomacy foreign policy treaty" },
-  { label: "Humanitarian", query: "humanitarian refugees crisis" },
-  { label: "Security", query: "security terrorism threat" },
-  { label: "Nuclear", query: "nuclear weapons program" },
+  { label: "战争冲突", query: "war conflict military" },
+  { label: "经济", query: "economy trade sanctions" },
+  { label: "政治", query: "politics government elections" },
+  { label: "能源", query: "oil gas energy pipeline" },
+  { label: "外交", query: "diplomacy foreign policy treaty" },
+  { label: "人道", query: "humanitarian refugees crisis" },
+  { label: "安全", query: "security terrorism threat" },
+  { label: "核问题", query: "nuclear weapons program" },
 ];
 
 // ── Agency Coverage Matrix — professional stacked bar chart ──────────────────
@@ -415,7 +415,7 @@ function ArcDiagram({
               color: !filterCountry ? '#fff' : '#94a3b8',
               border: `1px solid ${!filterCountry ? '#06b6d4' : 'rgba(71,85,105,0.4)'}`,
             }}
-          >ALL</button>
+          >全部</button>
           {allCountries.map(c => (
             <button
               key={c}
@@ -599,7 +599,7 @@ function NetworkFlowSection({ region, articleStats, topicDist }: { region: strin
     <div className="p-6 h-full flex flex-col gap-4 overflow-y-auto">
       {/* Header */}
       <div className="flex-shrink-0">
-        <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">NEWS FLOW NETWORK</h2>
+        <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">新闻流网络</h2>
         <p className="text-xs text-muted-foreground">
           {articleStats?.total ?? 0} articles · {region} · Country co-mention chords + source-to-topic flow
         </p>
@@ -610,11 +610,11 @@ function NetworkFlowSection({ region, articleStats, topicDist }: { region: strin
         {/* Tactical co-mention arc diagram */}
         <div className="intel-card p-3 flex flex-col" style={{ flex: "0 0 55%" }}>
           <div className="flex items-center justify-between mb-2 flex-shrink-0">
-            <div className="text-[10px] font-bold text-primary tracking-wider">COUNTRY CO-MENTION NETWORK</div>
+            <div className="text-[10px] font-bold text-primary tracking-wider">国家共现网络</div>
             <button
               onClick={() => setExpandNetwork(true)}
               className="text-[8px] px-1.5 py-0.5 rounded border border-foreground/20 text-muted-foreground hover:text-foreground hover:border-foreground/40 transition-all"
-              title="Expand"
+              title="展开"
             >&#x26F6;</button>
           </div>
           <div className="flex-1" style={{ minHeight: 0 }}>
@@ -639,7 +639,7 @@ function NetworkFlowSection({ region, articleStats, topicDist }: { region: strin
             <button
               onClick={() => setExpandSankey(true)}
               className="text-[8px] px-1.5 py-0.5 rounded border border-foreground/20 text-muted-foreground hover:text-foreground hover:border-foreground/40 transition-all"
-              title="Expand"
+              title="展开"
             >&#x26F6;</button>
           </div>
           <div className="flex-1" style={{ minHeight: 0 }}>
@@ -713,7 +713,7 @@ function NetworkFlowSection({ region, articleStats, topicDist }: { region: strin
             </div>
           ) : (
             <div className="flex-shrink-0 px-4 py-2 border-b border-border/30 bg-muted/10">
-              <span className="text-[9px] text-muted-foreground italic">Click any row to inspect the connection in detail</span>
+              <span className="text-[9px] text-muted-foreground italic">点击任意行查看连接详情</span>
             </div>
           )}
           <div className="overflow-x-auto overflow-y-auto" style={{ maxHeight: 200 }}>
@@ -721,10 +721,10 @@ function NetworkFlowSection({ region, articleStats, topicDist }: { region: strin
               <thead className="sticky top-0 bg-card z-10">
                 <tr className="border-b border-border bg-muted/30">
                   <th className="text-left px-3 py-2 text-[9px] text-muted-foreground font-mono">#</th>
-                  <th className="text-left px-3 py-2 text-[9px] text-muted-foreground font-mono">FROM</th>
+                  <th className="text-left px-3 py-2 text-[9px] text-muted-foreground font-mono">来源</th>
                   <th className="text-left px-3 py-2 text-[9px] text-muted-foreground font-mono">TO</th>
-                  <th className="text-right px-3 py-2 text-[9px] text-muted-foreground font-mono">CO-MENTIONS</th>
-                  <th className="text-left px-3 py-2 text-[9px] text-muted-foreground font-mono">TOPICS</th>
+                  <th className="text-right px-3 py-2 text-[9px] text-muted-foreground font-mono">共现次数</th>
+                  <th className="text-left px-3 py-2 text-[9px] text-muted-foreground font-mono">主题</th>
                   <th className="text-right px-3 py-2 text-[9px] text-muted-foreground font-mono">%</th>
                 </tr>
               </thead>
@@ -761,7 +761,7 @@ function NetworkFlowSection({ region, articleStats, topicDist }: { region: strin
 
         {/* Country volume ranking */}
         <div className="intel-card p-4 flex-shrink-0" style={{ width: 200 }}>
-          <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">COUNTRY VOLUME RANK</div>
+          <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">国家报道量排名</div>
           <div className="space-y-2">
             {Object.entries(countryVolume)
               .sort(([, a], [, b]) => b - a).slice(0, 10)
@@ -864,7 +864,7 @@ function AnalyticsSection({ region, articleStats, topicDist }: {
   return (
     <div className="p-6 overflow-y-auto h-full">
       <div className="mb-5">
-        <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">INTELLIGENCE ANALYTICS</h2>
+        <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">情报分析</h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
           Statistical analysis of {articleStats?.total ?? 0} articles across the {region} region.
           Trend detection, sentiment tracking, topic distribution, and country intelligence heatmap.
@@ -874,10 +874,10 @@ function AnalyticsSection({ region, articleStats, topicDist }: {
       {/* KPI row */}
       <div className="grid grid-cols-4 gap-3 mb-6">
         {[
-          { label: "TOTAL ARTICLES", value: articleStats?.total ?? 0, color: "#06b6d4", icon: <FileText size={14} /> },
-          { label: "BREAKING NEWS", value: articleStats?.breaking ?? 0, color: "#ef4444", icon: <AlertTriangle size={14} /> },
-          { label: "TOPICS TRACKED", value: topicDist?.length ?? 8, color: "#8b5cf6", icon: <Activity size={14} /> },
-          { label: "AVG SENTIMENT", value: "-0.31", color: "#f59e0b", icon: <TrendingUp size={14} /> },
+          { label: "文章总数", value: articleStats?.total ?? 0, color: "#06b6d4", icon: <FileText size={14} /> },
+          { label: "突发新闻", value: articleStats?.breaking ?? 0, color: "#ef4444", icon: <AlertTriangle size={14} /> },
+          { label: "追踪主题", value: topicDist?.length ?? 8, color: "#8b5cf6", icon: <Activity size={14} /> },
+          { label: "平均情感", value: "-0.31", color: "#f59e0b", icon: <TrendingUp size={14} /> },
         ].map(kpi => (
           <div key={kpi.label} className="intel-card p-4">
             <div className="flex items-center gap-2 mb-2" style={{ color: kpi.color }}>
@@ -949,7 +949,7 @@ function AnalyticsSection({ region, articleStats, topicDist }: {
           </div>
         </div>
         <div className="intel-card p-4">
-          <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">TOPIC DISTRIBUTION RADAR</div>
+          <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">主题分布雷达</div>
           <ResponsiveContainer width="100%" height={180}>
             <RadarChart data={radarData} cx="50%" cy="50%" outerRadius={70}>
               <PolarGrid stroke="var(--border)" />
@@ -980,7 +980,7 @@ function AnalyticsSection({ region, articleStats, topicDist }: {
 
       {/* Country Heatmap */}
       <div className="intel-card p-4">
-        <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">COUNTRY INTELLIGENCE HEATMAP</div>
+        <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">国家情报热力图</div>
         <div className="space-y-2">
           {countryHeat.map(c => (
             <div key={c.country} className="flex items-center gap-3">
@@ -1134,19 +1134,19 @@ export default function DataTab({ region }: DataTabProps) {
         <div className="px-3 py-3 border-b border-border">
           <div className="flex items-center gap-2">
             <Database size={12} className="text-primary" />
-            <span className="text-xs font-bold text-primary tracking-wider">DATA EXPLORER</span>
+            <span className="text-xs font-bold text-primary tracking-wider">数据浏览器</span>
           </div>
         </div>
         <nav className="flex-1 p-2 space-y-1">
           {[
-            { id: "architecture", label: "Architecture", icon: <Layers size={11} />, badge: null },
-            { id: "population", label: "Population", icon: <Users size={11} />, badge: `${populationData.length}` },
-            { id: "sources", label: "UN Sources", icon: <Shield size={11} />, badge: `${unSources?.length ?? 0}` },
-            { id: "agencies", label: "News Agencies", icon: <Radio size={11} />, badge: `${agencies?.length ?? 0}` },
-            { id: "facilities", label: "Facilities", icon: <Building2 size={11} />, badge: `${facilityStats?.total ?? 0}` },
-            { id: "google", label: "Google News", icon: <Globe size={11} />, badge: null },
-            { id: "network", label: "News Flow", icon: <Activity size={11} />, badge: "NEW" },
-            { id: "analytics", label: "Analytics", icon: <BarChart2 size={11} />, badge: "HOT" },
+            { id: "architecture", label: "架构", icon: <Layers size={11} />, badge: null },
+            { id: "population", label: "人口", icon: <Users size={11} />, badge: `${populationData.length}` },
+            { id: "sources", label: "联合国数据源", icon: <Shield size={11} />, badge: `${unSources?.length ?? 0}` },
+            { id: "agencies", label: "新闻机构", icon: <Radio size={11} />, badge: `${agencies?.length ?? 0}` },
+            { id: "facilities", label: "设施", icon: <Building2 size={11} />, badge: `${facilityStats?.total ?? 0}` },
+            { id: "google", label: "谷歌新闻", icon: <Globe size={11} />, badge: null },
+            { id: "network", label: "新闻流", icon: <Activity size={11} />, badge: "新" },
+            { id: "analytics", label: "分析", icon: <BarChart2 size={11} />, badge: "热" },
           ].map(item => (
             <button
               key={item.id}
@@ -1170,11 +1170,11 @@ export default function DataTab({ region }: DataTabProps) {
 
         {/* Quick Stats */}
         <div className="p-3 border-t border-border space-y-2">
-          <div className="text-[9px] font-mono text-muted-foreground tracking-widest mb-2">// SYSTEM STATS</div>
+          <div className="text-[9px] font-mono text-muted-foreground tracking-widest mb-2">// 系统统计</div>
           {[
-            { label: "Articles", value: articleStats?.total ?? 0, color: "text-primary" },
-            { label: "Breaking", value: articleStats?.breaking ?? 0, color: "text-red-400" },
-            { label: "Facilities", value: facilityStats?.total ?? 0, color: "text-yellow-400" },
+            { label: "文章", value: articleStats?.total ?? 0, color: "text-primary" },
+            { label: "突发", value: articleStats?.breaking ?? 0, color: "text-red-400" },
+            { label: "设施", value: facilityStats?.total ?? 0, color: "text-yellow-400" },
           ].map(s => (
             <div key={s.label} className="flex items-center justify-between">
               <span className="text-[10px] text-muted-foreground">{s.label}</span>
@@ -1191,9 +1191,9 @@ export default function DataTab({ region }: DataTabProps) {
         {activeSection === "architecture" && (
           <div className="p-6">
             <div className="mb-5">
-              <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">DATA ARCHITECTURE</h2>
+              <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">数据架构</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Intelligence pipeline — from raw sources to actionable insights.
+                情报流水线 — 从原始信源到可用洞察
               </p>
             </div>
             <div className="space-y-3 mb-8">
@@ -1252,7 +1252,7 @@ export default function DataTab({ region }: DataTabProps) {
                       <div className="flex-1 text-xs text-muted-foreground">{layer.description}</div>
                       <div className="flex-shrink-0 px-2 py-1 rounded text-[10px] font-bold font-mono"
                         style={{ background: `${layer.color}20`, color: layer.color }}>
-                        {layer.count} modules
+                        {layer.count} 个模块
                       </div>
                       <div className="flex items-center gap-1 flex-shrink-0">
                         <div className="w-2 h-2 rounded-full"
@@ -1261,7 +1261,7 @@ export default function DataTab({ region }: DataTabProps) {
                             boxShadow: isSpotlit || isSelected ? "0 0 8px #10b981" : undefined,
                             transition: "box-shadow 1.0s cubic-bezier(0.4,0,0.2,1)",
                           }} />
-                        <span className="text-[9px] text-muted-foreground font-mono uppercase">active</span>
+                        <span className="text-[9px] text-muted-foreground font-mono uppercase">运行中</span>
                       </div>
                       <ChevronRight size={12} className="text-muted-foreground flex-shrink-0"
                         style={{ transform: isSelected ? "rotate(90deg)" : undefined, transition: "transform 0.2s" }} />
@@ -1298,7 +1298,7 @@ export default function DataTab({ region }: DataTabProps) {
                 className="flex items-center gap-2 px-4 py-2.5 rounded border border-primary/40 bg-primary/10 hover:bg-primary/20 transition-all text-xs font-bold text-primary tracking-wider"
               >
                 <Cpu size={13} />
-                {showModules ? "HIDE SYSTEM MODULES" : "SHOW SYSTEM MODULES"}
+                {showModules ? "收起系统模块" : "查看系统模块"}
                 <ChevronRight size={12} style={{ transform: showModules ? "rotate(90deg)" : undefined, transition: "transform 0.2s" }} />
               </button>
 
@@ -1333,9 +1333,9 @@ export default function DataTab({ region }: DataTabProps) {
                     {/* Summary KPIs */}
                     <div className="grid grid-cols-3 gap-3">
                       {[
-                        { label: "TOTAL MODULES", value: totalModules, color: "#06b6d4" },
-                        { label: "ARCHITECTURE LAYERS", value: ARCHITECTURE_LAYERS.length, color: "#8b5cf6" },
-                        { label: "TECHNOLOGIES", value: TECHNOLOGIES.length, color: "#10b981" },
+                        { label: "模块总数", value: totalModules, color: "#06b6d4" },
+                        { label: "架构层数", value: ARCHITECTURE_LAYERS.length, color: "#8b5cf6" },
+                        { label: "技术栈", value: TECHNOLOGIES.length, color: "#10b981" },
                       ].map(kpi => (
                         <div key={kpi.label} className="intel-card p-3">
                           <div className="text-[9px] font-bold tracking-wider mb-1" style={{ color: kpi.color }}>{kpi.label}</div>
@@ -1346,7 +1346,7 @@ export default function DataTab({ region }: DataTabProps) {
 
                     {/* Module inventory per layer */}
                     <div className="intel-card p-4">
-                      <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">MODULE INVENTORY BY LAYER</div>
+                      <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">分层模块清单</div>
                       <div className="space-y-2">
                         {ARCHITECTURE_LAYERS.map((layer, idx) => (
                           <div key={layer.id} className="flex items-center gap-3">
@@ -1404,7 +1404,7 @@ export default function DataTab({ region }: DataTabProps) {
         {activeSection === "population" && (
           <div className="p-6">
             <div className="mb-5">
-              <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">POPULATION INTELLIGENCE</h2>
+              <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">人口情报</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 <span className="text-primary font-semibold">{region}</span> region population, displacement, and humanitarian data. Sources:{" "}
                 <a href="https://www.unhcr.org/refugee-statistics/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">UNHCR</a>,{" "}
@@ -1417,10 +1417,10 @@ export default function DataTab({ region }: DataTabProps) {
             {/* Summary Cards — computed dynamically from region data */}
             <div className="grid grid-cols-4 gap-3 mb-6">
               {[
-                { label: "Total Population", value: fmtM(popTotalM), sub: `${region} Region`, color: "text-primary", icon: <Users size={14} />, ref: "UN DESA 2024" },
-                { label: "Displaced Persons", value: fmtM(popDisplacedM), sub: "Internal IDPs", color: "text-yellow-400", icon: <AlertTriangle size={14} />, ref: "IOM DTM 2024" },
-                { label: "Refugees", value: fmtM(popRefugeesM), sub: "Cross-border", color: "text-red-400", icon: <Globe size={14} />, ref: "UNHCR 2024" },
-                { label: "At Risk", value: fmtM(popAtRiskM), sub: "Conflict zones", color: "text-orange-400", icon: <Shield size={14} />, ref: "OCHA 2024" },
+                { label: "总人口", value: fmtM(popTotalM), sub: `${region} 区域`, color: "text-primary", icon: <Users size={14} />, ref: "UN DESA 2024" },
+                { label: "流离失所者", value: fmtM(popDisplacedM), sub: "境内流离失所", color: "text-yellow-400", icon: <AlertTriangle size={14} />, ref: "IOM DTM 2024" },
+                { label: "难民", value: fmtM(popRefugeesM), sub: "跨境", color: "text-red-400", icon: <Globe size={14} />, ref: "UNHCR 2024" },
+                { label: "高危人口", value: fmtM(popAtRiskM), sub: "冲突地区", color: "text-orange-400", icon: <Shield size={14} />, ref: "OCHA 2024" },
               ].map(card => (
                 <div key={card.label} className="intel-card p-4">
                   <div className="flex items-center gap-2 mb-2">
@@ -1477,7 +1477,7 @@ export default function DataTab({ region }: DataTabProps) {
                   <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500" />High ≥0.8</span>
                   <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-cyan-500" />Med ≥0.7</span>
                   <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-yellow-500" />Low ≥0.6</span>
-                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500" />Critical</span>
+                  <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500" />危急</span>
                 </div>
               </div>
             </div>
@@ -1495,7 +1495,7 @@ export default function DataTab({ region }: DataTabProps) {
                       <span className="text-[10px] font-bold tracking-wider capitalize" style={{ color: conflictColor }}>{level} CONFLICT</span>
                     </div>
                     <div className="text-xl font-bold font-mono mb-0.5" style={{ color: conflictColor }}>{countries.length}</div>
-                    <div className="text-[10px] text-muted-foreground">countries</div>
+                    <div className="text-[10px] text-muted-foreground">个国家</div>
                     <div className="text-[10px] font-mono text-yellow-400 mt-1">{fmtM(totalDisp)} displaced</div>
                     <div className="flex flex-wrap gap-1 mt-2">
                       {countries.map((c: any) => (
@@ -1510,7 +1510,7 @@ export default function DataTab({ region }: DataTabProps) {
             {/* Population Table */}
             <div className="intel-card overflow-hidden">
               <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/30">
-                <span className="text-[10px] font-bold text-primary tracking-wider">COUNTRY BREAKDOWN</span>
+                <span className="text-[10px] font-bold text-primary tracking-wider">分国明细</span>
                 <div className="flex items-center gap-2">
                   <a
                     href="https://www.unhcr.org/refugee-statistics/"
@@ -1532,7 +1532,7 @@ export default function DataTab({ region }: DataTabProps) {
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-border bg-muted/20">
-                      <th className="text-left px-4 py-2 text-[10px] text-muted-foreground font-mono">COUNTRY</th>
+                      <th className="text-left px-4 py-2 text-[10px] text-muted-foreground font-mono">国家</th>
                       <th className="text-right px-4 py-2 text-[10px] text-muted-foreground font-mono cursor-pointer hover:text-primary" onClick={() => toggleSort("population")}>
                         POPULATION {popSort === "population" ? (popSortDir === "desc" ? "↓" : "↑") : ""}
                       </th>
@@ -1548,7 +1548,7 @@ export default function DataTab({ region }: DataTabProps) {
                       <th className="text-left px-4 py-2 text-[10px] text-muted-foreground font-mono cursor-pointer hover:text-primary" onClick={() => toggleSort("conflictLevel")}>
                         CONFLICT {popSort === "conflictLevel" ? (popSortDir === "desc" ? "↓" : "↑") : ""}
                       </th>
-                      <th className="text-left px-4 py-2 text-[10px] text-muted-foreground font-mono">SOURCES</th>
+                      <th className="text-left px-4 py-2 text-[10px] text-muted-foreground font-mono">数据来源</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1608,7 +1608,7 @@ export default function DataTab({ region }: DataTabProps) {
         {activeSection === "sources" && (
           <div className="p-6">
             <div className="mb-5">
-              <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">VERIFIED DATA SOURCES</h2>
+              <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">已核实数据源</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 UN agencies, international organizations, and verified OSINT sources. All data is publicly available and verified.
               </p>
@@ -1617,10 +1617,10 @@ export default function DataTab({ region }: DataTabProps) {
             {/* Category summary */}
             <div className="grid grid-cols-4 gap-3 mb-5">
               {[
-                { label: "UN Agencies", count: unSources?.filter(s => s.type === "UN Agency").length ?? 0, color: "#06b6d4" },
-                { label: "Int'l Orgs", count: unSources?.filter(s => s.type === "International Organization").length ?? 0, color: "#8b5cf6" },
-                { label: "Research", count: unSources?.filter(s => s.type === "Research Organization").length ?? 0, color: "#f59e0b" },
-                { label: "API Available", count: unSources?.filter(s => s.apiAvailable).length ?? 0, color: "#22c55e" },
+                { label: "联合国机构", count: unSources?.filter(s => s.type === "UN Agency").length ?? 0, color: "#06b6d4" },
+                { label: "国际组织", count: unSources?.filter(s => s.type === "International Organization").length ?? 0, color: "#8b5cf6" },
+                { label: "研究机构", count: unSources?.filter(s => s.type === "Research Organization").length ?? 0, color: "#f59e0b" },
+                { label: "提供 API", count: unSources?.filter(s => s.apiAvailable).length ?? 0, color: "#22c55e" },
               ].map(c => (
                 <div key={c.label} className="intel-card p-3 text-center">
                   <div className="text-lg font-bold font-mono" style={{ color: c.color }}>{c.count}</div>
@@ -1635,7 +1635,7 @@ export default function DataTab({ region }: DataTabProps) {
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search sources by name or category..."
+                placeholder="按名称或类别搜索数据源..."
                 className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
               />
             </div>
@@ -1696,7 +1696,7 @@ export default function DataTab({ region }: DataTabProps) {
         {activeSection === "agencies" && (
           <div className="p-6">
             <div className="mb-5">
-              <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">NEWS AGENCIES DATABASE</h2>
+              <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">新闻机构库</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {agencies?.length ?? 0} curated news organizations across the {region} region with RSS feeds, bias ratings, and metadata.
               </p>
@@ -1705,10 +1705,10 @@ export default function DataTab({ region }: DataTabProps) {
             {/* Stats row */}
             <div className="grid grid-cols-4 gap-3 mb-5">
               {[
-                { label: "TOTAL AGENCIES", value: agencies?.length ?? 0, color: "#06b6d4" },
-                { label: "RSS ACTIVE", value: agencies?.filter(a => a.rssFeeds && a.rssFeeds.length > 0).length ?? 0, color: "#22c55e" },
-                { label: "COUNTRIES", value: new Set(agencies?.map(a => a.country).filter(Boolean)).size, color: "#8b5cf6" },
-                { label: "LANGUAGES", value: new Set(agencies?.map(a => a.language).filter(Boolean)).size, color: "#f59e0b" },
+                { label: "机构总数", value: agencies?.length ?? 0, color: "#06b6d4" },
+                { label: "RSS 可用", value: agencies?.filter(a => a.rssFeeds && a.rssFeeds.length > 0).length ?? 0, color: "#22c55e" },
+                { label: "国家数", value: new Set(agencies?.map(a => a.country).filter(Boolean)).size, color: "#8b5cf6" },
+                { label: "语言数", value: new Set(agencies?.map(a => a.language).filter(Boolean)).size, color: "#f59e0b" },
               ].map(s => (
                 <div key={s.label} className="intel-card p-3">
                   <div className="text-[9px] font-bold tracking-wider mb-1" style={{ color: s.color }}>{s.label}</div>
@@ -1725,7 +1725,7 @@ export default function DataTab({ region }: DataTabProps) {
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Search by name, country, or language..."
+                  placeholder="按名称、国家或语言搜索..."
                   className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
                 />
                 {searchQuery && (
@@ -1733,7 +1733,7 @@ export default function DataTab({ region }: DataTabProps) {
                 )}
               </div>
               <div className="intel-card p-3">
-                <div className="text-[9px] font-bold text-primary mb-2 tracking-wider">BIAS DISTRIBUTION</div>
+                <div className="text-[9px] font-bold text-primary mb-2 tracking-wider">立场分布</div>
                 <div className="flex gap-2">
                   {["left", "center", "right", "unknown"].map(b => {
                     const count = agencies?.filter(a => (a.bias ?? "unknown") === b).length ?? 0;
@@ -1754,13 +1754,13 @@ export default function DataTab({ region }: DataTabProps) {
                 <table className="w-full text-xs">
                   <thead>
                     <tr className="border-b border-border bg-muted/30">
-                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">AGENCY</th>
-                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">COUNTRY</th>
-                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">TYPE</th>
-                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">LANGUAGE</th>
-                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">BIAS</th>
-                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">RSS FEEDS</th>
-                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">LINK</th>
+                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">机构</th>
+                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">国家</th>
+                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">类型</th>
+                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">语言</th>
+                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">立场</th>
+                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">RSS 源</th>
+                      <th className="text-left px-4 py-2.5 text-[10px] text-muted-foreground font-mono">链接</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1825,7 +1825,7 @@ export default function DataTab({ region }: DataTabProps) {
         {activeSection === "facilities" && (
           <div className="p-6">
             <div className="mb-5">
-              <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">FACILITIES DATABASE</h2>
+              <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">设施库</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {facilityStats?.total ?? 0} strategic facilities across the {region} region. Data sourced from OpenStreetMap, IAEA, public government records, and OSINT.
               </p>
@@ -1835,10 +1835,10 @@ export default function DataTab({ region }: DataTabProps) {
             {facilityStats && (
               <div className="grid grid-cols-4 gap-3 mb-5">
                 {[
-                  { label: "TOTAL FACILITIES", value: facilityStats.total, color: "#06b6d4" },
-                  { label: "CRITICAL THREAT", value: (facilityStats.byThreat as Record<string,number>)["critical"] ?? 0, color: "#ef4444" },
-                  { label: "HIGH THREAT", value: (facilityStats.byThreat as Record<string,number>)["high"] ?? 0, color: "#f59e0b" },
-                  { label: "COUNTRIES", value: Object.keys(facilityStats.byCountry as Record<string,number>).length, color: "#8b5cf6" },
+                  { label: "设施总数", value: facilityStats.total, color: "#06b6d4" },
+                  { label: "危急威胁", value: (facilityStats.byThreat as Record<string,number>)["critical"] ?? 0, color: "#ef4444" },
+                  { label: "高威胁", value: (facilityStats.byThreat as Record<string,number>)["high"] ?? 0, color: "#f59e0b" },
+                  { label: "国家数", value: Object.keys(facilityStats.byCountry as Record<string,number>).length, color: "#8b5cf6" },
                 ].map(k => (
                   <div key={k.label} className="intel-card p-3">
                     <div className="text-[9px] font-bold tracking-wider mb-1" style={{ color: k.color }}>{k.label}</div>
@@ -1852,7 +1852,7 @@ export default function DataTab({ region }: DataTabProps) {
               <div className="grid grid-cols-2 gap-4 mb-5">
                 {/* By Type */}
                 <div className="intel-card p-4">
-                  <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">BY FACILITY TYPE</div>
+                  <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">按设施类型</div>
                   <div className="space-y-2">
                     {Object.entries(facilityStats.byType as Record<string, number>)
                       .sort(([, a], [, b]) => b - a)
@@ -1874,7 +1874,7 @@ export default function DataTab({ region }: DataTabProps) {
 
                 {/* Threat heatmap */}
                 <div className="intel-card p-4">
-                  <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">THREAT HEATMAP BY COUNTRY</div>
+                  <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">按国家威胁热力图</div>
                   <div className="space-y-1.5">
                     {Object.entries(facilityStats.byCountry as Record<string, number>)
                       .sort(([, a], [, b]) => b - a).slice(0, 10)
@@ -1900,7 +1900,7 @@ export default function DataTab({ region }: DataTabProps) {
 
             {/* Country bar chart */}
             <div className="intel-card p-4">
-              <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">FACILITY DISTRIBUTION BY COUNTRY</div>
+              <div className="text-[10px] font-bold text-primary mb-3 tracking-wider">按国家设施分布</div>
               {facilityStats?.byCountry && (
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart
@@ -1961,7 +1961,7 @@ export default function DataTab({ region }: DataTabProps) {
           return (
             <div className="p-6">
               <div className="mb-5">
-                <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">GOOGLE NEWS INTELLIGENCE</h2>
+                <h2 className="text-sm font-bold text-primary mb-1 tracking-wider">谷歌新闻情报</h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   Real-time Google News links and crawled articles for the {region} region. Filter by topic, search custom queries, and read directly.
                 </p>
@@ -1980,7 +1980,7 @@ export default function DataTab({ region }: DataTabProps) {
                         window.open(googleNewsUrl(gnCategory, region), "_blank");
                       }
                     }}
-                    placeholder={`Search Google News for ${region}... (Enter to open)`}
+                    placeholder={`在谷歌新闻搜索 ${region}...（回车打开）`}
                     className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
                   />
                   {gnCategory && <button onClick={() => setGnCategory("")} className="text-[10px] text-muted-foreground hover:text-foreground">✕</button>}
@@ -1993,9 +1993,9 @@ export default function DataTab({ region }: DataTabProps) {
                   </a>
                 </div>
                 <div className="intel-card p-3">
-                  <div className="text-[9px] font-bold text-primary mb-1 tracking-wider">CRAWLED</div>
+                  <div className="text-[9px] font-bold text-primary mb-1 tracking-wider">已抓取</div>
                   <div className="text-xl font-bold font-mono text-primary">{googleNews?.length ?? 0}</div>
-                  <div className="text-[9px] text-muted-foreground">articles in DB</div>
+                  <div className="text-[9px] text-muted-foreground">篇入库</div>
                 </div>
               </div>
 
@@ -2012,7 +2012,7 @@ export default function DataTab({ region }: DataTabProps) {
                     <div className="text-[9px] text-muted-foreground">{region} · Google News</div>
                     <div className="flex items-center gap-1 mt-1">
                       <ExternalLink size={9} className="text-primary" />
-                      <span className="text-[9px] text-primary">Open</span>
+                      <span className="text-[9px] text-primary">打开</span>
                     </div>
                   </a>
                 ))}
@@ -2023,7 +2023,7 @@ export default function DataTab({ region }: DataTabProps) {
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="text-[10px] font-bold text-primary tracking-wider">CRAWLED ARTICLES — {googleNews.length} TOTAL</div>
-                    <div className="text-[9px] text-muted-foreground">Sorted by recency</div>
+                    <div className="text-[9px] text-muted-foreground">按时间排序</div>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     {(googleNews as any[]).map((item: any, i: number) => (
@@ -2069,7 +2069,7 @@ export default function DataTab({ region }: DataTabProps) {
               ) : (
                 <div className="intel-card p-8 text-center">
                   <Globe size={32} className="text-muted-foreground mx-auto mb-3 opacity-20" />
-                  <div className="text-sm font-semibold text-foreground mb-1">No crawled articles yet</div>
+                  <div className="text-sm font-semibold text-foreground mb-1">暂无抓取文章</div>
                   <div className="text-xs text-muted-foreground mb-4">
                     Use the topic cards above to open Google News directly with accurate, real-time results.
                   </div>

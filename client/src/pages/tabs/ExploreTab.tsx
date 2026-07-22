@@ -16,6 +16,15 @@ import {
   Orbit, GitMerge, Shuffle, ChevronsUpDown, ChevronsDownUp, Download, Box
 } from "lucide-react";
 
+const LINK_ZH: Record<string, string> = {
+  authored: "撰写", covers: "报道", "mentioned in": "提及", "referenced in": "引用",
+  "published by": "发布", located: "位于", related: "相关",
+};
+function linkZh(v?: string | null): string {
+  const k = String(v ?? "").toLowerCase();
+  return LINK_ZH[k] ?? String(v ?? "");
+}
+
 // ─── Graph Error Boundary ─────────────────────────────────────────────────────
 class GraphErrorBoundary extends Component<
   { children: React.ReactNode; onReset?: () => void },
@@ -37,7 +46,7 @@ class GraphErrorBoundary extends Component<
         <div className="flex items-center justify-center h-full">
           <div className="text-center space-y-3 max-w-xs">
             <AlertTriangle size={36} className="mx-auto text-destructive opacity-60"/>
-            <div className="text-sm font-semibold text-foreground">Graph rendering error</div>
+            <div className="text-sm font-semibold text-foreground">图谱渲染错误</div>
             <div className="text-xs text-muted-foreground font-mono bg-muted/30 rounded p-2 text-left">{this.state.errorMsg}</div>
             <button
               onClick={() => { this.setState({ hasError: false, errorMsg: '' }); this.props.onReset?.(); }}
@@ -115,10 +124,10 @@ function TimelineBar({ region, onDateSelect, selectedDate, onSummary }: {
     <div className="space-y-1.5">
       {/* Stats row */}
       <div className="flex items-center gap-3">
-        <span className="text-[9px] font-mono text-muted-foreground">{totalSignals} <span className="text-muted-foreground/50">signals</span></span>
-        {totalHostile > 0 && <span className="text-[9px] font-mono text-red-400/60">{totalHostile} <span className="text-red-400/35">hostile</span></span>}
-        {totalPositive > 0 && <span className="text-[9px] font-mono text-green-400/60">{totalPositive} <span className="text-green-400/35">positive</span></span>}
-        {peakDay && <span className="text-[9px] font-mono text-muted-foreground/50 hidden xl:inline">peak: <span className="text-muted-foreground">{peakDay.date} ({peakDay.count})</span></span>}
+        <span className="text-[9px] font-mono text-muted-foreground">{totalSignals} <span className="text-muted-foreground/50">信号</span></span>
+        {totalHostile > 0 && <span className="text-[9px] font-mono text-red-400/60">{totalHostile} <span className="text-red-400/35">敌意</span></span>}
+        {totalPositive > 0 && <span className="text-[9px] font-mono text-green-400/60">{totalPositive} <span className="text-green-400/35">正面</span></span>}
+        {peakDay && <span className="text-[9px] font-mono text-muted-foreground/50 hidden xl:inline">峰值：<span className="text-muted-foreground">{peakDay.date} ({peakDay.count})</span></span>}
         <div className="ml-auto flex items-center gap-0.5 bg-foreground/[0.08] border border-foreground/8 rounded p-0.5">
           {([14, 30] as const).map(d => (
             <button key={d} onClick={() => setDays(d)}
@@ -774,8 +783,8 @@ function VisNetworkGraph({ nodes, edges, onNodeClick, onNodeDoubleClick, selecte
       <div className="flex items-center justify-center h-full">
         <div className="text-center space-y-4">
           <Network size={44} className="mx-auto text-primary opacity-20" />
-          <div className="text-sm font-semibold text-muted-foreground">Search to build the entity network</div>
-          <div className="text-xs text-muted-foreground/50">Enter a topic, entity, country, or keyword above</div>
+          <div className="text-sm font-semibold text-muted-foreground">搜索以构建实体网络</div>
+          <div className="text-xs text-muted-foreground/50">在上方输入主题、实体、国家或关键词</div>
           <div className="flex flex-wrap justify-center gap-2 mt-2">
             {['Iran nuclear', 'Gaza conflict', 'Saudi Arabia', 'Ukraine war'].map(q => (
               <button key={q} onClick={() => onNodeClick({ _quickSearch: q })}
@@ -836,7 +845,7 @@ function EntityRow({ label, count, type, onClick, onFocus }: {
       {onFocus && (
         <button onClick={e => { e.stopPropagation(); onFocus(); }}
           className="text-[9px] text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100 flex-shrink-0"
-          title="Focus in graph">
+          title="在图谱中聚焦">
           <Eye size={9}/>
         </button>
       )}
@@ -884,11 +893,11 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
   // ── Graph time window & Load More state ──────────────────────────────────────
   // '3d' = default (last 3 days), '7d', '14d', '30d', 'all' = no time filter
   const GRAPH_TIME_WINDOWS = [
-    { label: '3D', value: '3d', hours: 72, desc: 'Last 3 days' },
-    { label: '7D', value: '7d', hours: 168, desc: 'Last 7 days' },
-    { label: '14D', value: '14d', hours: 336, desc: 'Last 14 days' },
-    { label: '30D', value: '30d', hours: 720, desc: 'Last 30 days' },
-    { label: 'ALL', value: 'all', hours: null, desc: 'All data — may crash browser' },
+    { label: '3D', value: '3d', hours: 72, desc: '最近 3 天' },
+    { label: '7D', value: '7d', hours: 168, desc: '最近 7 天' },
+    { label: '14D', value: '14d', hours: 336, desc: '最近 14 天' },
+    { label: '30D', value: '30d', hours: 720, desc: '最近 30 天' },
+    { label: '全部', value: 'all', hours: null, desc: '全部数据 — 可能导致浏览器崩溃' },
   ] as const;
   const [graphTimeWindow, setGraphTimeWindow] = useState<'3d'|'7d'|'14d'|'30d'|'all'>('3d');
   const [showAllDataWarning, setShowAllDataWarning] = useState(false);
@@ -1453,6 +1462,11 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
   };
 
   const NODE_TYPES = ['article','agency','author','country','person','organization','facility','keyword'];
+const NODE_ZH: Record<string, string> = {
+  article: '文章', agency: '信源', author: '作者', country: '国家',
+  person: '人物', organization: '组织', facility: '设施', keyword: '关键词',
+};
+const nodeZh = (t: string) => NODE_ZH[String(t).toLowerCase()] ?? t;
   // Use clusteredGraphData for rendering; use raw graphData for analytics (entity panel, etc.)
   const renderGraphData = clusteredGraphData ?? graphData;
   const nodeCount = renderGraphData?.nodes.filter(n => graphFilter.length === 0 || graphFilter.includes(n.type)).length ?? 0;
@@ -1562,9 +1576,9 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
     });
     // Proper irregular plurals for node type group headers
     const pluralLabel: Record<string, string> = {
-      article: 'Articles', agency: 'Agencies', author: 'Authors',
-      country: 'Countries', person: 'Persons', organization: 'Organizations',
-      facility: 'Facilities', keyword: 'Keywords', unknown: 'Unknown',
+      article: '文章', agency: '信源', author: '作者',
+      country: '国家', person: '人物', organization: '组织',
+      facility: '设施', keyword: '关键词', unknown: '未知',
     };
     byType.forEach((children, type) => {
       const safeType = type ?? 'unknown';
@@ -1590,7 +1604,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
           <div className="flex items-center gap-2 mb-2.5">
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"/>
             <Terminal size={11} className="text-emerald-400/70"/>
-            <span className="text-[10px] font-black tracking-[0.25em] text-emerald-400/80 font-mono">INTEL EXPLORER</span>
+            <span className="text-[10px] font-black tracking-[0.25em] text-emerald-400/80 font-mono">情报探查</span>
 
           </div>
           {/* Command input */}
@@ -1600,18 +1614,18 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
               <input type="text" value={searchInput}
                 onChange={e => setSearchInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleSearch()}
-                placeholder="query entity, topic, country..." className="flex-1 min-w-0 bg-transparent text-[11px] text-foreground/80 placeholder:text-muted-foreground/40 outline-none truncate font-mono"/>
+                placeholder="查询实体、主题、国家..." className="flex-1 min-w-0 bg-transparent text-[11px] text-foreground/80 placeholder:text-muted-foreground/40 outline-none truncate font-mono"/>
               {searchInput && <button onClick={() => { setSearchInput(""); setActiveSearch(""); }} className="flex-shrink-0 text-muted-foreground/60 hover:text-foreground/60"><X size={10}/></button>}
             </div>
             <button onClick={handleSearch}
               className="flex-shrink-0 px-2.5 py-1.5 bg-emerald-400/10 border border-emerald-400/30 text-emerald-400/80 rounded text-[10px] font-black font-mono hover:bg-emerald-400/20 transition-colors whitespace-nowrap tracking-widest">
-              RUN
+              执行
             </button>
           </div>
           {activeSearch && (
             <div className="mt-1.5 flex items-center gap-1.5 text-[9px] font-mono">
               <Scan size={8} className="text-emerald-400/50"/>
-              <span className="text-muted-foreground/60">SCANNING:</span>
+              <span className="text-muted-foreground/60">扫描中：</span>
               <span className="text-emerald-400/70 truncate">{activeSearch}</span>
             </div>
           )}
@@ -1621,15 +1635,15 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
         <div className="grid grid-cols-3 gap-0 border-b border-foreground/8 bg-foreground/[0.05]">
           <div className="flex flex-col items-center py-2 border-r border-foreground/8">
             <span className="text-sm font-black text-foreground/70 font-mono">{nodeCount}</span>
-            <span className="text-[8px] text-muted-foreground/50 font-mono tracking-widest">NODES</span>
+            <span className="text-[8px] text-muted-foreground/50 font-mono tracking-widest">节点</span>
           </div>
           <div className="flex flex-col items-center py-2 border-r border-foreground/8">
             <span className="text-sm font-black text-muted-foreground font-mono">{edgeCount}</span>
-            <span className="text-[8px] text-muted-foreground/50 font-mono tracking-widest">EDGES</span>
+            <span className="text-[8px] text-muted-foreground/50 font-mono tracking-widest">连线</span>
           </div>
           <div className="flex flex-col items-center py-2">
             <span className="text-sm font-black text-foreground/70 font-mono">{loadedArticleNodes}</span>
-            <span className="text-[8px] text-muted-foreground/50 font-mono tracking-widest">ARTICLES</span>
+            <span className="text-[8px] text-muted-foreground/50 font-mono tracking-widest">文章</span>
           </div>
         </div>
 
@@ -1639,14 +1653,14 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
             onClick={() => setTimeWindowCollapsed(c => !c)}
             className="w-full px-3 py-2.5 flex items-center gap-1.5 hover:bg-foreground/3 transition-colors">
             <Clock size={8} className="text-muted-foreground/60"/>
-            <span className="text-[9px] text-muted-foreground/60 font-mono tracking-widest">TIME WINDOW</span>
+            <span className="text-[9px] text-muted-foreground/60 font-mono tracking-widest">时间范围</span>
             {graphTimeWindow !== '3d' && !timeWindowCollapsed && (
               <span className="ml-1 text-[7px] font-mono text-emerald-400/60 border border-emerald-400/25 px-1 rounded tracking-wider">
                 {GRAPH_TIME_WINDOWS.find(t => t.value === graphTimeWindow)?.label ?? graphTimeWindow.toUpperCase()}
               </span>
             )}
             {graphTimeWindow === 'all' && (
-              <span className="text-[7px] font-mono text-red-400/70 border border-red-400/30 px-1 rounded tracking-wider">ALL DATA</span>
+              <span className="text-[7px] font-mono text-red-400/70 border border-red-400/30 px-1 rounded tracking-wider">全部数据</span>
             )}
             <ChevronDown size={8} className={`ml-auto text-muted-foreground/40 transition-transform ${timeWindowCollapsed ? '' : 'rotate-180'}`}/>
           </button>
@@ -1685,7 +1699,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
               <div className="flex items-center gap-1.5 px-2 py-1.5 rounded border border-yellow-400/20 bg-yellow-400/5">
                 <AlertTriangle size={8} className="text-yellow-400/70 flex-shrink-0"/>
                 <span className="text-[8px] font-mono text-yellow-400/60 leading-tight">
-                  {loadedArticleNodes}/{totalArticles} articles loaded. More articles = more memory.
+                  已加载 {loadedArticleNodes}/{totalArticles} 篇文章。加载越多占用内存越大。
                 </span>
               </div>
               <button
@@ -1695,7 +1709,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                 {graphLoading ? (
                   <><span className="animate-spin">&#x25CC;</span> LOADING...</>
                 ) : (
-                  <>+ LOAD MORE ARTICLES (+{Math.min(GRAPH_PAGE_SIZE, totalArticles - graphOffset - GRAPH_PAGE_SIZE + GRAPH_PAGE_SIZE)})</>
+                  <>+ 加载更多文章 (+{Math.min(GRAPH_PAGE_SIZE, totalArticles - graphOffset - GRAPH_PAGE_SIZE + GRAPH_PAGE_SIZE)})</>
                 )}
               </button>
             </div>
@@ -1717,7 +1731,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                   className={`flex items-center gap-1 px-2 py-1 rounded text-[9px] font-semibold font-mono transition-all ${
                     graphView === 'network' ? 'bg-foreground/10 text-foreground/80' : 'text-muted-foreground/50 hover:text-muted-foreground'
                   }`}>
-                  <Network size={8}/> NET
+                  <Network size={8}/> 网络
                 </button>
               </div>
               {/* TREE button */}
@@ -1727,7 +1741,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                   className={`flex items-center gap-1 px-2 py-1 rounded text-[9px] font-semibold font-mono transition-all ${
                     graphView === 'tree' ? 'bg-foreground/10 text-foreground/80' : 'text-muted-foreground/50 hover:text-muted-foreground'
                   }`}>
-                  <TreePine size={8}/> TREE
+                  <TreePine size={8}/> 树状
                 </button>
               </div>
               {/* 3D button */}
@@ -1754,18 +1768,18 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
               <RefreshCw size={8}/>
             </button>
             <div className="ml-auto flex items-center gap-1.5">
-              {graphLoading && <span className="text-[9px] text-emerald-400/60 font-mono animate-pulse">SCAN...</span>}
+              {graphLoading && <span className="text-[9px] text-emerald-400/60 font-mono animate-pulse">扫描中...</span>}
               <button
                 onClick={() => setShowSavedList(true)}
                 className="flex items-center gap-1 text-[9px] text-muted-foreground/60 hover:text-yellow-400/70 transition-colors font-mono"
-                title="View saved investigations">
+                title="查看已保存的调查">
                 <FolderOpen size={9}/> Load
               </button>
               <button
                 onClick={() => nodeCount > 0 && setShowSaveModal(true)}
                 disabled={nodeCount === 0}
                 className="flex items-center gap-1 text-[9px] text-muted-foreground/60 hover:text-emerald-400/70 transition-colors font-mono disabled:opacity-20 disabled:cursor-not-allowed"
-                title={nodeCount === 0 ? 'Search first to build a graph' : 'Save this investigation'}>
+                title={nodeCount === 0 ? '请先搜索以生成图谱' : '保存本次调查'}>
                 <BookmarkPlus size={9}/> Save
               </button>
             </div>
@@ -1778,15 +1792,15 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                   onClick={handleOrganize}
                   title={selectedNode ? `Radial layout around ${selectedNode.label}` : 'Arrange nodes in radial layout'}
                   className="flex items-center gap-1.5 px-2 py-1 rounded text-[9px] text-muted-foreground/70 hover:text-emerald-400/80 border border-foreground/8 hover:border-emerald-400/25 transition-all font-mono">
-                  <Orbit size={8}/> ORGANIZE
+                  <Orbit size={8}/> 整理
                   {selectedNode && <span className="text-[8px] text-muted-foreground/40 truncate max-w-[60px]">&#x2192; {selectedNode.label.substring(0,10)}</span>}
                 </button>
               ) : (
                 <button
                   onClick={handleDeorganize}
-                  title="Reset to physics simulation layout"
+                  title="重置为物理模拟布局"
                   className="flex items-center gap-1.5 px-2 py-1 rounded text-[9px] text-emerald-400/70 hover:text-foreground/60 border border-emerald-400/25 hover:border-white/15 bg-emerald-400/5 hover:bg-transparent transition-all font-mono">
-                  <Shuffle size={8}/> DE-ORGANIZE
+                  <Shuffle size={8}/> 还原
                 </button>
               )}
             </div>
@@ -1797,10 +1811,10 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
         <div className="border-b border-foreground/8 bg-foreground/[0.03]">
           <div className="px-3 py-2 flex items-center gap-1.5">
             <Network size={8} className="text-muted-foreground/60"/>
-            <span className="text-[9px] text-muted-foreground/60 font-mono tracking-widest">GRAPH MODE</span>
+            <span className="text-[9px] text-muted-foreground/60 font-mono tracking-widest">图谱模式</span>
             {clusterMode === 'cluster' && clusterNodeCount > 0 && (
               <span className="ml-auto text-[7px] font-mono text-amber-400/60 border border-amber-400/20 px-1 rounded tracking-wider">
-                {clusterNodeCount} CLUSTERS
+                {clusterNodeCount} 个聚合
               </span>
             )}
           </div>
@@ -1808,30 +1822,30 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
             <div className="flex gap-1">
               <button
                 onClick={() => setClusterMode('cluster')}
-                title="Agency Cluster Mode: articles grouped by agency. Double-click a cluster to expand its articles."
+                title="信源聚合模式：按信源分组文章。双击聚合节点展开其文章s."
                 className="flex-1 py-1.5 rounded text-[9px] font-black font-mono transition-all border"
                 style={{
                   background: clusterMode === 'cluster' ? 'rgba(245,158,11,0.12)' : 'oklch(from var(--foreground) l c h / 0.03)',
                   borderColor: clusterMode === 'cluster' ? 'rgba(245,158,11,0.40)' : 'oklch(from var(--foreground) l c h / 0.07)',
                   color: clusterMode === 'cluster' ? '#f59e0b' : 'oklch(from var(--foreground) l c h / 0.30)',
                 }}>
-                CLUSTER
+                聚合
               </button>
               <button
                 onClick={() => setClusterMode('signal')}
-                title="Article Mode: all individual article nodes visible. May be slow with many articles."
+                title="文章模式：显示全部独立文章节点。数量多时可能卡顿。"
                 className="flex-1 py-1.5 rounded text-[9px] font-black font-mono transition-all border"
                 style={{
                   background: clusterMode === 'signal' ? 'rgba(52,211,153,0.12)' : 'oklch(from var(--foreground) l c h / 0.03)',
                   borderColor: clusterMode === 'signal' ? 'rgba(52,211,153,0.40)' : 'oklch(from var(--foreground) l c h / 0.07)',
                   color: clusterMode === 'signal' ? '#34d399' : 'oklch(from var(--foreground) l c h / 0.30)',
                 }}>
-                ARTICLES
+                文章
               </button>
             </div>
             {clusterMode === 'cluster' && (
               <p className="mt-1.5 text-[8px] font-mono text-muted-foreground/40 leading-tight">
-                Single-click to highlight network. Double-click cluster to expand articles.
+                单击高亮网络，双击聚合节点展开文章。
               </p>
             )}
             {clusterMode === 'signal' && loadedArticleNodes > 300 && (
@@ -1854,7 +1868,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
           >
             <div className="flex items-center gap-1.5">
               <Filter size={8} className="text-muted-foreground/60"/>
-              <span className="text-[9px] text-muted-foreground/60 font-mono tracking-widest">NODE FILTER</span>
+              <span className="text-[9px] text-muted-foreground/60 font-mono tracking-widest">节点筛选</span>
               {graphFilter.length > 0 && (
                 <span className="px-1.5 py-0.5 rounded-full text-[8px] font-black font-mono bg-emerald-400/15 text-emerald-400/80 border border-emerald-400/20">
                   {graphFilter.length} active
@@ -1893,9 +1907,9 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                       }}>
                       <div className="w-1.5 h-1.5 rounded-sm flex-shrink-0 transition-all"
                         style={{ background: isActive ? style.color : style.color + '40' }}/>
-                      <span className="text-[9px] font-mono capitalize flex-1 transition-colors"
+                      <span className="text-[9px] font-mono flex-1 transition-colors"
                         style={{ color: isActive ? style.color : 'oklch(from var(--foreground) l c h / 0.35)' }}>
-                        {type}
+                        {nodeZh(type)}
                       </span>
                       {count > 0 && (
                         <span className="text-[8px] font-black font-mono flex-shrink-0"
@@ -1917,7 +1931,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                       : 'bg-transparent border-foreground/8 text-muted-foreground/60 hover:text-muted-foreground hover:border-white/15'
                   }`}>
                   <GitMerge size={9}/>
-                  <span>Show Connections Only</span>
+                  <span>仅显示有连接的节点</span>
                   {showConnectionsOnly && filteredConnectionCount > 0 && (
                     <span className="ml-auto text-[8px] font-black text-cyan-400/60">{filteredConnectionCount} links</span>
                   )}
@@ -1937,14 +1951,14 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
             >
               <div className="flex items-center gap-1.5">
                 <GitMerge size={8} className="text-muted-foreground/60"/>
-                <span className="text-[9px] text-muted-foreground/60 font-mono tracking-widest">LINK TYPES</span>
+                <span className="text-[9px] text-muted-foreground/60 font-mono tracking-widest">连线类型</span>
                 {isBipartite && (
                   <span className="px-1.5 py-0.5 rounded-full text-[8px] font-black font-mono bg-pink-400/15 text-pink-400/80 border border-pink-400/20">
                     active
                   </span>
                 )}
                 {!isBipartite && edgeCount > 0 && (
-                  <span className="text-[8px] font-mono text-muted-foreground/40">{Object.values(linkTypeCounts).filter(Boolean).length} types</span>
+                  <span className="text-[8px] font-mono text-muted-foreground/40">{Object.values(linkTypeCounts).filter(Boolean).length} 种连线</span>
                 )}
               </div>
               <div className="flex items-center gap-1.5">
@@ -2031,7 +2045,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
             {/* Active link type layout legend */}
             {isBipartite && activeLinkType && bipartiteColMeta.length > 0 && (
               <div className="mt-2 px-2 py-2 rounded bg-black/30 border border-foreground/6 space-y-1">
-                <div className="text-[8px] font-mono text-muted-foreground/50 mb-1.5 tracking-wider">LAYOUT COLUMNS</div>
+                <div className="text-[8px] font-mono text-muted-foreground/50 mb-1.5 tracking-wider">布局列数</div>
                 {bipartiteColMeta.map((col, i) => (
                   <div key={col.type} className="flex items-center gap-2 text-[8px] font-mono">
                     <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{
@@ -2045,7 +2059,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                         : (NODE_STYLES[col.type]?.color ?? '#6b7280')
                     }}>{col.type === 'SOURCE' ? 'Source' : col.type + 's'}</span>
                     <span className="text-muted-foreground/40">({col.count} nodes)</span>
-                    {i === 0 && <span className="ml-auto text-muted-foreground/30 text-[7px]">center</span>}
+                    {i === 0 && <span className="ml-auto text-muted-foreground/30 text-[7px]">居中</span>}
                     {i > 0 && <span className="ml-auto text-muted-foreground/30 text-[7px]">col {i}</span>}
                   </div>
                 ))}
@@ -2070,7 +2084,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                   className={`flex items-center gap-1 px-2 py-1 rounded text-[9px] font-semibold font-mono transition-all ${
                     graphView === 'network' ? 'bg-foreground/10 text-foreground/80' : 'text-muted-foreground/50 hover:text-muted-foreground'
                   }`}>
-                  <Network size={8}/> NET
+                  <Network size={8}/> 网络
                 </button>
                 {/* Tooltip — anchored left-0 so it opens rightward, never clips */}
                 <div className="absolute top-full left-0 mt-2 w-56 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-50 pointer-events-none">
@@ -2078,16 +2092,16 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                   <div className="bg-background border border-sky-400/25 rounded-lg p-3 shadow-xl" style={{ boxShadow: '0 0 20px rgba(56,189,248,0.12)' }}>
                     <div className="flex items-center gap-1.5 mb-2">
                       <Network size={9} className="text-sky-400"/>
-                      <span className="text-[9px] font-black font-mono tracking-widest text-sky-400">NETWORK VIEW</span>
+                      <span className="text-[9px] font-black font-mono tracking-widest text-sky-400">网络视图</span>
                     </div>
                     <div className="space-y-1.5 mb-2">
-                      <div className="flex items-center gap-2"><span className="text-sky-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">Force-directed entity graph</span></div>
+                      <div className="flex items-center gap-2"><span className="text-sky-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">力导向实体图谱</span></div>
                       <div className="flex items-center gap-2"><span className="text-sky-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">Filter by link type &amp; relationship</span></div>
                       <div className="flex items-center gap-2"><span className="text-sky-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">Bipartite &amp; radial layouts</span></div>
                     </div>
                     <div className="border-t border-sky-400/15 pt-2">
-                      <span className="text-[8px] font-black font-mono text-sky-400/60 tracking-wider">BEST FOR</span>
-                      <p className="text-[9px] text-sky-300/70 font-mono mt-1">Understanding who connects to whom and how information flows between entities</p>
+                      <span className="text-[8px] font-black font-mono text-sky-400/60 tracking-wider">适用场景</span>
+                      <p className="text-[9px] text-sky-300/70 font-mono mt-1">理解实体间的关联关系与信息流向</p>
                     </div>
                   </div>
                 </div>
@@ -2100,7 +2114,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                   className={`flex items-center gap-1 px-2 py-1 rounded text-[9px] font-semibold font-mono transition-all ${
                     graphView === 'tree' ? 'bg-foreground/10 text-foreground/80' : 'text-muted-foreground/50 hover:text-muted-foreground'
                   }`}>
-                  <TreePine size={8}/> TREE
+                  <TreePine size={8}/> 树状
                 </button>
                 {/* Tooltip — anchored left-0 so it opens rightward, never clips */}
                 <div className="absolute top-full left-0 mt-2 w-56 invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 z-50 pointer-events-none">
@@ -2108,15 +2122,15 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                   <div className="bg-background border border-emerald-400/25 rounded-lg p-3 shadow-xl" style={{ boxShadow: '0 0 20px rgba(52,211,153,0.12)' }}>
                     <div className="flex items-center gap-1.5 mb-2">
                       <TreePine size={9} className="text-emerald-400"/>
-                      <span className="text-[9px] font-black font-mono tracking-widest text-emerald-400">TREE VIEW</span>
+                      <span className="text-[9px] font-black font-mono tracking-widest text-emerald-400">树状视图</span>
                     </div>
                     <div className="space-y-1.5 mb-2">
-                      <div className="flex items-center gap-2"><span className="text-emerald-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">Entities grouped by type</span></div>
+                      <div className="flex items-center gap-2"><span className="text-emerald-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">按类型分组的实体</span></div>
                       <div className="flex items-center gap-2"><span className="text-emerald-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">Persons, Orgs, Countries, Agencies…</span></div>
-                      <div className="flex items-center gap-2"><span className="text-emerald-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">Radial bubble hierarchy</span></div>
+                      <div className="flex items-center gap-2"><span className="text-emerald-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">放射状气泡层级</span></div>
                     </div>
                     <div className="border-t border-emerald-400/15 pt-2">
-                      <span className="text-[8px] font-black font-mono text-emerald-400/60 tracking-wider">BEST FOR</span>
+                      <span className="text-[8px] font-black font-mono text-emerald-400/60 tracking-wider">适用场景</span>
                       <p className="text-[9px] text-emerald-300/70 font-mono mt-1">Taxonomy &amp; classification — quickly see which entity types dominate a topic</p>
                     </div>
                   </div>
@@ -2147,16 +2161,16 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                     <div className="flex items-center gap-1.5 mb-2">
                       <Box size={9} className="text-violet-400"/>
                       <span className="text-[9px] font-black font-mono tracking-widest text-violet-300">3D INTEL VIEW</span>
-                      <span className="ml-auto text-[7px] font-mono px-1 py-0.5 rounded" style={{ background: 'rgba(251,191,36,0.12)', color: 'rgba(251,191,36,0.8)', border: '1px solid rgba(251,191,36,0.2)' }}>ADVANCED</span>
+                      <span className="ml-auto text-[7px] font-mono px-1 py-0.5 rounded" style={{ background: 'rgba(251,191,36,0.12)', color: 'rgba(251,191,36,0.8)', border: '1px solid rgba(251,191,36,0.2)' }}>高级</span>
                     </div>
                     <div className="space-y-1.5 mb-2">
-                      <div className="flex items-center gap-2"><span className="text-violet-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">Full 3D force-directed scene</span></div>
+                      <div className="flex items-center gap-2"><span className="text-violet-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">完整 3D 力导向场景</span></div>
                       <div className="flex items-center gap-2"><span className="text-violet-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">Select nodes → isolate 1°/2° connections</span></div>
-                      <div className="flex items-center gap-2"><span className="text-amber-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">Build INTEL STORYBOARD paths</span></div>
-                      <div className="flex items-center gap-2"><span className="text-violet-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">Export scene as PNG</span></div>
+                      <div className="flex items-center gap-2"><span className="text-amber-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">构建情报脉络路径</span></div>
+                      <div className="flex items-center gap-2"><span className="text-violet-400/70 text-[10px] leading-none flex-shrink-0">›</span><span className="text-[9px] text-muted-foreground font-mono">导出场景为 PNG</span></div>
                     </div>
                     <div className="border-t border-violet-400/15 pt-2">
-                      <span className="text-[8px] font-black font-mono text-violet-400/60 tracking-wider">BEST FOR</span>
+                      <span className="text-[8px] font-black font-mono text-violet-400/60 tracking-wider">适用场景</span>
                       <p className="text-[9px] text-violet-300/70 font-mono mt-1">Deep investigation — uncover hidden chains and build intelligence narratives</p>
                     </div>
                   </div>
@@ -2169,18 +2183,18 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
               <RefreshCw size={8}/>
             </button>
             <div className="ml-auto flex items-center gap-1.5">
-              {graphLoading && <span className="text-[9px] text-emerald-400/60 font-mono animate-pulse">SCAN...</span>}
+              {graphLoading && <span className="text-[9px] text-emerald-400/60 font-mono animate-pulse">扫描中...</span>}
               <button
                 onClick={() => setShowSavedList(true)}
                 className="flex items-center gap-1 text-[9px] text-muted-foreground/60 hover:text-yellow-400/70 transition-colors font-mono"
-                title="View saved investigations">
+                title="查看已保存的调查">
                 <FolderOpen size={9}/> Load
               </button>
               <button
                 onClick={() => nodeCount > 0 && setShowSaveModal(true)}
                 disabled={nodeCount === 0}
                 className="flex items-center gap-1 text-[9px] text-muted-foreground/60 hover:text-emerald-400/70 transition-colors font-mono disabled:opacity-20 disabled:cursor-not-allowed"
-                title={nodeCount === 0 ? 'Search first to build a graph' : 'Save this investigation'}>
+                title={nodeCount === 0 ? '请先搜索以生成图谱' : '保存本次调查'}>
                 <BookmarkPlus size={9}/> Save
               </button>
             </div>
@@ -2193,15 +2207,15 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                   onClick={handleOrganize}
                   title={selectedNode ? `Radial layout around ${selectedNode.label}` : 'Arrange nodes in radial layout'}
                   className="flex items-center gap-1.5 px-2 py-1 rounded text-[9px] text-muted-foreground/70 hover:text-emerald-400/80 border border-foreground/8 hover:border-emerald-400/25 transition-all font-mono">
-                  <Orbit size={8}/> ORGANIZE
+                  <Orbit size={8}/> 整理
                   {selectedNode && <span className="text-[8px] text-muted-foreground/40 truncate max-w-[60px]">&#x2192; {selectedNode.label.substring(0,10)}</span>}
                 </button>
               ) : (
                 <button
                   onClick={handleDeorganize}
-                  title="Reset to physics simulation layout"
+                  title="重置为物理模拟布局"
                   className="flex items-center gap-1.5 px-2 py-1 rounded text-[9px] text-emerald-400/70 hover:text-foreground/60 border border-emerald-400/25 hover:border-white/15 bg-emerald-400/5 hover:bg-transparent transition-all font-mono">
-                  <Shuffle size={8}/> DE-ORGANIZE
+                  <Shuffle size={8}/> 还原
                 </button>
               )}
             </div>
@@ -2216,7 +2230,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-1.5">
                   <Shield size={9} className="text-muted-foreground/60"/>
-                  <span className="text-[8px] font-mono text-muted-foreground/60 tracking-[0.2em]">DOSSIER</span>
+                  <span className="text-[8px] font-mono text-muted-foreground/60 tracking-[0.2em]">档案</span>
                 </div>
                 <button onClick={() => setSelectedNode(null)} className="text-muted-foreground/60 hover:text-foreground/60 transition-colors"><X size={11}/></button>
               </div>
@@ -2232,11 +2246,11 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
             {selectedNode.type === 'article' && (
               <div className="space-y-2">
                 {selectedNode.summary && <div className="text-[11px] text-muted-foreground leading-relaxed bg-background/50 rounded p-2">{selectedNode.summary}</div>}
-                {selectedNode.country && <div className="flex items-center gap-1.5 text-xs"><MapPin size={10} className="text-green-400"/><span className="text-muted-foreground">Country:</span><span className="text-foreground font-medium">{selectedNode.country}</span></div>}
+                {selectedNode.country && <div className="flex items-center gap-1.5 text-xs"><MapPin size={10} className="text-green-400"/><span className="text-muted-foreground">国家：</span><span className="text-foreground font-medium">{selectedNode.country}</span></div>}
                 {selectedNode.sentiment && (
                   <div className="flex items-center gap-1.5 text-xs">
                     <Activity size={10} className={selectedNode.sentiment === 'negative' ? 'text-red-400' : selectedNode.sentiment === 'positive' ? 'text-green-400' : 'text-yellow-400'}/>
-                    <span className="text-muted-foreground">Sentiment:</span>
+                    <span className="text-muted-foreground">情感：</span>
                     <span className={`font-medium capitalize ${selectedNode.sentiment === 'negative' ? 'text-red-400' : selectedNode.sentiment === 'positive' ? 'text-green-400' : 'text-yellow-400'}`}>{selectedNode.sentiment}</span>
                   </div>
                 )}
@@ -2262,10 +2276,10 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
             {['person','author','organization','country','agency'].includes(selectedNode.type) && (
               <div className="space-y-2">
                 <div className="text-[11px] text-muted-foreground">
-                  {selectedNode.type === 'person' && 'Person mentioned in articles'}
-                  {selectedNode.type === 'author' && 'Article author'}
-                  {selectedNode.type === 'organization' && 'Organization referenced in articles'}
-                  {selectedNode.type === 'country' && 'Country covered in articles'}
+                  {selectedNode.type === 'person' && '报道中提及的人物'}
+                  {selectedNode.type === 'author' && '文章作者'}
+                  {selectedNode.type === 'organization' && '报道中引用的组织'}
+                  {selectedNode.type === 'country' && '报道覆盖的国家'}
                   {selectedNode.type === 'agency' && `News agency${selectedNode.country ? ` · ${selectedNode.country}` : ''}`}
                 </div>
                 {selectedNode.website && (
@@ -2290,20 +2304,20 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
         ) : (
           <div className="flex-1 overflow-y-auto p-3">
             {/* Node type legend */}
-            <div className="text-[8px] text-muted-foreground/50 font-mono mb-2 tracking-[0.2em]">NODE REGISTRY</div>
+            <div className="text-[8px] text-muted-foreground/50 font-mono mb-2 tracking-[0.2em]">节点清单</div>
             <div className="space-y-1 mb-4">
               {NODE_TYPES.filter(t => t !== 'keyword').map(type => {
                 const style = NODE_STYLES[type];
                 return (
                   <div key={type} className="flex items-center gap-2.5 py-0.5">
                     <div className="w-2.5 h-2.5 rounded-sm flex-shrink-0" style={{ background: `${style.color}15`, border: `1px solid ${style.color}50` }}/>
-                    <span className="text-[10px] text-muted-foreground capitalize font-mono">{type}</span>
+                    <span className="text-[10px] text-muted-foreground font-mono">{nodeZh(type)}</span>
                   </div>
                 );
               })}
             </div>
             {/* Edge legend */}
-            <div className="text-[8px] text-muted-foreground/50 font-mono mb-2 tracking-[0.2em]">LINK TYPES</div>
+            <div className="text-[8px] text-muted-foreground/50 font-mono mb-2 tracking-[0.2em]">连线类型</div>
             <div className="space-y-1 mb-4">
               {Object.entries(EDGE_STYLES).map(([label, es]) => (
                 <div key={label} className="flex items-center gap-2">
@@ -2311,26 +2325,26 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                     <div className="h-px w-5" style={{ background: es.color + '80', borderTop: es.dashes ? `1px dashed ${es.color}60` : undefined }}/>
                     <div className="w-1 h-1 rounded-full" style={{ background: es.color + '80' }}/>
                   </div>
-                  <span className="text-[9px] text-muted-foreground/70 capitalize font-mono">{label}</span>
+                  <span className="text-[9px] text-muted-foreground/70 font-mono">{linkZh(label)}</span>
                 </div>
               ))}
             </div>
             {/* Usage guide */}
             <div className="p-2 bg-black/30 rounded border border-foreground/8 space-y-2">
-              <div className="text-[8px] text-muted-foreground/50 font-mono tracking-[0.15em]">OPERATOR GUIDE</div>
+              <div className="text-[8px] text-muted-foreground/50 font-mono tracking-[0.15em]">操作指南</div>
               <div className="space-y-1">
                 <div className="flex items-start gap-1.5 text-[9px] text-muted-foreground/70"><span className="text-emerald-400/50 font-mono">›</span><span>Enter query → RUN to build network</span></div>
                 <div className="flex items-start gap-1.5 text-[9px] text-muted-foreground/70"><span className="text-emerald-400/50 font-mono">›</span><span>Click node for dossier · hover for intel</span></div>
                 <div className="flex items-start gap-1.5 text-[9px] text-muted-foreground/70"><span className="text-emerald-400/50 font-mono">›</span><span>Double-click to zoom · scroll to navigate</span></div>
-                <div className="flex items-start gap-1.5 text-[9px] text-muted-foreground/70"><span className="text-emerald-400/50 font-mono">›</span><span>ORGANIZE to radially arrange around entity</span></div>
+                <div className="flex items-start gap-1.5 text-[9px] text-muted-foreground/70"><span className="text-emerald-400/50 font-mono">›</span><span>整理：围绕实体放射状排布</span></div>
                 <div className="flex items-start gap-1.5 text-[9px] text-muted-foreground/70"><span className="text-emerald-400/50 font-mono">›</span><span>Switch NETWORK ↔ TREE for different views</span></div>
               </div>
               <div className="border-t border-white/5 pt-2">
-                <div className="text-[8px] text-muted-foreground/40 font-mono tracking-[0.15em] mb-1">KEYBOARD</div>
+                <div className="text-[8px] text-muted-foreground/40 font-mono tracking-[0.15em] mb-1">快捷键</div>
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-2 text-[9px] text-muted-foreground/50"><kbd className="px-1 py-0.5 bg-foreground/5 border border-foreground/10 rounded text-[8px] font-mono">Enter</kbd><span>Run search</span></div>
-                  <div className="flex items-center gap-2 text-[9px] text-muted-foreground/50"><kbd className="px-1 py-0.5 bg-foreground/5 border border-foreground/10 rounded text-[8px] font-mono">Esc</kbd><span>Clear selection</span></div>
-                  <div className="flex items-center gap-2 text-[9px] text-muted-foreground/50"><kbd className="px-1 py-0.5 bg-foreground/5 border border-foreground/10 rounded text-[8px] font-mono">Scroll</kbd><span>Zoom network</span></div>
+                  <div className="flex items-center gap-2 text-[9px] text-muted-foreground/50"><kbd className="px-1 py-0.5 bg-foreground/5 border border-foreground/10 rounded text-[8px] font-mono">Enter</kbd><span>执行搜索</span></div>
+                  <div className="flex items-center gap-2 text-[9px] text-muted-foreground/50"><kbd className="px-1 py-0.5 bg-foreground/5 border border-foreground/10 rounded text-[8px] font-mono">Esc</kbd><span>清除选择</span></div>
+                  <div className="flex items-center gap-2 text-[9px] text-muted-foreground/50"><kbd className="px-1 py-0.5 bg-foreground/5 border border-foreground/10 rounded text-[8px] font-mono">Scroll</kbd><span>缩放网络</span></div>
                 </div>
               </div>
             </div>
@@ -2349,19 +2363,19 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
             className="w-full flex items-center gap-3 px-4 py-2 hover:bg-foreground/3 transition-colors group">
             {/* Left: label */}
             <Radio size={9} className="text-muted-foreground/60 flex-shrink-0"/>
-            <span className="text-[8px] font-mono text-muted-foreground/60 tracking-[0.25em] flex-shrink-0">SIGNAL WAVEFORM</span>
+            <span className="text-[8px] font-mono text-muted-foreground/60 tracking-[0.25em] flex-shrink-0">信号波形</span>
             {/* Middle: compact stats shown when collapsed */}
             {timelineCollapsed && timelineSummary && (
               <div className="flex items-center gap-3 flex-1 overflow-hidden">
-                <span className="text-[8px] font-mono text-muted-foreground">{timelineSummary.total} <span className="text-muted-foreground/50">signals</span></span>
+                <span className="text-[8px] font-mono text-muted-foreground">{timelineSummary.total} <span className="text-muted-foreground/50">信号</span></span>
                 {timelineSummary.hostile > 0 && (
-                  <span className="text-[8px] font-mono text-red-400/60">{timelineSummary.hostile} <span className="text-red-400/35">hostile</span></span>
+                  <span className="text-[8px] font-mono text-red-400/60">{timelineSummary.hostile} <span className="text-red-400/35">敌意</span></span>
                 )}
                 {timelineSummary.positive > 0 && (
-                  <span className="text-[8px] font-mono text-green-400/60">{timelineSummary.positive} <span className="text-green-400/35">positive</span></span>
+                  <span className="text-[8px] font-mono text-green-400/60">{timelineSummary.positive} <span className="text-green-400/35">正面</span></span>
                 )}
                 {timelineSummary.peak && (
-                  <span className="text-[8px] font-mono text-muted-foreground/50 hidden lg:inline">peak <span className="text-yellow-400/55">{timelineSummary.peak}</span> <span className="text-muted-foreground/40">({timelineSummary.peakCount})</span></span>
+                  <span className="text-[8px] font-mono text-muted-foreground/50 hidden lg:inline">峰值 <span className="text-yellow-400/55">{timelineSummary.peak}</span> <span className="text-muted-foreground/40">({timelineSummary.peakCount})</span></span>
                 )}
               </div>
             )}
@@ -2370,9 +2384,9 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
             {/* Right: expand/collapse cue */}
             <div className="flex items-center gap-1.5 flex-shrink-0">
               {timelineCollapsed ? (
-                <span className="text-[7px] font-mono text-muted-foreground/40 group-hover:text-emerald-400/50 transition-colors tracking-wider">EXPAND</span>
+                <span className="text-[7px] font-mono text-muted-foreground/40 group-hover:text-emerald-400/50 transition-colors tracking-wider">展开</span>
               ) : (
-                <span className="text-[7px] font-mono text-muted-foreground/40 group-hover:text-muted-foreground/80 transition-colors tracking-wider">COLLAPSE</span>
+                <span className="text-[7px] font-mono text-muted-foreground/40 group-hover:text-muted-foreground/80 transition-colors tracking-wider">收起</span>
               )}
               <span className="text-muted-foreground/40 group-hover:text-muted-foreground/80 transition-colors">
                 {timelineCollapsed ? <ChevronsUpDown size={10}/> : <ChevronsDownUp size={10}/>}
@@ -2500,9 +2514,9 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                   <div className="w-1 h-1 rounded-full" style={{ background: EDGE_STYLES[activeLinkType]?.color ?? '#f472b6' }}/>
                   <span style={{ color: EDGE_STYLES[activeLinkType]?.color ?? '#f472b6' }} className="font-bold uppercase tracking-wider">{activeLinkType}</span>
                   <span className="text-muted-foreground/50 mx-1">·</span>
-                  <span className="text-pink-400/60">LEFT</span>
+                  <span className="text-pink-400/60">左</span>
                   <span className="text-muted-foreground/40 mx-0.5">→</span>
-                  <span className="text-cyan-400/60">RIGHT</span>
+                  <span className="text-cyan-400/60">右</span>
                   <button onClick={handleExitBipartite} className="ml-1.5 text-muted-foreground/50 hover:text-red-400/70 transition-colors">
                     <X size={9}/>
                   </button>
@@ -2545,15 +2559,15 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                     borderColor: (EDGE_STYLES[activeLinkType]?.color ?? '#f472b6') + '30',
                     color: (EDGE_STYLES[activeLinkType]?.color ?? '#f472b6') + 'cc',
                   }}
-                  title="Export bipartite graph as PNG"
+                  title="导出二分图为 PNG"
                 >
                   <Download size={9}/> PNG
                 </button>
               )}
               <div className="flex items-center gap-1.5 px-2 py-1 bg-card/90 border border-foreground/8 rounded text-[9px] font-mono text-muted-foreground/80">
-                <span>{nodeCount} <span className="text-muted-foreground/40">nodes</span></span>
+                <span>{nodeCount} <span className="text-muted-foreground/40">节点</span></span>
                 <span className="text-muted-foreground/30">·</span>
-                <span>{isBipartite && activeLinkType ? (linkTypeCounts[activeLinkType] ?? 0) : showConnectionsOnly && graphFilter.length >= 2 ? filteredConnectionCount : edgeCount} <span className="text-muted-foreground/40">edges</span></span>
+                <span>{isBipartite && activeLinkType ? (linkTypeCounts[activeLinkType] ?? 0) : showConnectionsOnly && graphFilter.length >= 2 ? filteredConnectionCount : edgeCount} <span className="text-muted-foreground/40">连线</span></span>
                 {(isBipartite || (showConnectionsOnly && graphFilter.length >= 2)) && (
                   <span className="text-[8px] border rounded px-1 ml-0.5"
                     style={{ color: isBipartite ? (EDGE_STYLES[activeLinkType ?? '']?.color ?? '#f472b6') + 'cc' : '#22d3ee99', borderColor: isBipartite ? (EDGE_STYLES[activeLinkType ?? '']?.color ?? '#f472b6') + '30' : '#22d3ee30' }}>
@@ -2575,7 +2589,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
               <div className="bg-background/95 border border-foreground/8 rounded-lg overflow-hidden shadow-2xl" style={{ minWidth: 140 }}>
                 <div className="px-2.5 py-1.5 border-b border-foreground/6 flex items-center gap-1.5">
                   <GitMerge size={8} className="text-muted-foreground/50"/>
-                  <span className="text-[8px] font-mono text-muted-foreground/50 tracking-widest">LINK TYPES</span>
+                  <span className="text-[8px] font-mono text-muted-foreground/50 tracking-widest">连线类型</span>
                 </div>
                 <div className="px-2 py-1.5 space-y-1">
                   {Object.entries(EDGE_STYLES).map(([label, es]) => {
@@ -2593,7 +2607,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                           <div className="h-px w-3" style={{ background: es.color + '80', borderTop: es.dashes ? `1px dashed ${es.color}80` : undefined }}/>
                           <div className="w-1 h-1 rounded-full" style={{ background: es.color + '80' }}/>
                         </div>
-                        <span className="text-[8.5px] font-mono capitalize flex-1 text-muted-foreground/80 group-hover:text-foreground/70 transition-colors">{label}</span>
+                        <span className="text-[8.5px] font-mono flex-1 text-muted-foreground/80 group-hover:text-foreground/70 transition-colors">{linkZh(label)}</span>
                         <div className="flex items-center gap-0.5">
                           {topTypes.map(([type]) => (
                             <div key={type} className="w-1.5 h-1.5 rounded-full" style={{ background: NODE_STYLES[type]?.color ?? '#6b7280' }} title={type}/>
@@ -2617,7 +2631,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                   <div className="w-1.5 h-1.5 rounded-full" style={{ background: EDGE_STYLES[activeLinkType]?.color ?? '#f472b6' }}/>
                   <span className="text-[8px] font-mono font-bold tracking-widest uppercase"
                     style={{ color: EDGE_STYLES[activeLinkType]?.color ?? '#f472b6' }}>{activeLinkType}</span>
-                  <span className="text-[7px] font-mono text-muted-foreground/40 ml-auto">LAYOUT</span>
+                  <span className="text-[7px] font-mono text-muted-foreground/40 ml-auto">布局</span>
                 </div>
                 <div className="px-2 py-1.5 space-y-1">
                   {bipartiteColMeta.map((col, i) => {
@@ -2658,10 +2672,10 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
             {/* Red classified header */}
             <div className="px-4 py-3 flex items-center gap-2.5" style={{ background: 'rgba(239,68,68,0.18)', borderBottom: '1px solid rgba(239,68,68,0.30)' }}>
               <AlertTriangle size={14} className="text-red-400 flex-shrink-0"/>
-              <span className="text-[11px] font-black font-mono tracking-[0.2em] text-red-400">CRITICAL WARNING</span>
+              <span className="text-[11px] font-black font-mono tracking-[0.2em] text-red-400">严重警告</span>
               <div className="ml-auto flex items-center gap-1">
                 <div className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse"/>
-                <span className="text-[8px] font-mono text-red-400/60 tracking-widest">SYSTEM ALERT</span>
+                <span className="text-[8px] font-mono text-red-400/60 tracking-widest">系统提示</span>
               </div>
             </div>
             {/* Body */}
@@ -2672,11 +2686,11 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
               <div className="space-y-2 text-[10px] text-muted-foreground font-mono leading-relaxed">
                 <div className="flex items-start gap-2">
                   <span className="text-red-400/70 flex-shrink-0 mt-0.5">›</span>
-                  <span>Loading thousands of nodes and edges simultaneously consumes significant browser memory and GPU resources.</span>
+                  <span>同时加载数千个节点和连线会占用大量浏览器内存与 GPU 资源。</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <span className="text-red-400/70 flex-shrink-0 mt-0.5">›</span>
-                  <span>The browser tab may become unresponsive or crash entirely. Unsaved work will be lost.</span>
+                  <span>浏览器标签页可能无响应或崩溃，未保存的内容将丢失。</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <span className="text-yellow-400/70 flex-shrink-0 mt-0.5">›</span>
@@ -2754,11 +2768,11 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
         <div className="flex-shrink-0 border-l border-foreground/8 bg-card flex flex-col">
           <button
             onClick={() => setRightPanelVisible(true)}
-            title="Show panel"
+            title="显示面板"
             className="flex flex-col items-center justify-center gap-1.5 px-2 py-3 text-muted-foreground/60 hover:text-emerald-400/70 hover:bg-emerald-400/5 transition-all h-full"
           >
             <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M4 2l4 3-4 3V2z"/><rect x="1.5" y="2" width="1.5" height="6" rx="0.5"/></svg>
-            <span className="text-[7px] font-mono font-bold tracking-widest" style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}>PANEL</span>
+            <span className="text-[7px] font-mono font-bold tracking-widest" style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}>面板</span>
           </button>
         </div>
       )}
@@ -2798,15 +2812,15 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
         <div className="flex border-b border-foreground/8 bg-black/30 flex-shrink-0">
           <button
             onClick={() => setRightPanelVisible(v => !v)}
-            title="Hide panel"
+            title="隐藏面板"
             className="flex items-center justify-center px-2 py-2.5 text-muted-foreground/60 hover:text-emerald-400/70 hover:bg-emerald-400/5 transition-all border-r border-foreground/8 flex-shrink-0"
           >
             <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M6 2l-4 3 4 3V2z"/><rect x="7" y="2" width="1.5" height="6" rx="0.5"/></svg>
           </button>
           {([
-            { key:'entities', label:'ENTITIES', icon:<Database size={9}/> },
-            { key:'geo',      label:'GEO',      icon:<Globe size={9}/> },
-            { key:'topics',   label:'TOPICS',   icon:<Tag size={9}/> },
+            { key:'entities', label:'实体', icon:<Database size={9}/> },
+            { key:'geo',      label:'地域',      icon:<Globe size={9}/> },
+            { key:'topics',   label:'主题',   icon:<Tag size={9}/> },
           ] as const).map(tab => (
             <button key={tab.key} onClick={() => setRightPanel(tab.key)}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[9px] font-black font-mono tracking-widest transition-all ${
@@ -2823,28 +2837,28 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
           {rightPanel === 'entities' && (
             <div className="p-3 space-y-3">
               {entityData.people.length > 0 && (
-                <EntitySection title="People" icon={<Users size={11} className="text-pink-400"/>} color="#f472b6">
+                <EntitySection title="人物" icon={<Users size={11} className="text-pink-400"/>} color="#f472b6">
                   {entityData.people.slice(0, 12).map(([name, count]) => (
                     <EntityRow key={name} label={name} count={count} type="person" onClick={() => handleEntityClick(name)} />
                   ))}
                 </EntitySection>
               )}
               {entityData.orgs.length > 0 && (
-                <EntitySection title="Organizations" icon={<Building2 size={11} className="text-orange-400"/>} color="#fb923c">
+                <EntitySection title="组织" icon={<Building2 size={11} className="text-orange-400"/>} color="#fb923c">
                   {entityData.orgs.slice(0, 12).map(([name, count]) => (
                     <EntityRow key={name} label={name} count={count} type="organization" onClick={() => handleEntityClick(name)} />
                   ))}
                 </EntitySection>
               )}
               {entityData.publishers.length > 0 && (
-                <EntitySection title="Publishers" icon={<Newspaper size={11} className="text-yellow-400"/>} color="#f59e0b">
+                <EntitySection title="发布方" icon={<Newspaper size={11} className="text-yellow-400"/>} color="#f59e0b">
                   {entityData.publishers.slice(0, 8).map(([name, count]) => (
                     <EntityRow key={name} label={name} count={count} type="agency" onClick={() => handleEntityClick(name)} />
                   ))}
                 </EntitySection>
               )}
               {entityData.authors.length > 0 && (
-                <EntitySection title="Authors" icon={<BookOpen size={11} className="text-purple-400"/>} color="#a78bfa" defaultExpanded={false}>
+                <EntitySection title="作者" icon={<BookOpen size={11} className="text-purple-400"/>} color="#a78bfa" defaultExpanded={false}>
                   {entityData.authors.slice(0, 8).map(([name, count]) => (
                     <EntityRow key={name} label={name} count={count} type="author" onClick={() => handleEntityClick(name)} />
                   ))}
@@ -2854,7 +2868,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
                 <div>
                   <div className="flex items-center gap-1.5 mb-2">
                     <Tag size={11} className="text-muted-foreground"/>
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Keywords</span>
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">关键词</span>
                   </div>
                   <div className="flex flex-wrap gap-1">
                     {entityData.keywords.slice(0, 20).map(([kw, count]) => (
@@ -2869,7 +2883,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
               {entityData.people.length === 0 && entityData.orgs.length === 0 && entityData.publishers.length === 0 && (
                 <div className="text-center py-8">
                   <div className="text-[10px] font-mono text-muted-foreground/40 mb-2">[ NO ENTITIES ]</div>
-                  <div className="text-[9px] text-muted-foreground/30 font-mono">Run a query to extract entities</div>
+                  <div className="text-[9px] text-muted-foreground/30 font-mono">执行查询以提取实体</div>
                 </div>
               )}
             </div>
@@ -2913,7 +2927,7 @@ export default function ExploreTab({ region, initialQuery, onQueryUsed }: Explor
               {entityData.locations.length > 0 && (
                 <div className="mt-4 pt-3 border-t border-border/40">
                   <div className="text-[10px] text-muted-foreground font-semibold flex items-center gap-1.5 mb-2">
-                    <MapPin size={10}/> Locations Mentioned
+                    <MapPin size={10}/> 提及地点
                   </div>
                   <div className="flex flex-wrap gap-1">
                     {entityData.locations.slice(0, 15).map(([loc, count]) => (

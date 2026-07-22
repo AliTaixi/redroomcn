@@ -10,6 +10,7 @@ import {
   Check, X, AlertCircle, TrendingUp, BarChart2, Lock, Unlock,
   Wifi, WifiOff, Signal, Radio, Terminal, Crosshair, Server, Network
 } from "lucide-react";
+import { countryZh } from "@/lib/countryZh";
 
 const THREAT_ZH: Record<string, string> = {
   critical: "危急", high: "高", medium: "中", low: "低", minimal: "极低",
@@ -371,7 +372,7 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                           </div>
                         </td>
                         <td className="px-2 py-2"><TypeBadge type={fac.type} /></td>
-                        <td className="px-2 py-2 text-muted-foreground text-[10px]">{fac.country}</td>
+                        <td className="px-2 py-2 text-muted-foreground text-[10px]">{countryZh(fac.country)}</td>
                         <td className="px-2 py-2">
                           <span className={`text-[9px] font-mono font-bold ${THREAT_TEXT[fac.threatLevel ?? "low"]}`}>
                             {threatZh(fac.threatLevel)}
@@ -442,7 +443,7 @@ function RegistryTab({ onEdit, region }: { onEdit: (id: number) => void; region:
                 <div className="flex items-center gap-2 mb-0.5">
                   <span className={`w-2 h-2 rounded-full flex-shrink-0 ${THREAT_COLORS[selectedFac.threatLevel ?? "low"]}`} />
                   <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-widest">
-                    {selectedFac.type} · {selectedFac.country}
+                    {selectedFac.type} · {countryZh(selectedFac.country)}
                   </span>
                 </div>
                 <div className="text-sm font-mono font-bold text-foreground truncate">{selectedFac.name}</div>
@@ -1995,7 +1996,7 @@ function DiscoverTab({ region, onSwitchToPending }: { region: string; onSwitchTo
                         </div>
                         <div className="flex items-center gap-3 text-[9px] font-mono text-muted-foreground/60">
                           <span className="flex items-center gap-1">
-                            <MapPin size={8} />{cand.country}{cand.city ? `, ${cand.city}` : ''}
+                            <MapPin size={8} />{countryZh(cand.country)}{cand.city ? `, ${cand.city}` : ''}
                           </span>
                           {cand.latitude && cand.longitude && (
                             <a href={`https://www.google.com/maps?q=${cand.latitude},${cand.longitude}`} target="_blank" rel="noopener noreferrer"
@@ -2431,7 +2432,7 @@ function PendingTab({ region }: { region: string }) {
                       {isRejected && <XCircle size={10} className="text-red-400 flex-shrink-0 mt-0.5" />}
                     </div>
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[8px] font-mono text-muted-foreground/70">{cand.country}</span>
+                      <span className="text-[8px] font-mono text-muted-foreground/70">{countryZh(cand.country)}</span>
                       <span className="text-[8px] font-mono text-muted-foreground/40">·</span>
                       <span className="text-[8px] font-mono" style={{ color: THREAT_COLORS[tl] ?? '#6b7280' }}>{threatZh(tl)}</span>
                       <span className="text-[8px] font-mono text-muted-foreground/40">·</span>

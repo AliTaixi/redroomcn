@@ -22,10 +22,10 @@ interface NarrativesTabProps {
 
 // ─── Metadata ────────────────────────────────────────────────────────────────
 const CATEGORY_META: Record<string, { label: string; color: string; icon: typeof AlertTriangle }> = {
-  PROPAGANDA:          { label: "Propaganda",          color: "#ef4444", icon: AlertTriangle },
-  DISINFORMATION:      { label: "Disinformation",      color: "#f97316", icon: AlertTriangle },
-  STRATEGIC_MESSAGING: { label: "Strategic Messaging", color: "#8b5cf6", icon: Target },
-  INFLUENCE_OP:        { label: "Influence Operation", color: "#ec4899", icon: Zap },
+  PROPAGANDA:          { label: "宣传",          color: "#ef4444", icon: AlertTriangle },
+  DISINFORMATION:      { label: "虚假信息",      color: "#f97316", icon: AlertTriangle },
+  STRATEGIC_MESSAGING: { label: "战略传播", color: "#8b5cf6", icon: Target },
+  INFLUENCE_OP:        { label: "影响力行动", color: "#ec4899", icon: Zap },
 };
 
 const THREAT_META: Record<string, { color: string; bg: string }> = {
@@ -36,15 +36,15 @@ const THREAT_META: Record<string, { color: string; bg: string }> = {
 };
 
 const STATUS_META: Record<string, { label: string; color: string }> = {
-  active:   { label: "ACTIVE",   color: "#ef4444" },
-  dormant:  { label: "DORMANT",  color: "#94a3b8" },
-  debunked: { label: "DEBUNKED", color: "#22c55e" },
+  active:   { label: "活跃",   color: "#ef4444" },
+  dormant:  { label: "沉寂",  color: "#94a3b8" },
+  debunked: { label: "已辟谣", color: "#22c55e" },
 };
 
 const SUPPORT_META: Record<string, { icon: typeof CheckCircle2; color: string; label: string }> = {
-  supports:       { icon: CheckCircle2, color: "#ef4444", label: "Supports" },
-  contradicts:    { icon: XCircle,      color: "#22c55e", label: "Contradicts" },
-  contextualises: { icon: Info,         color: "#60a5fa", label: "Contextualises" },
+  supports:       { icon: CheckCircle2, color: "#ef4444", label: "支持" },
+  contradicts:    { icon: XCircle,      color: "#22c55e", label: "反驳" },
+  contextualises: { icon: Info,         color: "#60a5fa", label: "补充背景" },
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -121,16 +121,16 @@ function EvidencePanel({ narrativeId }: { narrativeId: number }) {
             {backfillMutation.isPending ? "Scanning corpus…" : "Find Evidence"}
           </Button>
         ) : (
-          <span className="text-[8px] text-muted-foreground/30 italic">Sign in to scan for evidence</span>
+          <span className="text-[8px] text-muted-foreground/30 italic">登录后可扫描证据</span>
         )}
       </div>
 
       {!links.length && (
         <div className="rounded-md p-4 border border-dashed border-border/40 text-center" style={{ background: "oklch(from var(--foreground) l c h / 0.02)" }}>
           <Link2 size={16} className="text-muted-foreground/20 mx-auto mb-2" />
-          <p className="text-[10px] text-muted-foreground/50 mb-1">No article evidence links yet.</p>
+          <p className="text-[10px] text-muted-foreground/50 mb-1">暂无文章证据关联。</p>
           <p className="text-[9px] text-muted-foreground/30 leading-relaxed max-w-xs mx-auto">
-            Evidence links are created when articles are verified through the Narrative Checker, or by clicking <strong className="text-purple-400/70">Find Evidence</strong> above to scan the corpus.
+            Evidence links are created when articles are verified through the Narrative Checker, or by clicking <strong className="text-purple-400/70">查找证据</strong> above to scan the corpus.
           </p>
         </div>
       )}
@@ -235,7 +235,7 @@ function InvestigatePanel({ narrative, region }: { narrative: any; region: strin
           <Lock size={20} className="text-purple-400" />
         </div>
         <div className="text-center">
-          <p className="text-[11px] font-bold text-foreground/70 mb-1">Analyst Access Required</p>
+          <p className="text-[11px] font-bold text-foreground/70 mb-1">需要分析员权限</p>
           <p className="text-[10px] text-muted-foreground/50 leading-relaxed max-w-xs">
             The Hypothesis Investigation tool is restricted to authenticated analysts. Sign in to access AI-powered narrative investigation.
           </p>
@@ -277,7 +277,7 @@ function InvestigatePanel({ narrative, region }: { narrative: any; region: strin
         <textarea
           value={hypothesis}
           onChange={e => setHypothesis(e.target.value)}
-          placeholder="Enter a scientific hypothesis about this narrative (e.g. 'Is this narrative coordinated by state actors?')"
+          placeholder="输入关于该叙事的科学假设（例如：该叙事是否为协同行动 by state actors?')"
           className="w-full rounded-md border border-border/60 bg-foreground/5 text-[10px] text-foreground/80 p-2.5 resize-none focus:outline-none focus:border-purple-500/50"
           rows={3}
         />
@@ -305,7 +305,7 @@ function InvestigatePanel({ narrative, region }: { narrative: any; region: strin
           {investigateMutation.isPending ? (
             <><Loader2 size={10} className="mr-1.5 animate-spin"/>Investigating…</>
           ) : (
-            <><FlaskConical size={10} className="mr-1.5"/>Investigate Hypothesis</>
+            <><FlaskConical size={10} className="mr-1.5"/>调查假设</>
           )}
         </Button>
         <Button
@@ -313,7 +313,7 @@ function InvestigatePanel({ narrative, region }: { narrative: any; region: strin
           variant="outline"
           onClick={() => setShowHistory(h => !h)}
           className="h-7 text-[10px] border-border/50 text-muted-foreground/60 hover:text-foreground"
-          title="Toggle investigation history"
+          title="展开/收起调查历史"
         >
           <Clock size={10} className="mr-1" />{showHistory ? "Hide" : "History"}
         </Button>
@@ -330,8 +330,8 @@ function InvestigatePanel({ narrative, region }: { narrative: any; region: strin
           </div>
           {history.length === 0 ? (
             <div className="p-4 text-center">
-              <p className="text-[10px] text-muted-foreground/40">No investigations saved yet.</p>
-              <p className="text-[9px] text-muted-foreground/30 mt-0.5">Results are auto-saved after each investigation.</p>
+              <p className="text-[10px] text-muted-foreground/40">暂无已保存的调查。</p>
+              <p className="text-[9px] text-muted-foreground/30 mt-0.5">每次调查后结果会自动保存。</p>
             </div>
           ) : (
             <div className="divide-y divide-border/30 max-h-64 overflow-y-auto">
@@ -367,20 +367,20 @@ function InvestigatePanel({ narrative, region }: { narrative: any; region: strin
             <div className="flex items-center gap-1.5">
               {saveMutation.isPending && <Loader2 size={8} className="animate-spin text-muted-foreground/40" />}
               {saveMutation.isSuccess && <CheckCircle2 size={8} className="text-green-400" />}
-              <span className="text-[8px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/20 font-bold">SIMULATION</span>
+              <span className="text-[8px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/20 font-bold">模拟</span>
             </div>
           </div>
           <div className="p-3 space-y-3">
             {/* Verdict */}
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">Hypothesis Verdict</div>
+                <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">假设结论</div>
                 <div className="text-sm font-bold" style={{
                   color: result.verdict === "SUPPORTED" ? "#ef4444" : result.verdict === "REFUTED" ? "#22c55e" : "#f59e0b"
                 }}>{result.verdict}</div>
               </div>
               <div className="text-right">
-                <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">Confidence</div>
+                <div className="text-[9px] text-muted-foreground/50 uppercase tracking-wider mb-0.5">置信度</div>
                 <div className="text-xl font-mono font-bold" style={{
                   color: result.confidence >= 0.8 ? "#ef4444" : result.confidence >= 0.6 ? "#f97316" : "#f59e0b"
                 }}>{Math.round(result.confidence * 100)}%</div>
@@ -476,10 +476,10 @@ function NarrativeDetailPanel({
   const tags = safeArr(narrative.tags);
 
   const SECTIONS: { id: DetailSection; label: string; icon: typeof BookOpen }[] = [
-    { id: "overview",     label: "Overview",     icon: BookOpen },
-    { id: "connections",  label: "Connections",  icon: Network },
-    { id: "evidence",     label: "Evidence",     icon: Link2 },
-    { id: "investigate",  label: "Investigate",  icon: FlaskConical },
+    { id: "overview",     label: "概览",     icon: BookOpen },
+    { id: "connections",  label: "关联",  icon: Network },
+    { id: "evidence",     label: "证据",     icon: Link2 },
+    { id: "investigate",  label: "调查",  icon: FlaskConical },
   ];
 
   return (
@@ -541,14 +541,14 @@ function NarrativeDetailPanel({
             {narrative.llmGenerated ? (
               <div className="flex items-center gap-2 rounded-md px-2.5 py-1.5 border border-purple-500/30 bg-purple-500/5 mb-1">
                 <Cpu size={9} className="text-purple-400 flex-shrink-0" />
-                <span className="text-[9px] text-purple-300 font-bold">AI-GENERATED NARRATIVE</span>
+                <span className="text-[9px] text-purple-300 font-bold">AI 生成叙事</span>
                 <span className="text-[8px] text-muted-foreground/40 ml-auto">Corpus analysis · LLM synthesis</span>
               </div>
             ) : (
               <div className="flex items-center gap-2 rounded-md px-2.5 py-1.5 border border-amber-500/30 bg-amber-500/5 mb-1">
                 <Eye size={9} className="text-amber-400 flex-shrink-0" />
-                <span className="text-[9px] text-amber-300 font-bold">ANALYST-CURATED NARRATIVE</span>
-                <span className="text-[8px] text-muted-foreground/40 ml-auto">Human intelligence</span>
+                <span className="text-[9px] text-amber-300 font-bold">分析员编撰叙事</span>
+                <span className="text-[8px] text-muted-foreground/40 ml-auto">人工情报</span>
               </div>
             )}
 
@@ -612,8 +612,8 @@ function NarrativeDetailPanel({
             <div className="rounded-md p-3 border border-dashed border-border/40" style={{ background: "oklch(from var(--foreground) l c h / 0.02)" }}>
               <div className="flex items-center gap-2 mb-1">
                 <MessageSquare size={11} className="text-muted-foreground/40"/>
-                <span className="text-[10px] font-bold text-muted-foreground/50">Discuss This Narrative</span>
-                <span className="text-[8px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/20 font-bold">COMING SOON</span>
+                <span className="text-[10px] font-bold text-muted-foreground/50">讨论该叙事</span>
+                <span className="text-[8px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/20 font-bold">即将推出</span>
               </div>
               <p className="text-[9px] text-muted-foreground/35 leading-relaxed">
                 Collaborative narrative analysis — add questions, challenge assumptions, link to evidence, and discuss with other analysts. Under active development.
@@ -820,8 +820,8 @@ export default function NarrativesTab({ region }: NarrativesTabProps) {
         <div className="flex items-center justify-between gap-3 mb-2">
           <div className="flex items-center gap-2">
             <AlertTriangle size={13} className="text-amber-400" />
-            <span className="text-xs font-bold text-foreground tracking-wide">Narrative Intelligence</span>
-            <span className="text-[8px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/20 font-bold">BETA</span>
+            <span className="text-xs font-bold text-foreground tracking-wide">叙事情报</span>
+            <span className="text-[8px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/20 font-bold">测试版</span>
             <span className="text-[9px] text-muted-foreground/50">— {region}</span>
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -831,8 +831,8 @@ export default function NarrativesTab({ region }: NarrativesTabProps) {
               title={narrativeMode ? "Exit Narrative Mode" : "Enter Narrative Mode — immersive fullscreen"}
             >
               {narrativeMode
-                ? <><Minimize2 size={9} className="mr-0.5" />Exit Mode</>
-                : <><Maximize2 size={9} className="mr-0.5" />Narrative Mode</>
+                ? <><Minimize2 size={9} className="mr-0.5" />退出模式</>
+                : <><Maximize2 size={9} className="mr-0.5" />叙事模式</>
               }
             </button>
             <Button
@@ -855,7 +855,7 @@ export default function NarrativesTab({ region }: NarrativesTabProps) {
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search…"
+              placeholder="搜索…"
               className="pl-6 h-6 text-[9px] bg-foreground/5 border-border/60 w-36"
             />
             {search && <button onClick={() => setSearch("")} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-foreground"><X size={8}/></button>}
@@ -914,7 +914,7 @@ export default function NarrativesTab({ region }: NarrativesTabProps) {
             {!isLoading && !isGenerating && filtered.length === 0 && (
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <Shield size={24} className="text-muted-foreground/20 mb-2" />
-                <div className="text-[10px] text-muted-foreground/50">No narratives found</div>
+                <div className="text-[10px] text-muted-foreground/50">未找到叙事</div>
                 <div className="text-[9px] text-muted-foreground/30 mt-1">
                   {hasFilters ? "Try adjusting your filters" : `No narratives tracked for ${region} yet`}
                 </div>
@@ -935,7 +935,7 @@ export default function NarrativesTab({ region }: NarrativesTabProps) {
               <div className="mt-4 rounded-lg border border-dashed border-border/30 p-3 text-center" style={{ background: "oklch(from var(--foreground) l c h / 0.02)" }}>
                 <Info size={11} className="text-muted-foreground/25 mx-auto mb-1.5" />
                 <div className="text-[9px] text-muted-foreground/35 leading-relaxed">
-                  <strong className="text-muted-foreground/50">Module under development.</strong> Automated clustering and cross-region correlation planned for Q3 2026.
+                  <strong className="text-muted-foreground/50">模块开发中。</strong> Automated clustering and cross-region correlation planned for Q3 2026.
                 </div>
               </div>
             )}
@@ -958,8 +958,8 @@ export default function NarrativesTab({ region }: NarrativesTabProps) {
           <div className="hidden md:flex flex-1 items-center justify-center border-l border-border/40" style={{ background: "oklch(from var(--background) l c h / 0.3)" }}>
             <div className="text-center">
               <Network size={32} className="text-muted-foreground/15 mx-auto mb-3" />
-              <div className="text-[11px] text-muted-foreground/40">Select a narrative to view</div>
-              <div className="text-[9px] text-muted-foreground/25 mt-1">connections, evidence, and investigation tools</div>
+              <div className="text-[11px] text-muted-foreground/40">选择一条叙事查看</div>
+              <div className="text-[9px] text-muted-foreground/25 mt-1">关联、证据与调查工具</div>
             </div>
           </div>
         )}
