@@ -29,35 +29,35 @@ const EARTH_NIGHT_URL = "https://d2xsxph8kpxj0f.cloudfront.net/31041966302672415
 const EARTH_SPEC_URL  = "https://d2xsxph8kpxj0f.cloudfront.net/310419663026724153/VRmg57SSnuBtigQkBoMMSk/earth_specular_85d6bee4.jpg";
 
 const REGIONS = [
-  { id: "MENA",               label: "Middle East & North Africa", lat: 25,  lon: 45,   color: "#ef4444", heatColor: 0xef4444, description: "High-priority intelligence zone",      threatLevel: "CRITICAL",  threatVal: 4, trend: "up" as const,
+  { id: "MENA",               label: "中东与北非", lat: 25,  lon: 45,   color: "#ef4444", heatColor: 0xef4444, description: "High-priority intelligence zone",      threatLevel: "危急",  threatVal: 4, trend: "up" as const,
     countries: ["SA","AE","IQ","SY","LB","JO","IL","EG","LY","TN","DZ","MA","YE","OM","KW","QA","BH","IR","PS","SD"],
     countryNames: ["Saudi Arabia","UAE","Iraq","Syria","Lebanon","Jordan","Israel","Egypt","Libya","Tunisia","Algeria","Morocco","Yemen","Oman","Kuwait","Qatar","Bahrain","Iran","Palestine","Sudan"] },
-  { id: "Global",             label: "Global",                      lat: 20,  lon: 0,    color: "#8b5cf6", heatColor: 0x8b5cf6, description: "Worldwide intelligence coverage",       threatLevel: "ELEVATED",  threatVal: 2, trend: "up" as const, countries: [], countryNames: [] },
-  { id: "Europe",             label: "Europe",                      lat: 54,  lon: 15,   color: "#22d3ee", heatColor: 0x22d3ee, description: "NATO & EU strategic monitoring",        threatLevel: "MODERATE",  threatVal: 1, trend: "stable" as const,
+  { id: "Global",             label: "全球",                      lat: 20,  lon: 0,    color: "#8b5cf6", heatColor: 0x8b5cf6, description: "全球情报覆盖",       threatLevel: "偏高",  threatVal: 2, trend: "up" as const, countries: [], countryNames: [] },
+  { id: "Europe",             label: "欧洲",                      lat: 54,  lon: 15,   color: "#22d3ee", heatColor: 0x22d3ee, description: "NATO & EU strategic monitoring",        threatLevel: "中等",  threatVal: 1, trend: "stable" as const,
     countries: ["GB","FR","DE","IT","ES","PL","UA","RU","NL","BE","SE","NO","DK","FI","CH","AT","CZ","HU","RO","GR","PT"],
     countryNames: ["UK","France","Germany","Italy","Spain","Poland","Ukraine","Russia","Netherlands","Belgium","Sweden","Norway","Denmark","Finland","Switzerland","Austria","Czech Republic","Hungary","Romania","Greece","Portugal"] },
-  { id: "East Asia",          label: "East Asia",                   lat: 35,  lon: 118,  color: "#f59e0b", heatColor: 0xf59e0b, description: "East Asian strategic theater",          threatLevel: "HIGH",      threatVal: 3, trend: "up" as const,
+  { id: "East Asia",          label: "东亚",                   lat: 35,  lon: 118,  color: "#f59e0b", heatColor: 0xf59e0b, description: "东亚战略区",          threatLevel: "偏高",      threatVal: 3, trend: "up" as const,
     countries: ["CN","JP","KR","KP","TW","MN"],
     countryNames: ["China","Japan","South Korea","North Korea","Taiwan","Mongolia"] },
-  { id: "Asia-Pacific",       label: "Asia-Pacific",                lat: -5,  lon: 130,  color: "#f97316", heatColor: 0xf97316, description: "Indo-Pacific maritime theater",         threatLevel: "HIGH",      threatVal: 3, trend: "stable" as const,
+  { id: "Asia-Pacific",       label: "亚太",                lat: -5,  lon: 130,  color: "#f97316", heatColor: 0xf97316, description: "Indo-Pacific maritime theater",         threatLevel: "偏高",      threatVal: 3, trend: "stable" as const,
     countries: ["AU","NZ","ID","PH","VN","TH","MY","SG","MM","KH","PG"],
     countryNames: ["Australia","New Zealand","Indonesia","Philippines","Vietnam","Thailand","Malaysia","Singapore","Myanmar","Cambodia","Papua New Guinea"] },
-  { id: "South Asia",         label: "South Asia",                  lat: 20,  lon: 78,   color: "#ec4899", heatColor: 0xec4899, description: "South Asian geopolitical hotspot",      threatLevel: "HIGH",      threatVal: 3, trend: "down" as const,
+  { id: "South Asia",         label: "南亚",                  lat: 20,  lon: 78,   color: "#ec4899", heatColor: 0xec4899, description: "南亚地缘热点",      threatLevel: "偏高",      threatVal: 3, trend: "down" as const,
     countries: ["IN","PK","BD","AF","LK","NP"],
     countryNames: ["India","Pakistan","Bangladesh","Afghanistan","Sri Lanka","Nepal"] },
-  { id: "Central Asia",       label: "Central Asia",                lat: 43,  lon: 63,   color: "#84cc16", heatColor: 0x84cc16, description: "Central Asian energy & security zone",  threatLevel: "MODERATE",  threatVal: 1, trend: "stable" as const,
+  { id: "Central Asia",       label: "中亚",                lat: 43,  lon: 63,   color: "#84cc16", heatColor: 0x84cc16, description: "Central Asian energy & security zone",  threatLevel: "中等",  threatVal: 1, trend: "stable" as const,
     countries: ["KZ","UZ","KG","TJ","TM"],
     countryNames: ["Kazakhstan","Uzbekistan","Kyrgyzstan","Tajikistan","Turkmenistan"] },
-  { id: "Sub-Saharan Africa", label: "Sub-Saharan Africa",          lat: -5,  lon: 22,   color: "#f97316", heatColor: 0xf97316, description: "Sub-Saharan intelligence network",      threatLevel: "HIGH",      threatVal: 3, trend: "up" as const,
+  { id: "Sub-Saharan Africa", label: "撒哈拉以南非洲",          lat: -5,  lon: 22,   color: "#f97316", heatColor: 0xf97316, description: "Sub-Saharan intelligence network",      threatLevel: "偏高",      threatVal: 3, trend: "up" as const,
     countries: ["NG","ET","CD","TZ","ZA","KE","UG","GH","MZ","CI","CM","AO","ML","ZM","SN","ZW","RW","SS","CF","TD"],
     countryNames: ["Nigeria","Ethiopia","DR Congo","Tanzania","South Africa","Kenya","Uganda","Ghana","Mozambique","Ivory Coast","Cameroon","Angola","Mali","Zambia","Senegal","Zimbabwe","Rwanda","South Sudan","Central African Republic","Chad"] },
-  { id: "North Africa",       label: "North Africa",                lat: 27,  lon: 15,   color: "#fbbf24", heatColor: 0xfbbf24, description: "North African strategic corridor",     threatLevel: "ELEVATED",  threatVal: 2, trend: "down" as const,
+  { id: "North Africa",       label: "北非",                lat: 27,  lon: 15,   color: "#fbbf24", heatColor: 0xfbbf24, description: "北非战略走廊",     threatLevel: "偏高",  threatVal: 2, trend: "down" as const,
     countries: ["EG","LY","TN","DZ","MA","SD","MR"],
     countryNames: ["Egypt","Libya","Tunisia","Algeria","Morocco","Sudan","Mauritania"] },
-  { id: "Americas",           label: "Americas",                    lat: 38,  lon: -97,  color: "#22c55e", heatColor: 0x22c55e, description: "North American strategic theater",      threatLevel: "MODERATE",  threatVal: 1, trend: "stable" as const,
+  { id: "Americas",           label: "美洲",                    lat: 38,  lon: -97,  color: "#22c55e", heatColor: 0x22c55e, description: "北美战略区",      threatLevel: "中等",  threatVal: 1, trend: "stable" as const,
     countries: ["US","CA","MX","CO","VE"],
     countryNames: ["United States","Canada","Mexico","Colombia","Venezuela"] },
-  { id: "Latin America",      label: "Latin America",               lat: -15, lon: -60,  color: "#ec4899", heatColor: 0xec4899, description: "Latin American geopolitical zone",      threatLevel: "MODERATE",  threatVal: 1, trend: "up" as const,
+  { id: "Latin America",      label: "拉丁美洲",               lat: -15, lon: -60,  color: "#ec4899", heatColor: 0xec4899, description: "拉美地缘区",      threatLevel: "中等",  threatVal: 1, trend: "up" as const,
     countries: ["BR","AR","CL","PE","BO","EC","CU","HT","GT","HN"],
     countryNames: ["Brazil","Argentina","Chile","Peru","Bolivia","Ecuador","Cuba","Haiti","Guatemala","Honduras"] },
 ];
@@ -118,34 +118,34 @@ interface IntelEvent {
   label: string;
   detail: string;
   location: string;
-  status: "LIVE" | "TRACKING" | "INTERCEPTED" | "INVESTIGATING" | "CONFIRMED" | "CLASSIFIED";
+  status: "实时" | "追踪中" | "已截获" | "调查中" | "已确认" | "机密";
   progress?: number; // 0-100 for flight/ship
   color: string;
   ts: number; // relative seconds ago
 }
 
 const INTEL_POOL: Omit<IntelEvent, "id" | "ts">[] = [
-  { type:"camera", label:"CAM-7741", detail:"OSINT feed active · Damascus perimeter", location:"Syria", status:"LIVE", color:"#22d3ee" },
-  { type:"camera", label:"CAM-0392", detail:"Port surveillance · Bandar Abbas", location:"Iran", status:"LIVE", color:"#22d3ee" },
-  { type:"camera", label:"CAM-1187", detail:"Border crossing · Rafah", location:"Gaza", status:"LIVE", color:"#22d3ee" },
-  { type:"camera", label:"CAM-4420", detail:"Airfield activity · Latakia", location:"Syria", status:"LIVE", color:"#22d3ee" },
-  { type:"flight", label:"FLT-RU841", detail:"TU-95MS · 38,000ft · heading 270°", location:"Black Sea", status:"TRACKING", progress:67, color:"#f59e0b" },
-  { type:"flight", label:"FLT-IR202", detail:"C-130 · low altitude · no transponder", location:"Persian Gulf", status:"TRACKING", progress:34, color:"#f59e0b" },
-  { type:"flight", label:"FLT-KP007", detail:"IL-76 cargo · Pyongyang→Beijing", location:"East Asia", status:"TRACKING", progress:82, color:"#f59e0b" },
-  { type:"flight", label:"FLT-US77X", detail:"RC-135 SIGINT · classified route", location:"MENA", status:"CLASSIFIED", progress:51, color:"#8b5cf6" },
-  { type:"ship", label:"VESSEL-4471", detail:"Bulk carrier · AIS disabled · 14kn", location:"Red Sea", status:"TRACKING", progress:44, color:"#f97316" },
-  { type:"ship", label:"VESSEL-0093", detail:"Frigate GORSHKOV · transit Bosphorus", location:"Black Sea", status:"TRACKING", progress:78, color:"#f97316" },
-  { type:"ship", label:"VESSEL-2281", detail:"Oil tanker · suspected sanction evasion", location:"Strait of Hormuz", status:"INVESTIGATING", progress:23, color:"#fbbf24" },
-  { type:"ship", label:"VESSEL-5502", detail:"Type 052D destroyer · South China Sea", location:"Asia-Pacific", status:"TRACKING", progress:60, color:"#f97316" },
-  { type:"news", label:"INTEL-BRIEF", detail:"Escalation indicators · 3 new sources", location:"MENA", status:"INVESTIGATING", color:"#ec4899" },
-  { type:"news", label:"SIGACT-0041", detail:"Significant activity report · verified", location:"Ukraine", status:"CONFIRMED", color:"#22c55e" },
-  { type:"news", label:"DISINFO-77", detail:"Narrative injection detected · 14 outlets", location:"Europe", status:"INVESTIGATING", color:"#ec4899" },
-  { type:"news", label:"HUMINT-REP", detail:"Source corroboration · 2nd tier asset", location:"South Asia", status:"CLASSIFIED", color:"#8b5cf6" },
-  { type:"signal", label:"SIGINT-4492", detail:"Encrypted burst · 12.4GHz · 0.3s", location:"Persian Gulf", status:"INTERCEPTED", color:"#ef4444" },
-  { type:"signal", label:"SIGINT-0017", detail:"Radar emission · S-400 · active lock", location:"Syria", status:"INTERCEPTED", color:"#ef4444" },
-  { type:"signal", label:"COMINT-881", detail:"Comms intercept · 3 nodes · decoded", location:"North Korea", status:"INTERCEPTED", color:"#ef4444" },
-  { type:"alert", label:"ALERT-CRIT", detail:"Ballistic trajectory detected · 4min TTI", location:"MENA", status:"LIVE", color:"#ef4444" },
-  { type:"alert", label:"ALERT-HIGH", detail:"Cyber intrusion · critical infrastructure", location:"Europe", status:"INVESTIGATING", color:"#f97316" },
+  { type:"camera", label:"CAM-7741", detail:"OSINT feed active · Damascus perimeter", location:"Syria", status:"实时", color:"#22d3ee" },
+  { type:"camera", label:"CAM-0392", detail:"Port surveillance · Bandar Abbas", location:"Iran", status:"实时", color:"#22d3ee" },
+  { type:"camera", label:"CAM-1187", detail:"Border crossing · Rafah", location:"Gaza", status:"实时", color:"#22d3ee" },
+  { type:"camera", label:"CAM-4420", detail:"Airfield activity · Latakia", location:"Syria", status:"实时", color:"#22d3ee" },
+  { type:"flight", label:"FLT-RU841", detail:"TU-95MS · 38,000ft · heading 270°", location:"Black Sea", status:"追踪中", progress:67, color:"#f59e0b" },
+  { type:"flight", label:"FLT-IR202", detail:"C-130 · low altitude · no transponder", location:"Persian Gulf", status:"追踪中", progress:34, color:"#f59e0b" },
+  { type:"flight", label:"FLT-KP007", detail:"IL-76 cargo · Pyongyang→Beijing", location:"East Asia", status:"追踪中", progress:82, color:"#f59e0b" },
+  { type:"flight", label:"FLT-US77X", detail:"RC-135 SIGINT · classified route", location:"MENA", status:"机密", progress:51, color:"#8b5cf6" },
+  { type:"ship", label:"VESSEL-4471", detail:"Bulk carrier · AIS disabled · 14kn", location:"Red Sea", status:"追踪中", progress:44, color:"#f97316" },
+  { type:"ship", label:"VESSEL-0093", detail:"Frigate GORSHKOV · transit Bosphorus", location:"Black Sea", status:"追踪中", progress:78, color:"#f97316" },
+  { type:"ship", label:"VESSEL-2281", detail:"Oil tanker · suspected sanction evasion", location:"Strait of Hormuz", status:"调查中", progress:23, color:"#fbbf24" },
+  { type:"ship", label:"VESSEL-5502", detail:"Type 052D destroyer · South China Sea", location:"Asia-Pacific", status:"追踪中", progress:60, color:"#f97316" },
+  { type:"news", label:"INTEL-BRIEF", detail:"Escalation indicators · 3 new sources", location:"MENA", status:"调查中", color:"#ec4899" },
+  { type:"news", label:"SIGACT-0041", detail:"Significant activity report · verified", location:"Ukraine", status:"已确认", color:"#22c55e" },
+  { type:"news", label:"DISINFO-77", detail:"Narrative injection detected · 14 outlets", location:"Europe", status:"调查中", color:"#ec4899" },
+  { type:"news", label:"HUMINT-REP", detail:"Source corroboration · 2nd tier asset", location:"South Asia", status:"机密", color:"#8b5cf6" },
+  { type:"signal", label:"SIGINT-4492", detail:"Encrypted burst · 12.4GHz · 0.3s", location:"Persian Gulf", status:"已截获", color:"#ef4444" },
+  { type:"signal", label:"SIGINT-0017", detail:"Radar emission · S-400 · active lock", location:"Syria", status:"已截获", color:"#ef4444" },
+  { type:"signal", label:"COMINT-881", detail:"Comms intercept · 3 nodes · decoded", location:"North Korea", status:"已截获", color:"#ef4444" },
+  { type:"alert", label:"ALERT-CRIT", detail:"Ballistic trajectory detected · 4min TTI", location:"MENA", status:"实时", color:"#ef4444" },
+  { type:"alert", label:"ALERT-HIGH", detail:"Cyber intrusion · critical infrastructure", location:"Europe", status:"调查中", color:"#f97316" },
 ];
 
 function ll2v(lat: number, lon: number, r: number) {
@@ -323,11 +323,11 @@ function IntelIcon({ type, color, size = 10 }: { type: IntelType; color: string;
 }
 
 function StatusBadge({ status, color }: { status: IntelEvent["status"]; color: string }) {
-  const isPulse = status === "LIVE" || status === "INTERCEPTED";
+  const isPulse = status === "LIVE" || status === "已截获";
   return (
     <span className={`text-[7px] font-mono font-bold px-1.5 py-0.5 rounded tracking-wider flex-shrink-0 ${isPulse ? "animate-pulse" : ""}`}
       style={{ background: color + "18", color, border: `1px solid ${color}35` }}>
-      {status === "LIVE" ? "● LIVE" : status === "CLASSIFIED" ? "⬛ CLASS" : status.slice(0, 5)}
+      {status === "LIVE" ? "● LIVE" : status === "机密" ? "⬛ CLASS" : status.slice(0, 5)}
     </span>
   );
 }
@@ -501,7 +501,7 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
     HOTSPOTS.forEach(h => {
       const pos = ll2v(h.lat, h.lon, 1.01);
       const ringGeo = new THREE.RingGeometry(0.01, 0.025, 16);
-      const col = THREAT_HEX[REGIONS.find(r => r.id === h.region)?.threatLevel || "MODERATE"];
+      const col = THREAT_HEX[REGIONS.find(r => r.id === h.region)?.threatLevel || "中等"];
       const ringMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.7, side: THREE.DoubleSide });
       const ring = new THREE.Mesh(ringGeo, ringMat);
       ring.position.copy(pos);
@@ -649,7 +649,7 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
           <span className={`font-mono text-[9px] tracking-widest ${isLight ? "text-green-700/60" : "text-green-400/50"}`}>SAT:LOCK</span>
           <span className={`font-mono text-[9px] tracking-widest ${isLight ? "text-yellow-700/60" : "text-yellow-400/50"}`}>ENC:AES-256</span>
         </div>
-        <div className={`font-mono text-[9px] tracking-widest ${isLight ? "text-red-700/50" : "text-red-400/35"}`}>INTEL STREAM: {dataVal.toLocaleString()} PKT/S</div>
+        <div className={`font-mono text-[9px] tracking-widest ${isLight ? "text-red-700/50" : "text-red-400/35"}`}>情报流: {dataVal.toLocaleString()} 包/秒</div>
         <div className="flex items-center gap-4">
           <span className="font-mono text-[9px] text-red-500/70 tracking-widest animate-pulse">● LIVE</span>
           <a
@@ -671,7 +671,7 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
           color: isLight ? '#b91c1c' : 'rgba(252,165,165,0.9)',
           boxShadow: isLight ? '0 0 16px rgba(220,38,38,0.18), 0 2px 8px rgba(0,0,0,0.08)' : '0 0 16px rgba(220,38,38,0.18), 0 2px 8px rgba(0,0,0,0.3)',
         }}
-        title={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+        title={isLight ? '切换深色模式' : '切换浅色模式'}
       >
         {isLight ? <Moon size={15} /> : <Sun size={15} />}
       </button>
@@ -694,7 +694,7 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
               <div className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-red-600/30"
                 style={{ background: 'rgba(200,0,0,0.06)', boxShadow: '0 0 20px rgba(200,0,0,0.12)' }}>
                 <Shield size={11} className="text-red-400"/>
-                <span className="font-mono text-[9px] font-bold tracking-[0.35em] text-red-400/80 uppercase">News & Geo Intelligence</span>
+                <span className="font-mono text-[9px] font-bold tracking-[0.35em] text-red-400/80 uppercase">新闻与地理情报</span>
                 <Zap size={11} className="text-red-400"/>
               </div>
             </div>
@@ -703,10 +703,10 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
               REDROOM
             </h1>
             <p className={`hidden sm:block text-[10px] font-mono tracking-[0.3em] ${isLight ? "text-red-700/40" : "text-red-400/30"}`}>
-              DRAG GLOBE · CLICK REGION · SEARCH COUNTRY · SATELLITE NETWORK ACTIVE
+              拖动地球 · 点击区域 · 搜索国家 · 卫星网络在线
             </p>
             <p className={`sm:hidden text-[9px] font-mono tracking-[0.2em] ${isLight ? "text-red-700/40" : "text-red-400/30"}`}>
-              TAP REGION · SEARCH COUNTRY
+              点击区域 · 搜索国家
             </p>
           </div>
 
@@ -719,7 +719,7 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
               {/* SIGINT/HUMINT bars */}
               <div className="px-3 py-2.5 rounded-lg border border-red-900/25 flex-shrink-0" style={{ background: isLight ? 'rgba(255,255,255,0.9)' : 'rgba(15,0,0,0.7)' }}>
                 <div className={`text-[8px] font-mono tracking-widest mb-2 flex items-center gap-1.5 ${isLight ? "text-red-700/50" : "text-red-400/40"}`}>
-                  <Radio size={8}/> SIGNAL INTERCEPTS
+                  <Radio size={8}/> 信号截获
                 </div>
                 {[
                   { label: "SIGINT", val: 847 + (tick % 13), color: "#ef4444" },
@@ -748,7 +748,7 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
                 <div className="flex items-center justify-between px-3 py-2 border-b border-red-900/20 flex-shrink-0">
                   <div className="flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse flex-shrink-0"/>
-                    <span className={`text-[8px] font-mono tracking-widest ${isLight ? "text-red-700/70" : "text-red-400/60"}`}>LIVE INTEL FEED</span>
+                    <span className={`text-[8px] font-mono tracking-widest ${isLight ? "text-red-700/70" : "text-red-400/60"}`}>实时情报流</span>
                   </div>
                   <span className="text-[7px] font-mono text-muted-foreground/30">{INTEL_POOL.length} ACTIVE</span>
                 </div>
@@ -792,7 +792,7 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
 
                 {/* Feed footer */}
                 <div className="px-3 py-1.5 border-t border-red-900/20 flex items-center justify-between flex-shrink-0">
-                  <span className="text-[7px] font-mono text-muted-foreground/25">AUTO-CYCLING · HOVER TO PAUSE</span>
+                  <span className="text-[7px] font-mono text-muted-foreground/25">自动轮播 · 悬停暂停</span>
                   <div className="flex gap-0.5">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <div key={i} className="w-1 h-1 rounded-full"
@@ -805,10 +805,10 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
               {/* Active alert */}
               <div className="px-3 py-2 rounded-lg border border-red-700/30 flex-shrink-0" style={{ background: isLight ? 'rgba(254,242,242,0.9)' : 'rgba(30,0,0,0.6)' }}>
                 <div className={`text-[8px] font-mono tracking-widest mb-1 flex items-center gap-1.5 ${isLight ? "text-red-700/70" : "text-red-400/60"}`}>
-                  <span className="animate-pulse">●</span> ACTIVE ALERTS
+                  <span className="animate-pulse">●</span> 活跃告警
                 </div>
                 <div className={`text-[9px] font-mono leading-4 ${isLight ? "text-red-700/80" : "text-red-300/70"}`}>
-                  {tick % 60 < 30 ? "MENA: CRITICAL ESCALATION" : "ASIA: ELEVATED POSTURE"}
+                  {tick % 60 < 30 ? "中东：危急升级" : "亚洲：态势升高"}
                 </div>
                 <div className="text-[8px] font-mono text-muted-foreground/40 mt-0.5">{new Date().toUTCString().slice(0, 25)}</div>
               </div>
@@ -1124,7 +1124,7 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                         <div style={{ width: 5, height: 5, borderRadius: '50%', background: '#ef4444', animation: 'cam-blink-red 1s ease-in-out infinite' }}/>
-                        <span style={{ fontFamily: 'monospace', fontSize: 7, color: 'rgba(34,211,238,0.9)', letterSpacing: '0.1em' }}>LIVE</span>
+                        <span style={{ fontFamily: 'monospace', fontSize: 7, color: 'rgba(34,211,238,0.9)', letterSpacing: '0.1em' }}>实时</span>
                       </div>
                       <span style={{ fontFamily: 'monospace', fontSize: 7, color: 'rgba(34,211,238,0.7)', letterSpacing: '0.05em' }}>{camLocation.label}</span>
                     </div>
@@ -1200,7 +1200,7 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
               <div className="relative flex-shrink-0 px-2 pt-2 pb-2">
                 <Search size={10} className="absolute left-3 top-1/2 -translate-y-1/2 text-red-400/40"/>
                 <input type="text" value={q} onChange={e => handleSearch(e.target.value)}
-                  placeholder="Search country or region..."
+                  placeholder="搜索国家或区域..."
                   className="w-full pl-8 pr-8 py-2 rounded-lg font-mono text-[11px] outline-none transition-all"
                   style={{ background: isLight ? 'rgba(255,255,255,0.95)' : 'rgba(200,0,0,0.04)', border: isLight ? '1px solid rgba(200,0,0,0.25)' : '1px solid rgba(200,0,0,0.15)', color: 'var(--foreground)' }}
                   onFocus={e => (e.target.style.borderColor = 'rgba(220,0,0,0.5)')}
@@ -1250,7 +1250,7 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">
                             <div className="flex items-center gap-1.5 min-w-0">
-                              <div className="text-[13px] font-bold text-foreground leading-none font-mono tracking-wide truncate">{region.id}</div>
+                              <div className="text-[13px] font-bold text-foreground leading-none font-mono tracking-wide truncate">{region.label}</div>
                               {region.countries.length > 0 && (
                                 <span className="text-[7px] font-mono px-1 py-0.5 rounded flex-shrink-0"
                                   style={{ background: region.color + "18", color: region.color, border: `1px solid ${region.color}30` }}>
@@ -1268,7 +1268,7 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
                             <div className="flex items-center gap-1 flex-shrink-0">
                               {/* Trend arrow */}
                               <span
-                                title={region.trend === 'up' ? 'Threat escalating' : region.trend === 'down' ? 'Threat de-escalating' : 'Threat stable'}
+                                title={region.trend === 'up' ? '威胁升级' : region.trend === 'down' ? 'Threat de-escalating' : '威胁平稳'}
                                 style={{
                                   fontSize: '9px',
                                   lineHeight: 1,
@@ -1303,7 +1303,7 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
                   style={{ background: selected.color + '0a', borderTop: `1px solid ${selected.color}20` }}>
                   <div className="flex items-center gap-1.5 mb-1">
                     <div className="w-1.5 h-1.5 rounded-full" style={{ background: selected.color, boxShadow: `0 0 8px ${selected.color}` }}/>
-                    <span className="text-[10px] font-bold font-mono" style={{ color: selected.color }}>{selected.id}</span>
+                    <span className="text-[10px] font-bold font-mono" style={{ color: selected.color }}>{selected.label}</span>
                     <span className="text-[8px] font-mono text-muted-foreground/50 ml-auto">{selected.countries.length || '∞'} COUNTRIES</span>
                   </div>
                   <div className="text-[9px] text-muted-foreground/70 font-mono">{selected.description}</div>
@@ -1323,13 +1323,13 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
                 border: selected ? `1px solid rgba(220,0,0,0.5)` : '1px solid oklch(from var(--foreground) l c h / 0.08)',
               }}>
               <Globe size={16}/>
-              {sel ? `▶ ENTER ${sel} INTELLIGENCE` : "SELECT A REGION TO CONTINUE"}
+              {sel ? `▶ ENTER ${sel} INTELLIGENCE` : "选择区域以继续"}
               <ChevronRight size={16}/>
             </button>
           </div>
 
           <p className={`hidden md:block text-[8px] font-mono tracking-[0.4em] flex-shrink-0 ${isLight ? "text-slate-400/60" : "text-muted-foreground/20"}`}>
-            REGION CAN BE CHANGED ANYTIME FROM THE TOP NAVIGATION BAR
+            可随时从顶部导航栏切换区域
           </p>
         </div>
       )}

@@ -18,6 +18,7 @@ docker compose cp client/src/pages/tabs/NarrativesTab.tsx app:/app/client/src/pa
 docker compose cp client/src/pages/tabs/CompareTab.tsx app:/app/client/src/pages/tabs/CompareTab.tsx
 docker compose cp client/src/components/LiveTicker.tsx app:/app/client/src/components/LiveTicker.tsx
 docker compose cp client/src/components/CountryIntelPanel.tsx app:/app/client/src/components/CountryIntelPanel.tsx
+docker compose cp client/src/components/GlobeRegionSelector.tsx app:/app/client/src/components/GlobeRegionSelector.tsx
 
 Write-Host "构建前端..."
 docker compose exec app pnpm exec vite build
