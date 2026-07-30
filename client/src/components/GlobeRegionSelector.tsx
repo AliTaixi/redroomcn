@@ -387,12 +387,12 @@ export default function GlobeRegionSelector({ onSelect }: Props) {
   // Boot sequence
   useEffect(() => {
     const lines = [
-      "▶ REDROOM V2.4 INITIALIZING...",
-      "▶ LOADING SATELLITE CONSTELLATION DATA...",
-      "▶ CONNECTING TO INTELLIGENCE NETWORK...",
-      "▶ DECRYPTING REGIONAL THREAT ASSESSMENTS...",
-      "▶ CALIBRATING GEOSPATIAL INTELLIGENCE FEED...",
-      "▶ ALL SYSTEMS NOMINAL. READY.",
+      "▶ REDROOM V2.4 初始化中...",
+      "▶ 正在加载卫星星座数据...",
+      "▶ 正在连接情报网络...",
+      "▶ 正在解密区域威胁评估...",
+      "▶ 正在校准地理空间情报流...",
+      "▶ 所有系统正常，就绪。",
     ];
     let li = 0, ci = 0, full = "";
     const iv = setInterval(() => {
