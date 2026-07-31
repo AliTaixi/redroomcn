@@ -3,6 +3,7 @@ Write-Host "正在恢复改动..."
 docker compose cp server/routers.ts app:/app/server/routers.ts
 docker compose cp server/db.ts app:/app/server/db.ts
 docker compose cp server/crawler.ts app:/app/server/crawler.ts
+docker compose cp server/minioSync.ts app:/app/server/minioSync.ts
 docker compose cp drizzle/schema.ts app:/app/drizzle/schema.ts
 docker compose cp client/src/index.css app:/app/client/src/index.css
 docker compose cp client/src/lib/countryZh.ts app:/app/client/src/lib/countryZh.ts

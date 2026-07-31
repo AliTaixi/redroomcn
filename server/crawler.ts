@@ -24,6 +24,7 @@ import { newsAgencies, articles, crawlJobs, facilities, articleFacilityLinks } f
 import { eq, and, lt, sql } from "drizzle-orm";
 import { invokeLLM } from "./_core/llm";
 import { crawlEventBus } from "./crawlEventBus";
+import { syncArticleToMinio } from "./minioSync";
 import * as https from "https";
 import * as http from "http";
 const rssParser = new RSSParser({
@@ -469,6 +470,13 @@ export async function crawlAgencyRSS(
 
     if (newArticleId) {
       inserted++;
+      // Stage 3.5: 同步原始数据到 MinIO（fire-and-forget，失败不阻断采集）
+      syncArticleToMinio(
+        { id: newArticleId, title: item.title, content: item.content || item.contentSnippet || '',
+          url: item.link, publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
+          agencyId, language: 'en', country, author: item.creator || item.author || '' },
+        detectedTopics as string[]
+      );
       crawlEventBus.publish({ ...base, stage: 'db_insert', articleTitle: item.title, articleUrl: item.link });
       // Stage 4: Enrich asynchronously — fire-and-forget
       crawlEventBus.publish({ ...base, stage: 'enrich_start', articleTitle: item.title, articleUrl: item.link });
