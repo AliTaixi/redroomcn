@@ -74,11 +74,11 @@ interface CrawlJobRow {
 
 // ─── Pipeline stage definitions ───────────────────────────────────────────────
 const STAGES = [
-  { id: "source", label: "SIGNAL ACQUISITION", sublabel: "RSS feed targeting",  icon: Satellite,  color: "#818cf8", glow: "rgba(99,102,241,0.4)",  bg: "rgba(99,102,241,0.08)",  border: "rgba(99,102,241,0.4)",  events: ["job_start"] as PipelineStage[] },
-  { id: "fetch",  label: "NETWORK INTERCEPT",  sublabel: "HTTP data retrieval",  icon: Radar,      color: "#38bdf8", glow: "rgba(14,165,233,0.4)",  bg: "rgba(14,165,233,0.08)",  border: "rgba(14,165,233,0.4)",  events: ["fetch_start", "fetch_ok", "fetch_fail"] as PipelineStage[] },
-  { id: "parse",  label: "SIGNAL PARSING",     sublabel: "Item extraction",      icon: CpuIcon,    color: "#a78bfa", glow: "rgba(139,92,246,0.4)", border: "rgba(139,92,246,0.4)", bg: "rgba(139,92,246,0.08)", events: ["parse_item"] as PipelineStage[] },
-  { id: "db",     label: "INTEL PERSISTENCE",  sublabel: "Dedup + secure store", icon: Server,     color: "#34d399", glow: "rgba(16,185,129,0.4)", border: "rgba(16,185,129,0.4)", bg: "rgba(16,185,129,0.08)", events: ["db_insert", "db_dup"] as PipelineStage[] },
-  { id: "enrich", label: "AI ENRICHMENT",      sublabel: "Entity extraction",    icon: Network,    color: "#fbbf24", glow: "rgba(245,158,11,0.4)", border: "rgba(245,158,11,0.4)", bg: "rgba(245,158,11,0.08)", events: ["enrich_start", "enrich_done"] as PipelineStage[] },
+  { id: "source", label: "信号采集", sublabel: "RSS 源定向",  icon: Satellite,  color: "#818cf8", glow: "rgba(99,102,241,0.4)",  bg: "rgba(99,102,241,0.08)",  border: "rgba(99,102,241,0.4)",  events: ["job_start"] as PipelineStage[] },
+  { id: "fetch",  label: "网络拦截",  sublabel: "HTTP 数据获取",  icon: Radar,      color: "#38bdf8", glow: "rgba(14,165,233,0.4)",  bg: "rgba(14,165,233,0.08)",  border: "rgba(14,165,233,0.4)",  events: ["fetch_start", "fetch_ok", "fetch_fail"] as PipelineStage[] },
+  { id: "parse",  label: "信号解析",     sublabel: "条目提取",      icon: CpuIcon,    color: "#a78bfa", glow: "rgba(139,92,246,0.4)", border: "rgba(139,92,246,0.4)", bg: "rgba(139,92,246,0.08)", events: ["parse_item"] as PipelineStage[] },
+  { id: "db",     label: "情报持久化",  sublabel: "去重 + 安全存储", icon: Server,     color: "#34d399", glow: "rgba(16,185,129,0.4)", border: "rgba(16,185,129,0.4)", bg: "rgba(16,185,129,0.08)", events: ["db_insert", "db_dup"] as PipelineStage[] },
+  { id: "enrich", label: "AI 富化",      sublabel: "实体提取",    icon: Network,    color: "#fbbf24", glow: "rgba(245,158,11,0.4)", border: "rgba(245,158,11,0.4)", bg: "rgba(245,158,11,0.08)", events: ["enrich_start", "enrich_done"] as PipelineStage[] },
 ] as const;
 
 function stageIndexForEvent(stage: PipelineStage): number {
@@ -127,11 +127,11 @@ function getStageBadgeStyle(stage: PipelineStage): { color: string; bg: string }
 
 function getStageName(stage: PipelineStage): string {
   const map: Record<PipelineStage, string> = {
-    job_start: "ACQUIRED", job_done: "COMPLETE", job_fail: "FAILED",
-    fetch_start: "INTERCEPTING", fetch_ok: "INTERCEPTED", fetch_fail: "BLOCKED",
-    parse_item: "PARSED",
-    enrich_start: "ANALYZING", enrich_done: "ANALYZED",
-    db_insert: "STORED", db_dup: "DUPLICATE",
+    job_start: "已采集", job_done: "完成", job_fail: "失败",
+    fetch_start: "拦截中", fetch_ok: "已拦截", fetch_fail: "已阻断",
+    parse_item: "已解析",
+    enrich_start: "分析中", enrich_done: "已分析",
+    db_insert: "已存储", db_dup: "重复",
   };
   return map[stage] ?? stage.toUpperCase();
 }
@@ -612,12 +612,12 @@ function PipelineFlow({ stageActivity, sseEvents }: { stageActivity: StageActivi
                     {/* Metric grid */}
                     <div className="grid grid-cols-3 gap-1.5 mb-2 mt-2">
                       {[
-                        { label: "TOTAL",   value: act.totalCount,  color: stage.color },
+                        { label: "总计",   value: act.totalCount,  color: stage.color },
                         { label: "/MIN",    value: act.throughput,  color: act.throughput > 0 ? stage.color : "var(--muted-foreground)" },
                         { label: "/5MIN",   value: act.per5min,     color: act.per5min  > 0 ? stage.color : "var(--muted-foreground)" },
-                        { label: "ERRORS",  value: act.errorCount,  color: act.errorCount > 0 ? "#f87171" : "var(--muted-foreground)" },
+                        { label: "错误",  value: act.errorCount,  color: act.errorCount > 0 ? "#f87171" : "var(--muted-foreground)" },
                         { label: "ERR%",    value: act.totalCount > 0 ? `${Math.round((act.errorCount / act.totalCount) * 100)}%` : "—", color: act.errorCount > 0 ? "#f87171" : "var(--muted-foreground)" },
-                        { label: "STATUS",  value: act.active ? "LIVE" : act.totalCount > 0 ? "IDLE" : "WAIT", color: act.active ? "#34d399" : act.totalCount > 0 ? "#fbbf24" : "var(--muted-foreground)" },
+                        { label: "状态",  value: act.active ? "LIVE" : act.totalCount > 0 ? "空闲" : "等待", color: act.active ? "#34d399" : act.totalCount > 0 ? "#fbbf24" : "var(--muted-foreground)" },
                       ].map(m => (
                         <div key={m.label} className="rounded px-2 py-1.5 text-center" style={{ background: "oklch(from var(--foreground) l c h / 0.06)", border: "1px solid rgba(56,189,248,0.06)" }}>
                           <div className="text-[9px] font-mono font-black" style={{ color: m.color }}>{m.value}</div>
@@ -659,7 +659,7 @@ function PipelineFlow({ stageActivity, sseEvents }: { stageActivity: StageActivi
                     {/* Last signal */}
                     {act.lastTitle && (
                       <div className="mb-1.5">
-                        <div className="text-[7px] font-mono tracking-widest mb-0.5" style={{ color: "var(--muted-foreground)" }}>LAST SIGNAL</div>
+                        <div className="text-[7px] font-mono tracking-widest mb-0.5" style={{ color: "var(--muted-foreground)" }}>最后信号</div>
                         <div className="flex items-start gap-1">
                           <div className="text-[8px] font-mono truncate flex-1" style={{ color: `${stage.color}90` }}>▸ {act.lastTitle}</div>
                           {act.lastUrl && (
@@ -677,7 +677,7 @@ function PipelineFlow({ stageActivity, sseEvents }: { stageActivity: StageActivi
                     {/* Last error */}
                     {act.lastErrorMsg && (
                       <div className="rounded px-2 py-1.5" style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.15)" }}>
-                        <div className="text-[7px] font-mono tracking-widest mb-0.5" style={{ color: "rgba(248,113,113,0.5)" }}>LAST ERROR</div>
+                        <div className="text-[7px] font-mono tracking-widest mb-0.5" style={{ color: "rgba(248,113,113,0.5)" }}>最后错误</div>
                         <div className="text-[8px] font-mono truncate" style={{ color: "#f87171" }}>⚠ {act.lastErrorMsg}</div>
                       </div>
                     )}
@@ -724,11 +724,11 @@ function PipelineFlow({ stageActivity, sseEvents }: { stageActivity: StageActivi
           style={{ background: "transparent", border: "none", cursor: "pointer" }}
           onClick={() => setStatsExpanded(s => !s)}
         >
-          <span className="text-[7px] font-mono tracking-widest" style={{ color: "rgba(56,189,248,0.25)" }}>SESSION TOTALS</span>
+          <span className="text-[7px] font-mono tracking-widest" style={{ color: "rgba(56,189,248,0.25)" }}>会话总计</span>
           <div className="flex-1 flex items-center gap-2 overflow-hidden">
             {[
-              { label: "CRAWLED", value: totalCrawled,  color: "#818cf8" },
-              { label: "STORED",  value: totalInserted, color: "#34d399" },
+              { label: "已抓取", value: totalCrawled,  color: "#818cf8" },
+              { label: "已存储",  value: totalInserted, color: "#34d399" },
               { label: "ERR",     value: totalFails,    color: totalFails > 0 ? "#f87171" : "var(--muted-foreground)" },
               { label: "OK%",     value: successRate !== null ? `${successRate}%` : "—", color: successRate !== null ? (successRate >= 80 ? "#34d399" : successRate >= 50 ? "#fbbf24" : "#f87171") : "var(--muted-foreground)" },
             ].map(s => (
@@ -744,13 +744,13 @@ function PipelineFlow({ stageActivity, sseEvents }: { stageActivity: StageActivi
           <div className="px-3 pb-2.5">
             <div className="grid grid-cols-2 gap-1.5">
               {[
-                { label: "CRAWLED",   value: totalCrawled,  color: "#818cf8", icon: "⬡" },
-                { label: "FETCHED",   value: totalFetched,  color: "#38bdf8", icon: "↓" },
-                { label: "PARSED",    value: totalParsed,   color: "#a78bfa", icon: "◈" },
-                { label: "STORED",    value: totalInserted, color: "#34d399", icon: "▣" },
-                { label: "ENRICHED",  value: totalEnriched, color: "#fbbf24", icon: "✦" },
-                { label: "DUPES",     value: totalDups,     color: "#64748b", icon: "≡" },
-                { label: "ERRORS",    value: totalFails,    color: totalFails > 0 ? "#f87171" : "var(--muted-foreground)", icon: "⚠" },
+                { label: "已抓取",   value: totalCrawled,  color: "#818cf8", icon: "⬡" },
+                { label: "已获取",   value: totalFetched,  color: "#38bdf8", icon: "↓" },
+                { label: "已解析",    value: totalParsed,   color: "#a78bfa", icon: "◈" },
+                { label: "已存储",    value: totalInserted, color: "#34d399", icon: "▣" },
+                { label: "已富化",  value: totalEnriched, color: "#fbbf24", icon: "✦" },
+                { label: "重复数",     value: totalDups,     color: "#64748b", icon: "≡" },
+                { label: "错误",    value: totalFails,    color: totalFails > 0 ? "#f87171" : "var(--muted-foreground)", icon: "⚠" },
                 { label: "SUCCESS%",  value: successRate !== null ? `${successRate}%` : "—", color: successRate !== null ? (successRate >= 80 ? "#34d399" : successRate >= 50 ? "#fbbf24" : "#f87171") : "var(--muted-foreground)", icon: "✓" },
               ].map(s => (
                 <div key={s.label} className="flex items-center gap-1.5 px-2 py-1.5 rounded" style={{ background: "oklch(from var(--foreground) l c h / 0.06)", border: "1px solid rgba(56,189,248,0.06)" }}>
@@ -838,11 +838,11 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
     onError: e => toast.error(`Termination failed: ${e.message}`),
   });
   const cleanupMut = trpc.crawler.cleanupStuck.useMutation({
-    onSuccess: () => { toast.success("Stuck operations cleared"); liveQ.refetch(); jobLogQ.refetch(); },
+    onSuccess: () => { toast.success("卡住操作已清理"); liveQ.refetch(); jobLogQ.refetch(); },
   });
   const clearMut = trpc.crawler.clearOldJobs.useMutation({
     onSuccess: d => { toast.success(`Purged ${d.deleted} old operations`); jobLogQ.refetch(); },
-    onError: e => toast.error("Purge failed", { description: e.message }),
+    onError: e => toast.error("清理失败", { description: e.message }),
   });
   const replayMut = trpc.agencies.crawlOne.useMutation({
     onSuccess: (_, vars) => {
@@ -999,7 +999,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
             style={{ boxShadow: sseConnected ? "0 0 6px rgba(52,211,153,0.8)" : "0 0 6px rgba(248,113,113,0.8)", animation: "blink-dot 2s ease-in-out infinite" }}
           />
           <span className="text-[9px] font-mono font-bold tracking-widest" style={{ color: sseConnected ? "#34d399" : "#f87171" }}>
-            {sseConnected ? "STREAM LIVE" : "RECONNECTING"}
+            {sseConnected ? "流实时" : "RECONNECTING"}
           </span>
         </div>
 
@@ -1053,7 +1053,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
             <div className="flex items-center gap-1.5 px-2 py-1 rounded"
               style={{ background: "rgba(52,211,153,0.08)", border: "1px solid rgba(52,211,153,0.25)" }}>
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" style={{ boxShadow: "0 0 6px rgba(52,211,153,0.8)" }} />
-              <span className="text-[9px] font-mono font-black tracking-widest" style={{ color: "#34d399" }}>ACQUIRING</span>
+              <span className="text-[9px] font-mono font-black tracking-widest" style={{ color: "#34d399" }}>采集中</span>
             </div>
           )}
 
@@ -1066,7 +1066,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = "#92400e"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(251,191,36,0.15)"; }}
           >
             {cleanupMut.isPending ? <Loader2 size={9} className="animate-spin" /> : <RefreshCw size={9} />}
-            <span className="text-[9px] font-mono font-bold tracking-widest">PURGE STUCK</span>
+            <span className="text-[9px] font-mono font-bold tracking-widest">清理卡住</span>
           </button>
 
           <button
@@ -1076,7 +1076,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
             onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = "#64748b"; }}
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = ""; }}
           >
-            <span className="text-[9px] font-mono font-bold tracking-widest">CLEAR FEED</span>
+            <span className="text-[9px] font-mono font-bold tracking-widest">清空</span>
           </button>
 
           <button
@@ -1116,7 +1116,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
             style={{ borderBottom: "1px solid rgba(56,189,248,0.08)", background: "rgba(129,140,248,0.04)" }}
           >
             <Layers size={10} style={{ color: "#818cf8" }} />
-            <span className="text-[9px] font-mono font-black tracking-widest" style={{ color: "#818cf8" }}>SIGNAL PIPELINE</span>
+            <span className="text-[9px] font-mono font-black tracking-widest" style={{ color: "#818cf8" }}>信号流水线</span>
             <div className="ml-auto flex items-center gap-1.5">
               {stageActivity.some(s => s.active) && (
                 <span className="text-[8px] font-mono font-black px-1.5 py-0.5 rounded animate-pulse"
@@ -1150,7 +1150,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
             color: "#818cf8",
             cursor: "pointer",
           }}
-          title={pipelineCollapsed ? "Show Signal Pipeline" : "Hide Signal Pipeline"}
+          title={pipelineCollapsed ? "展开信号流水线" : "收起信号流水线"}
         >
           {pipelineCollapsed
             ? <ChevronRight size={10} />
@@ -1174,14 +1174,14 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
         >
           {/* KPI tiles */}
           <div className="shrink-0">
-            <SectionHeader icon={BarChart3} label="Signal Metrics" collapsed={metricsCollapsed} onToggle={toggleMetrics} accent="#38bdf8" />
+            <SectionHeader icon={BarChart3} label="信号指标" collapsed={metricsCollapsed} onToggle={toggleMetrics} accent="#38bdf8" />
             {!metricsCollapsed && (
               <div className="p-3">
                 <div className="grid grid-cols-4 gap-2">
-                  <KpiTile label="Total Ops"      value={total}         icon={Activity}      color="#818cf8" sub="all time" />
-                  <KpiTile label="Active Now"     value={parallelCount} icon={Signal}        color="#34d399" sub="running crawlers" pulse={parallelCount > 0} />
-                  <KpiTile label="Intel Acquired" value={newLast60}     icon={Newspaper}     color="#38bdf8" sub="last 60 seconds" />
-                  <KpiTile label="Intercept Fail" value={errLast60}     icon={AlertOctagon}  color={errLast60 > 0 ? "#f87171" : "var(--muted-foreground)"} sub="last 60 seconds" />
+                  <KpiTile label="总操作数"      value={total}         icon={Activity}      color="#818cf8" sub="all time" />
+                  <KpiTile label="当前活跃"     value={parallelCount} icon={Signal}        color="#34d399" sub="running crawlers" pulse={parallelCount > 0} />
+                  <KpiTile label="获取情报" value={newLast60}     icon={Newspaper}     color="#38bdf8" sub="last 60 seconds" />
+                  <KpiTile label="拦截失败" value={errLast60}     icon={AlertOctagon}  color={errLast60 > 0 ? "#f87171" : "var(--muted-foreground)"} sub="last 60 seconds" />
                 </div>
               </div>
             )}
@@ -1194,7 +1194,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
           >
             <SectionHeader
               icon={Crosshair}
-              label="Active Operations"
+              label="活跃操作"
               collapsed={activeCrawlersCollapsed}
               onToggle={toggleActiveCrawlers}
               accent="#f87171"
@@ -1214,7 +1214,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
                 {runningJobs.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-20 gap-2">
                     <ShieldCheck size={16} style={{ color: "rgba(56,189,248,0.1)" }} />
-                    <span className="text-[9px] font-mono tracking-widest" style={{ color: "var(--muted-foreground)" }}>NO ACTIVE OPERATIONS</span>
+                    <span className="text-[9px] font-mono tracking-widest" style={{ color: "var(--muted-foreground)" }}>无活跃操作</span>
                   </div>
                 ) : (
                   runningJobs.map(job => {
@@ -1286,7 +1286,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
           <div className="flex flex-col overflow-hidden flex-1 min-h-0">
             <SectionHeader
               icon={CheckCircle2}
-              label="Completed Operations"
+              label="已完成操作"
               count={jobs.filter(j => j.status === "completed").length}
               collapsed={recentlyCompCollapsed}
               onToggle={toggleRecentlyComp}
@@ -1297,7 +1297,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
                 {jobs.filter(j => j.status === "completed").length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-20 gap-2">
                     <CheckCircle2 size={16} style={{ color: "rgba(56,189,248,0.1)" }} />
-                    <span className="text-[9px] font-mono tracking-widest" style={{ color: "var(--muted-foreground)" }}>NO COMPLETED OPERATIONS</span>
+                    <span className="text-[9px] font-mono tracking-widest" style={{ color: "var(--muted-foreground)" }}>无已完成操作</span>
                   </div>
                 ) : (
                   jobs.filter(j => j.status === "completed").map(job => (
@@ -1336,7 +1336,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
         <div className="flex flex-col overflow-hidden shrink-0" style={{ width: rightPanel.width }}>
           <SectionHeader
             icon={Terminal}
-            label="Ops Log"
+            label="操作日志"
             count={total}
             collapsed={jobLogCollapsed}
             onToggle={toggleJobLog}
@@ -1411,13 +1411,13 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
                 ) : jobs.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-32 gap-2">
                     <Globe size={16} style={{ color: "rgba(56,189,248,0.1)" }} />
-                    <span className="text-[9px] font-mono tracking-widest" style={{ color: "var(--muted-foreground)" }}>NO OPERATIONS FOUND</span>
+                    <span className="text-[9px] font-mono tracking-widest" style={{ color: "var(--muted-foreground)" }}>未找到操作</span>
                   </div>
                 ) : (
                   <table className="w-full text-[10px]">
                     <thead className="sticky top-0 z-10" style={{ background: "rgba(2,8,16,0.98)", borderBottom: "1px solid rgba(56,189,248,0.1)" }}>
                       <tr>
-                        {["OP#", "SOURCE", "STATUS", "INTEL", "DURATION", "TIME"].map((h, i) => (
+                        {["OP#", "信源", "状态", "情报", "耗时", "时间"].map((h, i) => (
                           <th
                             key={h}
                             className={`px-2 py-2 text-[8px] font-mono font-black tracking-widest ${i >= 3 ? "text-right" : "text-left"}`}
@@ -1491,7 +1491,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
           >
             <SectionHeader
               icon={Eye}
-              label="Intel Stream"
+              label="情报流"
               count={sseEvents.length}
               collapsed={intelStreamCollapsed}
               onToggle={() => setIntelStreamCollapsed(c => !c)}
@@ -1509,7 +1509,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
                     <SelectContent style={{ background: "var(--background)", border: "1px solid rgba(56,189,248,0.15)" }}>
                       {(["all","db_insert","db_dup","fetch_fail","parse_item"] as const).map((v, idx) => (
                         <SelectItem key={v} value={v} className="text-[10px] font-mono uppercase py-0.5" style={{ color: "#64748b" }}>
-                          {["ALL","STORED","DUPS","ERRORS","PARSED"][idx]}
+                          {["ALL","已存储","重复","错误","已解析"][idx]}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -1547,7 +1547,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
                   {displayEvents.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full gap-3 px-4 text-center py-8">
                       <Radio size={20} style={{ color: "rgba(56,189,248,0.1)" }} />
-                      <span className="text-[10px] font-mono tracking-widest" style={{ color: "var(--muted-foreground)" }}>AWAITING SIGNAL ACQUISITION</span>
+                      <span className="text-[10px] font-mono tracking-widest" style={{ color: "var(--muted-foreground)" }}>等待信号采集</span>
                     </div>
                   ) : (
                     displayEvents.map(evt => <FeedItem key={evt.id} evt={evt} />)
@@ -1574,7 +1574,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
                     onClick={() => setAutoScroll(f => !f)}
                   >
                     <Activity size={8} />
-                    {autoScroll ? "LIVE FOLLOW" : "PAUSED"}
+                    {autoScroll ? "实时跟随" : "已暂停"}
                   </button>
                   <button
                     className="text-[8px] font-mono tracking-widest transition-colors"
@@ -1664,7 +1664,7 @@ function JobTableRow({ job, isActive, onCancel, cancelPending, onReplay, replayP
               onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = "#4c1d1d"; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(248,113,113,0.15)"; }}
               onClick={e => { e.stopPropagation(); onCancel(job.id); }}
               disabled={cancelPending}
-              title="Abort operation"
+              title="中止操作"
             >
               <StopCircle size={10} />
             </button>
@@ -1676,7 +1676,7 @@ function JobTableRow({ job, isActive, onCancel, cancelPending, onReplay, replayP
               onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = ""; (e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(56,189,248,0.12)"; }}
               onClick={e => { e.stopPropagation(); if (job.agencyId) onReplay(job.agencyId); }}
               disabled={replayPending}
-              title="Replay operation against same source"
+              title="对同一信源重放操作"
             >
               <RefreshCw size={10} />
             </button>
@@ -1688,12 +1688,12 @@ function JobTableRow({ job, isActive, onCancel, cancelPending, onReplay, replayP
           <td colSpan={7} className="px-3 py-2" style={{ background: "rgba(56,189,248,0.02)" }}>
             <div className="grid grid-cols-3 gap-x-4 gap-y-1 text-[8px] font-mono">
               {[
-                ["OP ID", `#${job.id}`], ["SOURCE ID", `#${job.agencyId}`],
-                ["STATUS", job.status ?? "—"], ["REGION", job.region ?? "—"],
-                ["COUNTRY", job.agencyCountry ?? "—"], ["TYPE", job.agencyType ?? "—"],
-                ["INITIATED", job.startedAt ? new Date(job.startedAt).toLocaleTimeString() : "—"],
-                ["COMPLETED", job.completedAt ? new Date(job.completedAt).toLocaleTimeString() : "—"],
-                ["SIGNALS", String(job.articlesFound ?? 0)], ["NEW INTEL", String(job.articlesNew ?? 0)],
+                ["操作ID", `#${job.id}`], ["信源ID", `#${job.agencyId}`],
+                ["状态", job.status ?? "—"], ["区域", job.region ?? "—"],
+                ["国家", job.agencyCountry ?? "—"], ["类型", job.agencyType ?? "—"],
+                ["已发起", job.startedAt ? new Date(job.startedAt).toLocaleTimeString() : "—"],
+                ["已完成", job.completedAt ? new Date(job.completedAt).toLocaleTimeString() : "—"],
+                ["信号数", String(job.articlesFound ?? 0)], ["新情报", String(job.articlesNew ?? 0)],
               ].map(([k, v]) => (
                 <div key={k} className="flex gap-1.5">
                   <span style={{ color: "rgba(56,189,248,0.3)" }}>{k}:</span>
@@ -1717,27 +1717,27 @@ export default FetchingMonitor;
 
 // ─── Webhooks Settings Panel ──────────────────────────────────────────────────
 const STAGE_OPTIONS = [
-  { value: "any",    label: "ANY STAGE" },
-  { value: "source", label: "SIGNAL ACQUISITION" },
-  { value: "fetch",  label: "NETWORK INTERCEPT" },
-  { value: "parse",  label: "SIGNAL PARSING" },
-  { value: "db",     label: "INTEL PERSISTENCE" },
-  { value: "enrich", label: "AI ENRICHMENT" },
+  { value: "any",    label: "任意阶段" },
+  { value: "source", label: "信号采集" },
+  { value: "fetch",  label: "网络拦截" },
+  { value: "parse",  label: "信号解析" },
+  { value: "db",     label: "情报持久化" },
+  { value: "enrich", label: "AI 富化" },
 ];
 
 function WebhooksPanel({ onClose }: { onClose: () => void }) {
   const utils = trpc.useUtils();
   const listQ = trpc.webhooks.list.useQuery();
   const createMut = trpc.webhooks.create.useMutation({
-    onSuccess: () => { utils.webhooks.list.invalidate(); setShowForm(false); resetForm(); toast.success("Webhook created"); },
+    onSuccess: () => { utils.webhooks.list.invalidate(); setShowForm(false); resetForm(); toast.success("Webhook 已创建"); },
     onError: e => toast.error(`Create failed: ${e.message}`),
   });
   const updateMut = trpc.webhooks.update.useMutation({
-    onSuccess: () => { utils.webhooks.list.invalidate(); setEditId(null); toast.success("Webhook updated"); },
+    onSuccess: () => { utils.webhooks.list.invalidate(); setEditId(null); toast.success("Webhook 已更新"); },
     onError: e => toast.error(`Update failed: ${e.message}`),
   });
   const deleteMut = trpc.webhooks.delete.useMutation({
-    onSuccess: () => { utils.webhooks.list.invalidate(); toast.success("Webhook deleted"); },
+    onSuccess: () => { utils.webhooks.list.invalidate(); toast.success("Webhook 已删除"); },
     onError: e => toast.error(`Delete failed: ${e.message}`),
   });
   const testMut = trpc.webhooks.test.useMutation({
@@ -1759,7 +1759,7 @@ function WebhooksPanel({ onClose }: { onClose: () => void }) {
   }
 
   function handleSubmit() {
-    if (!form.name.trim() || !form.url.trim()) { toast.error("Name and URL are required"); return; }
+    if (!form.name.trim() || !form.url.trim()) { toast.error("名称和 URL 必填"); return; }
     const payload = {
       name: form.name.trim(),
       stage: form.stage,
@@ -1792,7 +1792,7 @@ function WebhooksPanel({ onClose }: { onClose: () => void }) {
       {/* Header */}
       <div className="flex items-center gap-2 px-4 py-2.5" style={{ borderBottom: "1px solid rgba(251,191,36,0.1)", background: "rgba(251,191,36,0.04)" }}>
         <Zap size={11} style={{ color: "#fbbf24" }} />
-        <span className="text-[10px] font-mono font-black tracking-widest" style={{ color: "#fbbf24" }}>PIPELINE STAGE WEBHOOKS</span>
+        <span className="text-[10px] font-mono font-black tracking-widest" style={{ color: "#fbbf24" }}>流水线阶段 Webhook</span>
         <span className="text-[8px] font-mono px-1.5 py-0.5 rounded ml-1" style={{ background: "rgba(251,191,36,0.1)", color: "#92400e", border: "1px solid rgba(251,191,36,0.2)" }}>
           {hooks.length} CONFIGURED
         </span>
@@ -1825,7 +1825,7 @@ function WebhooksPanel({ onClose }: { onClose: () => void }) {
               />
             </div>
             <div>
-              <label className="block text-[8px] font-mono tracking-widest mb-1" style={{ color: "rgba(251,191,36,0.5)" }}>TRIGGER STAGE</label>
+              <label className="block text-[8px] font-mono tracking-widest mb-1" style={{ color: "rgba(251,191,36,0.5)" }}>触发阶段</label>
               <select
                 className="w-full px-2 py-1.5 rounded text-[9px] font-mono outline-none"
                 style={{ background: "oklch(from var(--foreground) l c h / 0.10)", border: "1px solid rgba(251,191,36,0.2)", color: "var(--foreground)" }}
@@ -1858,7 +1858,7 @@ function WebhooksPanel({ onClose }: { onClose: () => void }) {
             </div>
             <div className="flex gap-2">
               <div className="flex-1">
-                <label className="block text-[8px] font-mono tracking-widest mb-1" style={{ color: "rgba(251,191,36,0.5)" }}>THRESHOLD</label>
+                <label className="block text-[8px] font-mono tracking-widest mb-1" style={{ color: "rgba(251,191,36,0.5)" }}>阈值</label>
                 <input
                   className="w-full px-2 py-1.5 rounded text-[9px] font-mono outline-none"
                   style={{ background: "oklch(from var(--foreground) l c h / 0.10)", border: "1px solid rgba(251,191,36,0.2)", color: "var(--foreground)" }}
@@ -1894,21 +1894,21 @@ function WebhooksPanel({ onClose }: { onClose: () => void }) {
           <div className="flex items-center gap-3">
             <label className="flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" checked={form.isEnabled} onChange={e => setForm(f => ({ ...f, isEnabled: e.target.checked }))} />
-              <span className="text-[8px] font-mono tracking-widest" style={{ color: "#64748b" }}>ENABLED</span>
+              <span className="text-[8px] font-mono tracking-widest" style={{ color: "#64748b" }}>已启用</span>
             </label>
             <div className="ml-auto flex gap-2">
               <button
                 onClick={() => { setShowForm(false); setEditId(null); resetForm(); }}
                 className="px-3 py-1 rounded text-[9px] font-mono font-bold tracking-widest"
                 style={{ background: "rgba(100,116,139,0.08)", border: "1px solid rgba(100,116,139,0.2)", color: "var(--muted-foreground)" }}
-              >CANCEL</button>
+              >取消</button>
               <button
                 onClick={handleSubmit}
                 disabled={createMut.isPending || updateMut.isPending}
                 className="px-3 py-1 rounded text-[9px] font-mono font-bold tracking-widest transition-all"
                 style={{ background: "rgba(251,191,36,0.12)", border: "1px solid rgba(251,191,36,0.35)", color: "#fbbf24" }}
               >
-                {(createMut.isPending || updateMut.isPending) ? "SAVING..." : editId !== null ? "UPDATE" : "CREATE"}
+                {(createMut.isPending || updateMut.isPending) ? "保存中..." : editId !== null ? "更新" : "创建"}
               </button>
             </div>
           </div>
@@ -1918,7 +1918,7 @@ function WebhooksPanel({ onClose }: { onClose: () => void }) {
       {/* Webhook list */}
       <div className="px-4 py-2">
         {listQ.isLoading ? (
-          <div className="text-[9px] font-mono py-4 text-center" style={{ color: "var(--muted-foreground)" }}>LOADING WEBHOOKS...</div>
+          <div className="text-[9px] font-mono py-4 text-center" style={{ color: "var(--muted-foreground)" }}>加载 Webhook 中...</div>
         ) : hooks.length === 0 ? (
           <div className="text-[9px] font-mono py-4 text-center" style={{ color: "var(--muted-foreground)" }}>
             NO WEBHOOKS CONFIGURED — Click + NEW WEBHOOK to add one
@@ -1943,7 +1943,7 @@ function WebhooksPanel({ onClose }: { onClose: () => void }) {
                     boxShadow: wh.isEnabled ? "0 0 6px rgba(251,191,36,0.6)" : "none",
                     border: "1px solid rgba(251,191,36,0.3)",
                   }}
-                  title={wh.isEnabled ? "Disable" : "Enable"}
+                  title={wh.isEnabled ? "停用" : "启用"}
                 />
 
                 {/* Stage badge */}
@@ -1984,22 +1984,22 @@ function WebhooksPanel({ onClose }: { onClose: () => void }) {
                     style={{ background: "rgba(56,189,248,0.06)", border: "1px solid rgba(56,189,248,0.15)", color: "var(--muted-foreground)" }}
                     onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = "#38bdf8"; }}
                     onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = ""; }}
-                    title="Send test payload"
-                  >TEST</button>
+                    title="发送测试数据"
+                  >测试</button>
                   <button
                     onClick={() => startEdit(wh)}
                     className="px-1.5 py-0.5 rounded text-[7px] font-mono font-bold tracking-widest transition-all"
                     style={{ background: "rgba(251,191,36,0.06)", border: "1px solid rgba(251,191,36,0.15)", color: "#92400e" }}
                     onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = "#fbbf24"; }}
                     onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = "#92400e"; }}
-                  >EDIT</button>
+                  >编辑</button>
                   <button
                     onClick={() => { if (confirm(`Delete webhook "${wh.name}"?`)) deleteMut.mutate({ id: wh.id }); }}
                     className="px-1.5 py-0.5 rounded text-[7px] font-mono font-bold tracking-widest transition-all"
                     style={{ background: "rgba(248,113,113,0.06)", border: "1px solid rgba(248,113,113,0.15)", color: "#4c1d1d" }}
                     onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.color = "#f87171"; }}
                     onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.color = "#4c1d1d"; }}
-                  >DEL</button>
+                  >删除</button>
                 </div>
               </div>
             ))}

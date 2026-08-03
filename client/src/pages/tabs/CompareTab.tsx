@@ -6,6 +6,18 @@ import {
   AreaChart, Area, LineChart, Line, Cell
 } from "recharts";
 import { Plus, X, Globe, Newspaper, Tag, TrendingUp, TrendingDown, Minus, ChevronDown, ChevronUp, Activity, AlertTriangle, FileText, Download, Loader2 } from "lucide-react";
+import { COUNTRY_ZH } from "@/lib/countryZh";
+
+// 信源属性中文映射（显示层，不改数据）
+const TYPE_ZH: Record<string,string> = { broadcast:"广播", wire:"通讯社", independent:"独立", digital:"数字" };
+const BIAS_ZH: Record<string,string> = { "center-right":"中右", "state":"官方", "center":"中间", "center-left":"中左", "right":"右倾", "left":"左倾" };
+const LANG_ZH: Record<string,string> = { Arabic:"阿拉伯语", English:"英语", Persian:"波斯语", Turkish:"土耳其语", Hebrew:"希伯来语", Kurdish:"库尔德语", French:"法语", Somali:"索马里语", Dari:"达里语", Pashto:"普什图语", Urdu:"乌尔都语", en:"英语" };
+const zhType = (v?: string) => v ? (TYPE_ZH[v.toLowerCase()] ?? v.toUpperCase()) : "";
+const zhBias = (v?: string) => v ? (BIAS_ZH[v.toLowerCase()] ?? v) : "中间";
+const zhLang = (v?: string) => v ? (LANG_ZH[v] ?? v.toUpperCase()) : "";
+const TOPIC_ZH: Record<string,string> = { "WAR/CONFLICT":"战争冲突", "ECONOMY":"经济", "POLITICS":"政治", "TECHNOLOGY":"科技", "ENERGY":"能源", "DIPLOMACY":"外交", "SECURITY":"安全", "HUMANITARIAN":"人道" };
+const zhTopic = (v?: string) => { if (!v) return ""; const u = v.toUpperCase(); return TOPIC_ZH[u] ?? v; };
+
 
 interface CompareTabProps { region: string; onDrillDownCountry?: (country: string) => void; }
 type CompareMode = "countries" | "sources" | "regions" | "topics";
@@ -463,7 +475,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
                       <div style={{ width: 3, height: 32, background: `linear-gradient(to bottom, ${color}, ${color}44)`, boxShadow: `0 0 8px ${color}66` }} />
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 13, fontWeight: 600, color: "#e5e7eb" }}>{c}</div>
+                        <div style={{ fontSize: 13, fontWeight: 600, color: "#e5e7eb" }}>{COUNTRY_ZH[c] ?? c}</div>
                         <div style={{ fontSize: 8, color: "var(--muted-foreground)", fontFamily: MONO, letterSpacing: "0.1em" }}>情报画像</div>
                       </div>
                       {onDrillDownCountry && (
@@ -488,7 +500,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 6 }}>
                       {topTopics.map(([t, cnt]) => (
                         <span key={t} style={{ padding: "2px 6px", fontSize: 7, border: "1px solid var(--border)", color: "var(--muted-foreground)", fontFamily: MONO }}>
-                          {t.substring(0, 8)} <span style={{ color }}>{cnt}</span>
+                          {zhTopic(t)} <span style={{ color }}>{cnt}</span>
                         </span>
                       ))}
                     </div>
@@ -518,7 +530,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                         <div style={{ width: 3, height: 32, background: `linear-gradient(to bottom, ${color}, ${color}44)`, boxShadow: `0 0 8px ${color}66` }} />
                         <div>
                           <div style={{ fontSize: 13, fontWeight: 600, color: "#e5e7eb" }}>{ag.name}</div>
-                          <div style={{ fontSize: 8, color: "var(--muted-foreground)", fontFamily: MONO }}>{ag.country} · {ag.language?.toUpperCase()}</div>
+                          <div style={{ fontSize: 8, color: "var(--muted-foreground)", fontFamily: MONO }}>{COUNTRY_ZH[ag.country] ?? ag.country} · {zhLang(ag.language)}</div>
                         </div>
                       </div>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6, marginBottom: 10 }}>
@@ -556,9 +568,9 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                       return (
                         <tr key={ag.id} style={{ borderBottom: "1px solid oklch(from var(--foreground) l c h / 0.1)", background: isSel ? "rgba(34,211,238,0.04)" : "transparent" }}>
                           <td style={{ padding: "6px 12px", fontWeight: 600, color: "#e5e7eb" }}>{ag.name}</td>
-                          <td style={{ padding: "6px 12px", color: "var(--muted-foreground)" }}>{ag.country}</td>
-                          <td style={{ padding: "6px 12px", color: "var(--muted-foreground)" }}>{ag.language?.toUpperCase()}</td>
-                          <td style={{ padding: "6px 12px", color: "var(--muted-foreground)" }}>{ag.type?.toUpperCase()}</td>
+                          <td style={{ padding: "6px 12px", color: "var(--muted-foreground)" }}>{COUNTRY_ZH[ag.country] ?? ag.country}</td>
+                          <td style={{ padding: "6px 12px", color: "var(--muted-foreground)" }}>{zhLang(ag.language)}</td>
+                          <td style={{ padding: "6px 12px", color: "var(--muted-foreground)" }}>{zhType(ag.type)}</td>
                           <td style={{ padding: "6px 12px" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                               <div style={{ width: 56, height: 4, borderRadius: 2, overflow: "hidden", background: "oklch(from var(--foreground) l c h / 0.1)" }}>
@@ -567,7 +579,7 @@ export default function CompareTab({ region, onDrillDownCountry }: CompareTabPro
                               <span style={{ color: "#22d3ee" }}>{ag.reliability ?? 0}</span>
                             </div>
                           </td>
-                          <td style={{ padding: "6px 12px", color: "var(--muted-foreground)" }}>{ag.bias ?? "CENTER"}</td>
+                          <td style={{ padding: "6px 12px", color: "var(--muted-foreground)" }}>{zhBias(ag.bias)}</td>
                           <td style={{ padding: "6px 12px", color: "#fbbf24" }}>{artCount}</td>
                           <td style={{ padding: "6px 12px" }}>
                             <button onClick={() => isSel ? removeSource(ag.id) : addSource(ag.id)}
