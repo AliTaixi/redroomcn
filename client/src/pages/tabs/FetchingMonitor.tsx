@@ -1178,10 +1178,10 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
             {!metricsCollapsed && (
               <div className="p-3">
                 <div className="grid grid-cols-4 gap-2">
-                  <KpiTile label="总操作数"      value={total}         icon={Activity}      color="#818cf8" sub="all time" />
-                  <KpiTile label="当前活跃"     value={parallelCount} icon={Signal}        color="#34d399" sub="running crawlers" pulse={parallelCount > 0} />
-                  <KpiTile label="获取情报" value={newLast60}     icon={Newspaper}     color="#38bdf8" sub="last 60 seconds" />
-                  <KpiTile label="拦截失败" value={errLast60}     icon={AlertOctagon}  color={errLast60 > 0 ? "#f87171" : "var(--muted-foreground)"} sub="last 60 seconds" />
+                  <KpiTile label="总操作数"      value={total}         icon={Activity}      color="#818cf8" sub="全时段" />
+                  <KpiTile label="当前活跃"     value={parallelCount} icon={Signal}        color="#34d399" sub="运行中爬虫" pulse={parallelCount > 0} />
+                  <KpiTile label="获取情报" value={newLast60}     icon={Newspaper}     color="#38bdf8" sub="最近 60 秒" />
+                  <KpiTile label="拦截失败" value={errLast60}     icon={AlertOctagon}  color={errLast60 > 0 ? "#f87171" : "var(--muted-foreground)"} sub="最近 60 秒" />
                 </div>
               </div>
             )}
@@ -1452,7 +1452,7 @@ export function FetchingMonitor({ refreshKey }: FetchingMonitorProps) {
                   style={{ borderTop: "1px solid rgba(56,189,248,0.08)", background: "oklch(from var(--foreground) l c h / 0.06)" }}
                 >
                   <span className="text-[8px] font-mono tracking-widest" style={{ color: "var(--muted-foreground)" }}>
-                    PAGE {page + 1} / {totalPages}
+                    第 {page + 1} / {totalPages} 页
                   </span>
                   <div className="flex gap-1">
                     <button
