@@ -17,6 +17,7 @@ docker compose cp client/src/pages/tabs/DataTab.tsx app:/app/client/src/pages/ta
 docker compose cp client/src/pages/tabs/VerifyTab.tsx app:/app/client/src/pages/tabs/VerifyTab.tsx
 docker compose cp client/src/pages/tabs/NarrativesTab.tsx app:/app/client/src/pages/tabs/NarrativesTab.tsx
 docker compose cp client/src/pages/tabs/CompareTab.tsx app:/app/client/src/pages/tabs/CompareTab.tsx
+docker compose cp client/src/pages/tabs/FetchingMonitor.tsx app:/app/client/src/pages/tabs/FetchingMonitor.tsx
 docker compose cp client/src/components/LiveTicker.tsx app:/app/client/src/components/LiveTicker.tsx
 docker compose cp client/src/components/CountryIntelPanel.tsx app:/app/client/src/components/CountryIntelPanel.tsx
 docker compose cp client/src/components/DisclaimerModal.tsx app:/app/client/src/components/DisclaimerModal.tsx
